@@ -97,4 +97,4 @@ async function parseRulePacks(bundle) {
   return { ok: blockers.length === 0 && packs.length > 0, packs, blockers, counts, bundleHash: checksumOf(canonicalize(bundle).text).slice(7) };
 }
 
-module.exports = { parseRulePacks, RulePackImportError, LIMITS, FORMAT };
+module.exports = { parseRulePacks, RulePackImportError, LIMITS, FORMAT, policy };

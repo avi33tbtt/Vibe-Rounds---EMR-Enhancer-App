@@ -127,6 +127,7 @@ const MATRIX = {
   'POST /api/import/rule-packs': { guard: 'import:write' },
   'GET /api/import/rule-packs/:id': { guard: 'import:write' },
   'POST /api/import/rule-pack-proposals/:id/reject': { guard: 'import:write' },
+  'POST /api/import/rule-pack-proposals/:id/accept': { guard: 'import:write' },   // D19b: also needs sets:write (admin and doctor hold both)
   'POST /api/import/package-proposals/:id/accept': { guard: 'import:write' },   // D7: also needs sets:write (admin and doctor hold both)
   'POST /api/import/package-proposals/:id/accept-pathway': { guard: 'import:write' },   // D8: also needs sets:write (admin and doctor hold both)
   'POST /api/import/proposals/:id/accept': { guard: 'import:write' },   // R6f-2b: also needs cases:write (admin and doctor hold both)
@@ -789,7 +790,7 @@ test('audit coverage: every write route leaves an audit row, written from the se
           provenance: { origin: 'Synthetic', basis: 'Synthetic basis.' }, sourceNote: 'Synthetic demo content.' };
         const b = { format: 'ccis-package-bundle/1', artefacts: [pw, pk].map(d => ({ checksum: C.checksumOf(C.canonicalize(d).text), document: d })), ...fake };
         const ok = await doctor.c.post('/api/import/rule-packs', b);
-        assert.equal(ok.status, 201, JSON.stringify(ok.body)); S.rpid = ok.body.import.id; S.rppid = ok.body.import.proposals[0].id;
+        assert.equal(ok.status, 201, JSON.stringify(ok.body)); S.rpid = ok.body.import.id; S.rppid = ok.body.import.proposals[0].id; S.rpPk = pk; S.rpPw = pw;
         assert.equal((await doctor.c.post('/api/import/rule-packs', { format: 'nope' })).status, 400); return ['import.rule_pack_stage', 'import.rule_pack_refused'];
       }],
       ['POST /api/import/rule-pack-proposals/:id/reject', doctor, async () => {
@@ -810,6 +811,18 @@ test('audit coverage: every write route leaves an audit row, written from the se
         assert.equal(ok.status, 200, JSON.stringify(ok.body));
         assert.equal((await doctor.c.post(`/api/import/package-proposals/${p.id}/accept`, { rowVersion: 2 })).status, 409);
         return ['import.package_accept'];
+      }],
+      ['POST /api/import/rule-pack-proposals/:id/accept', doctor, async () => {      // D19b: an inert rule_packs row; creator = session user
+        const C = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '..', 'vendor', 'ccis', 'ccis-compile.js')).href);
+        const pk = JSON.parse(JSON.stringify(S.rpPk)); pk.manifest.id = 'audit.rulepack.accept';
+        const b = { format: 'ccis-package-bundle/1', artefacts: [S.rpPw, pk].map(d => ({ checksum: C.checksumOf(C.canonicalize(d).text), document: d })) };
+        const st = await doctor.c.post('/api/import/rule-packs', b); assert.equal(st.status, 201, JSON.stringify(st.body));
+        const pid = st.body.import.proposals[0].id;
+        assert.equal((await doctor.c.post(`/api/import/rule-pack-proposals/${pid}/accept`, { rowVersion: 1, ...fake })).status, 400, 'a body that names a user is refused');
+        const ok = await doctor.c.post(`/api/import/rule-pack-proposals/${pid}/accept`, { rowVersion: 1 });
+        assert.equal(ok.status, 200, JSON.stringify(ok.body));
+        assert.equal((await doctor.c.post(`/api/import/rule-pack-proposals/${pid}/accept`, { rowVersion: 2 })).status, 409);
+        return ['import.rule_pack_stage', 'import.rule_pack_accept'];
       }],
       ['POST /api/import/package-proposals/:id/accept-pathway', doctor, async () => {      // D8: a draft pathway over PUBLISHED sets; creator = session user
         const C = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '..', 'vendor', 'ccis', 'ccis-compile.js')).href);
