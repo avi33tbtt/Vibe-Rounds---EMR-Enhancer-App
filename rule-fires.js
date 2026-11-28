@@ -11,8 +11,9 @@ function mountRuleFires(app, pool) {
     const caseId = /^\d{1,9}$/.test(String(req.params.id)) && +req.params.id >= 1 ? +req.params.id : null;
     if (!caseId || !(await pool.query('SELECT 1 FROM clinical_cases WHERE id = $1', [caseId])).rows.length) return res.status(404).json({ error: 'not_found' });
     const ruleFires = (await pool.query(`SELECT f.id, f.rule_id AS "ruleId", f.rule_pack_id AS "packId", f.pack_version AS "packVersion", f.pack_checksum AS "packChecksum", f.record_refs AS "recordRefs",
-        f.run_sha256 AS "runSha256", u.username AS "firedBy", f.fired_at AS "firedAt"
-      FROM rule_fires f JOIN users u ON u.id = f.fired_by WHERE f.case_id = $1 ORDER BY f.id DESC LIMIT 200`, [caseId])).rows;
+        f.run_sha256 AS "runSha256", u.username AS "firedBy", f.fired_at AS "firedAt",
+        CASE WHEN d.id IS NULL THEN NULL ELSE jsonb_build_object('by', du.username, 'at', d.dismissed_at, 'reason', d.reason) END AS dismissed
+      FROM rule_fires f JOIN users u ON u.id = f.fired_by LEFT JOIN rule_dismissals d ON d.rule_fire_id = f.id LEFT JOIN users du ON du.id = d.dismissed_by WHERE f.case_id = $1 ORDER BY f.id DESC LIMIT 200`, [caseId])).rows;
     await audit(pool, req, 'rule_fires.view', 'case', caseId, { count: ruleFires.length });
     res.set('Cache-Control', 'no-store').json({ caseId, ruleFires });
   });
