@@ -27,10 +27,10 @@ function mountContext(app, pool, opts = {}) {
       await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');   // one consistent snapshot of the case
       if (!(await c.query('SELECT 1 FROM clinical_cases WHERE id = $1', [caseId])).rows.length) { await c.query('ROLLBACK'); return res.status(404).json({ error: 'not_found' }); }
       const q = (sql, p) => c.query(sql, p).then(r => r.rows);
-      const sets = await q(`SELECT a.id, s.slug, v.version, v.definition_json, a.state
+      const sets = await q(`SELECT a.id, s.slug, v.version, v.definition_json, a.state, v.source_artefact_id, v.source_version, v.source_checksum
                               FROM case_applied_sets a JOIN element_set_versions v ON v.id = a.element_set_version_id JOIN element_sets s ON s.id = a.element_set_id
                              WHERE a.case_id = $1 ORDER BY a.id`, [caseId]);
-      const pathways = await q(`SELECT ap.id, pw.slug, pv.version FROM case_applied_pathways ap
+      const pathways = await q(`SELECT ap.id, pw.slug, pv.version, pv.source_artefact_id, pv.source_version, pv.source_checksum FROM case_applied_pathways ap
                                   JOIN pathway_versions pv ON pv.id = ap.pathway_version_id JOIN pathways pw ON pw.id = ap.pathway_id WHERE ap.case_id = $1 ORDER BY ap.id`, [caseId]);
       const observations = await q(`SELECT o.id, o.applied_set_id, o.field_key, o.value_type, o.value_json, o.unit_display, o.effective_at, o.recorded_at, o.source_type, o.status, o.corrects_id, u.role AS recorded_role
                                       FROM observations o JOIN users u ON u.id = o.recorded_by WHERE o.case_id = $1 ORDER BY o.id LIMIT $2`, [caseId, MAX_OBSERVATIONS + 1]);

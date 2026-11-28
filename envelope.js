@@ -154,8 +154,21 @@ function buildEnvelope({ caseRow, pins, observations, events = [], problems = []
     return item;
   });
 
+  // D17 (ED-102): the source artefact of imported content goes out as x-source; none for built-in or hand-made content. Same slug and version with two sources is refused.
+  const sourceOf = r => {
+    const a = r.source_artefact_id, v = r.source_version, c = r.source_checksum, n = [a, v, c].filter(x => x !== null && x !== undefined).length;
+    if (n === 0) return null;
+    if (n !== 3 || typeof a !== 'string' || typeof v !== 'string' || typeof c !== 'string' || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(a) || v.length < 1 || v.length > 64 || !/^[0-9a-f]{64}$/.test(c)) throw new EnvelopeError('source of ' + r.slug + ' is not a valid artefact id, version and checksum');
+    return { artefactId: a, version: v, checksum: c };
+  };
   const uniq = (rows, type) => {
-    const m = new Map(rows.map(r => [seg(r.slug) + '|' + ver(r.version), { id: seg(r.slug), type, version: ver(r.version) }]));
+    const m = new Map();
+    for (const r of rows) {
+      const k = seg(r.slug) + '|' + ver(r.version), src = sourceOf(r), item = { id: seg(r.slug), type, version: ver(r.version) };
+      if (src) item['x-source'] = src;
+      if (m.has(k) && JSON.stringify(m.get(k)) !== JSON.stringify(item)) throw new EnvelopeError(type + ' ' + r.slug + ' ' + ver(r.version) + ' has two different sources');
+      m.set(k, item);
+    }
     return [...m.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(e => e[1]);
   };
   const pc = { enteredInError: 0, unclassified: 0 }, ac = { enteredInError: 0, unclassified: 0 };
