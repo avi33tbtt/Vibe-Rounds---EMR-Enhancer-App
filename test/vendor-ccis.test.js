@@ -25,9 +25,9 @@ test('1. every listed file exists and its SHA-256 matches (no hand edit)', () =>
   }
 });
 
-test('2. files on disk are exactly the 22 listed', () => {
+test('2. files on disk are exactly the 26 listed', () => {
   assert.deepEqual(Object.keys(src.files).sort(), onDisk);
-  assert.equal(onDisk.length, 22);
+  assert.equal(onDisk.length, 26);
   assert.match(src.commit, /^[0-9a-f]{40}$/);
 });
 
@@ -43,8 +43,8 @@ test('3. every relative import stays inside vendor/ccis; the only bare import is
   }
 });
 
-test('4. the six entry modules load through import()', async () => {
-  for (const f of ['ccis-compile.js', 'ccis-sha256.js', 'ccis-compose.js', 'ccis-compose-group.js', 'ccis-compose-pathway.js', 'ccis-validator.js']) {
+test('4. the eight entry modules load through import()', async () => {
+  for (const f of ['ccis-compile.js', 'ccis-sha256.js', 'ccis-compose.js', 'ccis-compose-group.js', 'ccis-compose-pathway.js', 'ccis-validator.js', 'ccis-rules.js', 'ccis-rules-bind.js']) {
     assert.ok(Object.keys(await load(f)).length > 0, f);
   }
 });
