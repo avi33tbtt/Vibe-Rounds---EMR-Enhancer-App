@@ -50,6 +50,7 @@ const MATRIX = {
   'GET /api/patients/:id/timeline': { guard: 'cases:read' },
   'GET /api/patients/:id/longitudinal': { guard: 'cases:read' },
   'GET /api/cases/:id/context':     { guard: 'context:read' },
+  'POST /api/cases/:id/rule-run':   { guard: 'context:read' },   // D20b: read only, audited
   'GET /api/cases/:id/ccis-runs':   { guard: 'ccis:read' },
   'POST /api/cases/:id/ccis-runs':  { guard: 'ccis:import' },
   'POST /api/ccis-runs/:id/ack':    { guard: 'ccis:ack' },
@@ -883,6 +884,11 @@ test('audit coverage: every write route leaves an audit row, written from the se
         const pin = (await aenv.pool.query('INSERT INTO rule_pack_pins(rule_pack_id, pathway_version_id, concepts, created_by) VALUES ($1,$2,$3,(SELECT id FROM users WHERE username = $4)) RETURNING id', [acc.body.rulePackId, S.pinPv, '["pulse-rate"]', 'doctor1'])).rows[0].id;
         const ok = await reviewer.c.post(`/api/rule-pack-pins/${pin}/reject`, { reason: 'Audit check' }); assert.equal(ok.status, 200, JSON.stringify(ok.body));
         return ['import.rule_pack_accept', 'rule_pack_pin.reject'];
+      }],
+      ['POST /api/cases/:id/rule-run', doctor, async () => {      // D20b: a body that names anything is refused; the run leaves one audit row with counts only
+        assert.equal((await doctor.c.post(`/api/cases/${S.cid}/rule-run`, { ...fake })).status, 400, 'a body is refused');
+        const ok = await doctor.c.post(`/api/cases/${S.cid}/rule-run`, {}); assert.equal(ok.status, 200, JSON.stringify(ok.body));
+        return ['rule.run'];
       }],
       ['PATCH /api/patients/:id/archive', doctor, async () => {
         assert.equal((await doctor.c.patch(`/api/patients/${S.pid}/archive`, { archived: true, ...fake })).status, 200);
