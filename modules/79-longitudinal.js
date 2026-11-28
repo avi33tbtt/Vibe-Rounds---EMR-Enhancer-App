@@ -174,11 +174,18 @@ function lgConceptSeries(events){
     pts:g.pts.slice().sort((a,b)=>a.t-b.t||text(a.key,b.key)),
     fields:g.fields.slice().sort((a,b)=>text(a.setSlug+'/'+a.fieldKey,b.setSlug+'/'+b.fieldKey))}));
 }
+// D16 (ED-101): option value of a series. Concept series keep 'c:<concept>|<unit>'; a field series is '<field>|<unit>' as before, except a field starting 'c:' or 'f:' keeps 'f:' so it can never equal a concept option.
+const lgTrendId=g=>g.kind==='concept'?g.id:(/^(c|f):/.test(g.field)?g.id:g.id.slice(2));
+function lgConceptNotes(g){
+  if(g.kind!=='concept')return'';
+  const f=g.fields.slice(0,6).map(x=>escA((x.setSlug||'no set')+'/'+x.fieldKey)).join(', ')+(g.fields.length>6?' and '+escA(g.fields.length-6)+' more':'');
+  return`<div class="mu">From: ${f}.${g.mixedUnits?' This concept is recorded in more than one unit; each unit is its own chart and nothing is converted.':''}${g.superseded?' '+escA(g.superseded)+' value(s) replaced by a later correction are not plotted.':''}</div>`;
+}
 function lgTrend(){
-  const all=lgSeries();
+  const all=lgConceptSeries(LG.events);
   if(!all.length)return LG.events.length?'<div class="mu">Trend chart: no field has two or more plottable numeric values among the loaded events.</div>':'';
-  const g=all.find(x=>x.id===LG.trend)||null;
-  const opts=all.map(x=>`<option value="${escA(x.id)}"${g&&g.id===x.id?' selected':''}>${escA(x.field)} (${escA(x.unit||'no unit')})</option>`).join('');
+  const g=all.find(x=>lgTrendId(x)===LG.trend)||null;
+  const opts=all.map(x=>{const v=lgTrendId(x),u=escA(x.unit||'no unit');return`<option value="${escA(v)}"${g&&lgTrendId(g)===v?' selected':''}>${x.kind==='concept'?escA(x.concept)+' ('+u+') · concept'+(x.mixedUnits?' · other units shown separately':''):escA(x.field)+' ('+u+')'}</option>`}).join('');
   let h=`<div class="note" id="lg_trend_box"><label class="mu">Trend of <select id="lg_trend" data-act="longTrend" data-ev="change" aria-label="Field to chart"><option value="">none</option>${opts}</select></label>`;
   if(g){
     const W=640,H=190,L=56,R=12,T=12,B=28,pts=g.pts.slice().sort((a,b)=>a.t-b.t);
@@ -190,11 +197,11 @@ function lgTrend(){
     const dots=pts.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${p.key===LG.sel?6:4}" fill="${p.key===LG.sel?'#b00':'#06c'}" data-act="longSelect" data-arg="${escA(p.key)}" style="cursor:pointer" tabindex="0"><title>${escA(p.day)}: ${escA(p.v)}${unit}</title></circle>`).join('');
     const sel=LG.date?pts.find(p=>p.day===LG.date):null;
     const selLine=sel?`<line x1="${X(sel.t).toFixed(1)}" x2="${X(sel.t).toFixed(1)}" y1="${T}" y2="${H-B}" stroke="#b00" stroke-dasharray="3,3"/>`:'';
-    h+=`<svg id="lg_chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Trend of ${escA(g.field)}${g.unit?' in '+escA(g.unit):''}, ${pts.length} values"><line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="currentColor" opacity=".4"/><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="currentColor" opacity=".4"/>
+    h+=`<svg id="lg_chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Trend of ${escA(g.kind==='concept'?g.concept:g.field)}${g.unit?' in '+escA(g.unit):''}, ${pts.length} values"><line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="currentColor" opacity=".4"/><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="currentColor" opacity=".4"/>
       <text x="${L-4}" y="${T+8}" text-anchor="end" font-size="10" fill="currentColor">${escA(hi)}</text><text x="${L-4}" y="${H-B}" text-anchor="end" font-size="10" fill="currentColor">${escA(lo)}</text>
       <text x="${L}" y="${H-10}" font-size="10" fill="currentColor">${escA(new Date(t0).toISOString().slice(0,10))}</text><text x="${W-R}" y="${H-10}" text-anchor="end" font-size="10" fill="currentColor">${escA(new Date(t1).toISOString().slice(0,10))}</text>
       ${selLine}<polyline points="${line}" fill="none" stroke="#06c" stroke-width="1.5"/>${dots}</svg>
-      <div class="mu">${escA(pts.length)} value(s) in ${escA(g.unit||'no unit')}, at their effective time. The vertical axis does not start at zero. ${g.skipped?escA(g.skipped)+' row(s) of this field and unit are not plotted (no value, not a number, or entered in error); they are not counted as zero. ':''}Click a point to see its detail. The chart shows what was recorded; it does not show why it changed.</div>`;
+      <div class="mu">${escA(pts.length)} value(s) in ${escA(g.unit||'no unit')}, at their effective time. The vertical axis does not start at zero. ${g.skipped?escA(g.skipped)+' row(s) of this '+(g.kind==='concept'?'concept':'field')+' and unit are not plotted (no value, not a number, or entered in error); they are not counted as zero. ':''}Click a point to see its detail. The chart shows what was recorded; it does not show why it changed.</div>${lgConceptNotes(g)}`;
   }
   return h+'</div>';
 }
