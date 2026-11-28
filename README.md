@@ -13,6 +13,7 @@ export DATABASE_URL=postgres://USER@localhost:5432/emr
 npm run migrate                    # numbered migrations, never edit an applied one
 SEED_PASSWORD='pick-one' npm run seed   # users: admin1, doctor1, nurse1, viewer1
 npm start                          # http://127.0.0.1:3000
+npm run packages:seed -- --bundle <file>   # optional: import a built CCIS package bundle through the import routes (synthetic demo content, D18)
 ```
 
 Opening `emr-enhancer.html` directly as a file still works as the demo; registration needs the server. The page loads `sdc.js` (the shared FHIR SDC code, also used by the server), so keep it in the same folder as the HTML.

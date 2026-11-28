@@ -13,6 +13,7 @@
     "demo:reset": "node --env-file=.env scripts/seed-demo.js --reset",
     "longitudinal:seed": "node --env-file=.env scripts/seed-longitudinal.js",
     "longitudinal:reset": "node --env-file=.env scripts/seed-longitudinal.js --reset",
+    "packages:seed": "node --env-file=.env scripts/seed-packages.js",
     "terms:seed": "node --env-file=.env scripts/seed-terms.js",
     "terms:reset": "node --env-file=.env scripts/seed-terms.js --reset",
     "terms:starter": "node --env-file=.env scripts/seed-starter-terms.js",
