@@ -26,6 +26,7 @@ const { mountProcedures } = require('./procedures');
 const { mountFollowups } = require('./followups');
 const { mountBundleStaging, isBundleStagePath } = require('./bundle-staging');
 const { mountPackageStaging, isPackageStagePath } = require('./package-staging');
+const { mountRulePackStaging, isRulePackStagePath } = require('./rule-pack-staging');
 const { mountPackagePathwayAccept } = require('./package-pathway-accept');
 const { mountAdmissions } = require('./admissions');
 const { mountAdministrations } = require('./administrations');
@@ -102,7 +103,7 @@ function createApp(pool, opts = {}) {
   app.set('trust proxy', opts.trustProxy ?? proxyHops(process.env.TRUST_PROXY));
   const txConnect = txOrigin(opts.txHost ?? process.env.TX_HOST);
   const json50 = express.json({ limit: '50kb' });
-  app.use((req, res, next) => (req.method === 'POST' && (isRunImportPath(req.path) || isBundleStagePath(req.path) || isPackageStagePath(req.path)) ? next() : json50(req, res, next)));   // run-record import and bundle staging have their own, larger limits (ccis-runs.js, bundle-staging.js)
+  app.use((req, res, next) => (req.method === 'POST' && (isRunImportPath(req.path) || isBundleStagePath(req.path) || isPackageStagePath(req.path) || isRulePackStagePath(req.path)) ? next() : json50(req, res, next)));   // run-record import and bundle staging have their own, larger limits (ccis-runs.js, bundle-staging.js)
   app.use((req, res, next) => {
     res.locals.cspNonce = crypto.randomBytes(16).toString('base64');
     res.set('Content-Security-Policy', cspHeader(res.locals.cspNonce, txConnect));
@@ -362,6 +363,7 @@ function createApp(pool, opts = {}) {
   mountFollowups(app, pool);
   mountBundleStaging(app, pool);
   mountPackageStaging(app, pool);
+  mountRulePackStaging(app, pool);
   mountPackagePathwayAccept(app, pool);
 
   /* ---------- medication administration record (task R5d) ---------- */

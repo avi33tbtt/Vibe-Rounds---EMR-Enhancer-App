@@ -123,6 +123,10 @@ const MATRIX = {
   'POST /api/import/packages': { guard: 'import:write' },
   'GET /api/import/packages/:id': { guard: 'import:write' },
   'POST /api/import/package-proposals/:id/reject': { guard: 'import:write' },
+  'GET /api/import/rule-packs': { guard: 'import:write' },   // D19a
+  'POST /api/import/rule-packs': { guard: 'import:write' },
+  'GET /api/import/rule-packs/:id': { guard: 'import:write' },
+  'POST /api/import/rule-pack-proposals/:id/reject': { guard: 'import:write' },
   'POST /api/import/package-proposals/:id/accept': { guard: 'import:write' },   // D7: also needs sets:write (admin and doctor hold both)
   'POST /api/import/package-proposals/:id/accept-pathway': { guard: 'import:write' },   // D8: also needs sets:write (admin and doctor hold both)
   'POST /api/import/proposals/:id/accept': { guard: 'import:write' },   // R6f-2b: also needs cases:write (admin and doctor hold both)
@@ -770,6 +774,30 @@ test('audit coverage: every write route leaves an audit row, written from the se
         assert.equal(ok.status, 200, JSON.stringify(ok.body));
         assert.equal((await doctor.c.get('/api/import/packages')).status, 200); assert.equal((await doctor.c.get('/api/import/packages/' + S.pkid)).status, 200);   // the two reads are audited too
         return ['import.package_proposal_reject', 'import.packages_view', 'import.package_view'];
+      }],
+      ['POST /api/import/rule-packs', doctor, async () => {      // D19a: rule pack staging; the audit holds counts and a hash only
+        const C = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '..', 'vendor', 'ccis', 'ccis-compile.js')).href);
+        const man = (id, type) => ({ id, name: 'Audit ' + type, type, version: '0.1.0', status: 'draft', publisher: { name: 'Synthetic test publisher' }, standard: { version: '0.2.0' } });
+        const T = (id, expect, enables) => ({ id, rule: 'gapRule', fixture: 'gap-' + id, synthetic: true, enables: enables.map(parameter => ({ parameter, testOnly: true })), expect });
+        const pw = { manifest: man('audit.pathway', 'pathway') };
+        const pk = { manifest: man('audit.rulepack', 'rule-pack'), class: 'data-quality', scope: { pathways: [{ id: 'audit.pathway', type: 'pathway', version: '0.1.0' }] },
+          inputs: [{ id: 'recA', concept: 'pulse-rate', read: 'latest' }, { id: 'recB', concept: 'pulse-rate', read: 'latest' }],
+          parameters: [{ id: 'gap', label: 'Longest gap', kind: 'interval', units: ['d'], enabledByDefault: false, suppliedBy: 'Local clinician' }],
+          rules: [{ id: 'gapRule', kind: 'stale', severity: 'info', message: { template: 'The {concept} records are further apart than {parameter}.' },
+            when: { op: 'gt', args: [{ op: 'time-diff', args: [{ ref: 'input', id: 'recA' }, { ref: 'input', id: 'recB' }] }, { ref: 'parameter', id: 'gap' }] } }],
+          tests: [T('fires', 'fires', ['gap']), T('quiet', 'does-not-fire', ['gap']), T('off', 'not-evaluated', []), T('na', 'not-evaluated', ['gap'])],
+          provenance: { origin: 'Synthetic', basis: 'Synthetic basis.' }, sourceNote: 'Synthetic demo content.' };
+        const b = { format: 'ccis-package-bundle/1', artefacts: [pw, pk].map(d => ({ checksum: C.checksumOf(C.canonicalize(d).text), document: d })), ...fake };
+        const ok = await doctor.c.post('/api/import/rule-packs', b);
+        assert.equal(ok.status, 201, JSON.stringify(ok.body)); S.rpid = ok.body.import.id; S.rppid = ok.body.import.proposals[0].id;
+        assert.equal((await doctor.c.post('/api/import/rule-packs', { format: 'nope' })).status, 400); return ['import.rule_pack_stage', 'import.rule_pack_refused'];
+      }],
+      ['POST /api/import/rule-pack-proposals/:id/reject', doctor, async () => {
+        assert.equal((await doctor.c.post(`/api/import/rule-pack-proposals/${S.rppid}/reject`, { reason: 'Audit reject', rowVersion: 1, ...fake })).status, 400, 'a body that names a user is refused');
+        const ok = await doctor.c.post(`/api/import/rule-pack-proposals/${S.rppid}/reject`, { reason: 'Audit reject', rowVersion: 1 });
+        assert.equal(ok.status, 200, JSON.stringify(ok.body));
+        assert.equal((await doctor.c.get('/api/import/rule-packs')).status, 200); assert.equal((await doctor.c.get('/api/import/rule-packs/' + S.rpid)).status, 200);   // the two reads are audited too
+        return ['import.rule_pack_proposal_reject', 'import.rule_packs_view', 'import.rule_pack_view'];
       }],
       ['POST /api/import/package-proposals/:id/accept', doctor, async () => {      // D7: a draft set is created through the set rules; creator = session user
         const C = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '..', 'vendor', 'ccis', 'ccis-compile.js')).href);
