@@ -200,6 +200,8 @@ const ACT={
   ccisPick:(el)=>ccisPick(el),
   ccisToggle:(el,e,a)=>{CCIS.open=CCIS.open===Number(a)?null:Number(a);renderCcis()},
   ccisAck:(el,e,a)=>ccisAck(Number(a)),
+  rulesRun:()=>rulesRun(),
+  rulesDismiss:(el,e,a)=>rulesDismiss(Number(a)),
   conflictReload:()=>conflictReload(),
   conflictKeep:()=>conflictKeep(),
   importOpen:()=>importOpen(),

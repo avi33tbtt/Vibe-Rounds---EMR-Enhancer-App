@@ -219,6 +219,15 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
           </div>
           <div id="ccisList"></div>
         </div>
+        <div id="rulesBox" style="margin-top:10px;display:none">
+          <label>Data-quality rule prompts</label>
+          <div class="gen-warn">Synthetic data, prototype. Not for clinical use. A prompt is a data-quality note, not advice.</div>
+          <div class="flex" style="margin-top:6px">
+            <button class="b sm sec" id="rules_run" data-act="rulesRun">Run data-quality rules</button>
+            <span class="mu" id="rules_info"></span>
+          </div>
+          <div id="rulesList"></div>
+        </div>
       </div>
       <div class="cd">
         <label>Case narrative</label>
@@ -529,6 +538,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
 <script src="modules/79-longitudinal.js"></script>
 <script src="modules/80-pins.js"></script>
 <script src="modules/82-insights.js"></script>
+<script src="modules/83-rule-prompts.js"></script>
 <script src="modules/84-notes.js"></script>
 <script src="modules/86-values.js"></script>
 <script src="modules/87-orders.js"></script>

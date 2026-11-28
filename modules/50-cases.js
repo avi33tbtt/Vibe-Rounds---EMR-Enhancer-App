@@ -107,6 +107,7 @@ function renderSrvCase(){
   [$('sc_title'),$('sc_status'),$('sc_save')].forEach(e=>{e.disabled=!w});
   $('ctxBox').style.display=srvCan('context:read')?'':'none';
   renderCcis();
+  renderRules();
   $('sc_info').textContent=arch?'Archived. Restore it from the Cases tab (show archived) to change it.':!srvCan('cases:write')?'Your role can read this case but not change it.':'';
 }
 const EDITABLE_STATUS=['active','resolved','closed'];
