@@ -31,6 +31,8 @@ npm start               # http://127.0.0.1:3000 (leave running; use a second ter
 ```
 `npm run demo:seed` prints the case id. Write it down (it is also visible in the page).
 
+Optional, package content (D18): `npm run packages:seed -- --bundle <bundle.json>` imports a built package bundle through the import and review routes (synthetic demo content, safe to repeat). It is separate from `longitudinal:seed`, which keeps its own built-in sets; both can run in one database.
+
 ## 3. Reset between rehearsals
 ```
 npm run demo:reset
