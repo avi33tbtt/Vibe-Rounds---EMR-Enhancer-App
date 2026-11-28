@@ -240,7 +240,7 @@ If a chat ends midway (limit hit): nothing is marked `DONE` until verified, so o
 | R7c | 04-demo-and-roadmap.md (R brief) | Run-record retention rule (docs) and a check that nothing is deleted | LOCKED |  | docs + 1 test |  |
 | R7d | 04-demo-and-roadmap.md (R brief) | De-identification review: checklist and tests on `deid.js` | LOCKED |  | docs + 1 test file | Final sign-off is yours. |
 | R8 | (written when reached) | Clinical validation: workflow tests, clinician walkthrough, privacy/security review, safety case | SPLIT | 2026-11-23 |  | Replaced by R8a to R8e. Still LOCKED. |
-| R8a | 04-demo-and-roadmap.md (R brief) | End-to-end workflow test pack (OPD, IPD, demo path) | LOCKED |  | tests |  |Include the R9 path: test/longitudinal-browser.test.js. 
+| R8a | 04-demo-and-roadmap.md (R brief) | End-to-end workflow test pack (OPD, IPD, demo path) | LOCKED |  | tests |  |Include the R9 path: test/longitudinal-browser.test.js. Include test/pathway-rules-browser.test.js (D24). 
 | R8b | 04-demo-and-roadmap.md (R brief) | Clinician walkthrough script and feedback form (docs) | LOCKED |  | docs only | Walkthrough is yours. |
 | R8c | 04-demo-and-roadmap.md (R brief) | Privacy and security review checklist with evidence links (docs) | LOCKED |  | docs only | Review is yours. |
 | R8d | 04-demo-and-roadmap.md (R brief) | Safety case draft (hazards, controls, residual risk) (docs) | LOCKED |  | docs only | Clinical owner signs. |Include the R9 path: test/longitudinal-browser.test.js. 
@@ -308,6 +308,7 @@ If a chat ends midway (limit hit): nothing is marked `DONE` until verified, so o
 | ECO-D21 | (Studio tracker) | Migration 041 `rule_fires` (append-only, SELECT and INSERT only, no text columns); the rule-run route logs one row per prompt with its audit row in one transaction; `GET /api/cases/:id/rule-fires` (context:read, audited). | DONE | 2026-11-29 | none | 8-case test pass, 3 breakage checks seen. |
 | ECO-D22a | (Studio tracker) | Migration 042 `rule_dismissals` (append-only); `POST /api/rule-fires/:id/dismiss` (context:read, reason required, audit has length only); the rule-fires list shows `dismissed`. | DONE | 2026-11-29 | none | 8-case test pass, 3 breakage checks seen. |
 | ECO-D22 | (Studio tracker) | Case screen panel `modules/83-rule-prompts.js`: run the data-quality rules, list logged prompts (rule id, version, records read), dismiss one with a reason; hidden without `context:read`; no browser storage. | DONE | 2026-11-29 | none | 8-case jsdom test pass, 3 breakage checks seen; module-order tests edited. |
+| ECO-D24 | (Studio tracker) | Real-browser acceptance `test/pathway-rules-browser.test.js`: two package pathways, composed form, concept trend, rule prompt and dismissal, native path only (no FHIR path). Tests only. | DONE | 2026-11-29 | none | 1-case Chrome test pass, 2 of 3 breakage checks seen; synthetic fixtures (ED-129). |
 
 Suggested order: numeric within each track; Track A, then B. The EMR side then waits for the CCIS repo: B5 needs CCIS row 0.3 (import contract), D8b needs CCIS row 6.4. Exceptions that are safe: 8e and 8f can be done any time after 6a; 6e and 7d can share one session.
 
