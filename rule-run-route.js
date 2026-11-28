@@ -1,6 +1,6 @@
 'use strict';
 // Task D20b: POST /api/cases/:id/rule-run. Read only: approved rule pack pins of the pathways applied to the case run through the pure runner (rule-run.js).
-// Data-quality class only, every parameter disabled (ED-6, ED-118). Returns rule ids, versions and record refs, never a value. Writes one audit row only (ED-123).
+// Data-quality class only, every parameter disabled (ED-6, ED-118). Returns rule ids, versions and record refs, never a value. Writes the audit row and one rule_fires row per prompt (ED-123, D21).
 // Prototype. Synthetic data only. Not for clinical use.
 const crypto = require('crypto');
 const { audit } = require('./audit');
@@ -49,7 +49,14 @@ function mountRuleRun(app, pool, opts = {}) {
     const meta = new Map(packs.map(p => [String(p.id), p]));
     const ran = results.map(r => ({ packId: Number(r.packId), slug: meta.get(r.packId).slug, version: meta.get(r.packId).source_version, ok: r.ok, prompts: r.prompts, notEvaluated: r.notEvaluated, refusal: r.refusal }));
     const envelopeSha256 = crypto.createHash('sha256').update(JSON.stringify(envelope)).digest('hex');
-    await audit(pool, req, 'rule.run', 'case', caseId, { packs: ran.length, prompts: ran.reduce((n, r) => n + r.prompts.length, 0), notEvaluated: ran.reduce((n, r) => n + r.notEvaluated.length, 0), envelopeSha256 });
+    const w = await pool.connect();   // D21: one rule_fires row per prompt and the audit row, in one transaction (ED-124)
+    try {
+      await w.query('BEGIN');
+      for (const r of ran) for (const p of r.prompts) await w.query('INSERT INTO rule_fires(case_id, rule_pack_id, rule_id, pack_version, pack_checksum, record_refs, run_sha256, fired_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+        [caseId, r.packId, p.ruleId, p.packVersion, p.packChecksum, JSON.stringify(p.recordRefs || []), envelopeSha256, req.user.id]);
+      await audit(w, req, 'rule.run', 'case', caseId, { packs: ran.length, prompts: ran.reduce((n, r) => n + r.prompts.length, 0), notEvaluated: ran.reduce((n, r) => n + r.notEvaluated.length, 0), envelopeSha256 });
+      await w.query('COMMIT');
+    } catch (e) { try { await w.query('ROLLBACK'); } catch (_) { /* ignore */ } throw e; } finally { w.release(); }
     res.set('Cache-Control', 'no-store').json({ caseId, envelopeSha256, ran });
   });
 }
