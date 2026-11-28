@@ -47,6 +47,7 @@ function projectOne(e) {
     out.fieldKey = e.fieldKey === undefined ? null : e.fieldKey;
     out.valueType = e.valueType === undefined ? null : e.valueType;
     out.unit = e.unit === undefined ? null : e.unit;
+    out.concept = typeof e.concept === 'string' ? e.concept : null;   // D16a
     out.value = e.value === undefined ? null : e.value;
     out.hasValue = e.value !== null && e.value !== undefined && e.value !== '';   // an empty value is shown as "no value", never as 0
     out.correctsId = e.correctsId === undefined ? null : e.correctsId;
