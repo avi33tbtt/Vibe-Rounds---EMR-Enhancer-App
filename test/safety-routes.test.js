@@ -129,6 +129,10 @@ const MATRIX = {
   'POST /api/import/rule-pack-proposals/:id/reject': { guard: 'import:write' },
   'POST /api/import/rule-pack-proposals/:id/accept': { guard: 'import:write' },   // D19b: also needs sets:write (admin and doctor hold both)
   'POST /api/rule-packs/:id/pins': { guard: 'import:write' },   // D19d: also needs sets:write (admin and doctor hold both)
+  'GET /api/rule-packs':            { guard: 'sets:read' },   // D19e
+  'GET /api/rule-packs/:id':        { guard: 'sets:read' },
+  'POST /api/rule-pack-pins/:id/approve': { guard: 'sets:review' },
+  'POST /api/rule-pack-pins/:id/reject':  { guard: 'sets:review' },
   'POST /api/import/package-proposals/:id/accept': { guard: 'import:write' },   // D7: also needs sets:write (admin and doctor hold both)
   'POST /api/import/package-proposals/:id/accept-pathway': { guard: 'import:write' },   // D8: also needs sets:write (admin and doctor hold both)
   'POST /api/import/proposals/:id/accept': { guard: 'import:write' },   // R6f-2b: also needs cases:write (admin and doctor hold both)
@@ -860,7 +864,25 @@ test('audit coverage: every write route leaves an audit row, written from the se
         assert.equal((await doctor.c.post(`/api/rule-packs/${acc.body.rulePackId}/pins`, { pathwayVersionId: pv, ...fake })).status, 400, 'a body that names a user is refused');
         const r = await doctor.c.post(`/api/rule-packs/${acc.body.rulePackId}/pins`, { pathwayVersionId: pv });
         assert.equal(r.status, 409, JSON.stringify(r.body)); assert.equal(r.body.error, 'scope_mismatch');
+        S.pinPack = acc.body.rulePackId; S.pinPv = pv;
         return ['import.rule_pack_accept', 'rule_pack.pin_refused'];
+      }],
+      ['POST /api/rule-pack-pins/:id/approve', reviewer, async () => {      // D19e: a decision is audited from the session; the pin is a fixture (the owner connection), the reason text is never audited
+        const pin = (await aenv.pool.query('INSERT INTO rule_pack_pins(rule_pack_id, pathway_version_id, concepts, created_by) VALUES ($1,$2,$3,(SELECT id FROM users WHERE username = $4)) RETURNING id', [S.pinPack, S.pinPv, '["pulse-rate"]', 'doctor1'])).rows[0].id;
+        assert.equal((await reviewer.c.post(`/api/rule-pack-pins/${pin}/approve`, { reason: 'Audit check', ...fake })).status, 400, 'a body that names a user is refused');
+        const ok = await reviewer.c.post(`/api/rule-pack-pins/${pin}/approve`, { reason: 'Audit check' }); assert.equal(ok.status, 200, JSON.stringify(ok.body));
+        assert.equal((await reviewer.c.post(`/api/rule-pack-pins/${pin}/approve`, { reason: 'Again' })).status, 409);
+        return ['rule_pack_pin.approve', 'rule_pack_pin.review_refused'];
+      }],
+      ['POST /api/rule-pack-pins/:id/reject', reviewer, async () => {      // D19e: a second pack (accepted through the route) pinned to the same version, then rejected
+        const C = await import(require('node:url').pathToFileURL(require('node:path').join(__dirname, '..', 'vendor', 'ccis', 'ccis-compile.js')).href);
+        const pk = JSON.parse(JSON.stringify(S.rpPk)); pk.manifest.id = 'audit.rulepack.reject';
+        const st = await doctor.c.post('/api/import/rule-packs', { format: 'ccis-package-bundle/1', artefacts: [S.rpPw, pk].map(d => ({ checksum: C.checksumOf(C.canonicalize(d).text), document: d })) });
+        assert.equal(st.status, 201, JSON.stringify(st.body));
+        const acc = await doctor.c.post(`/api/import/rule-pack-proposals/${st.body.import.proposals[0].id}/accept`, { rowVersion: 1 }); assert.equal(acc.status, 200, JSON.stringify(acc.body));
+        const pin = (await aenv.pool.query('INSERT INTO rule_pack_pins(rule_pack_id, pathway_version_id, concepts, created_by) VALUES ($1,$2,$3,(SELECT id FROM users WHERE username = $4)) RETURNING id', [acc.body.rulePackId, S.pinPv, '["pulse-rate"]', 'doctor1'])).rows[0].id;
+        const ok = await reviewer.c.post(`/api/rule-pack-pins/${pin}/reject`, { reason: 'Audit check' }); assert.equal(ok.status, 200, JSON.stringify(ok.body));
+        return ['import.rule_pack_accept', 'rule_pack_pin.reject'];
       }],
       ['PATCH /api/patients/:id/archive', doctor, async () => {
         assert.equal((await doctor.c.patch(`/api/patients/${S.pid}/archive`, { archived: true, ...fake })).status, 200);
