@@ -28,6 +28,7 @@ const { mountBundleStaging, isBundleStagePath } = require('./bundle-staging');
 const { mountPackageStaging, isPackageStagePath } = require('./package-staging');
 const { mountRulePackStaging, isRulePackStagePath } = require('./rule-pack-staging');
 const { mountRulePackAccept } = require('./rule-pack-accept');
+const { mountRulePackPin } = require('./rule-pack-pin');
 const { mountPackagePathwayAccept } = require('./package-pathway-accept');
 const { mountAdmissions } = require('./admissions');
 const { mountAdministrations } = require('./administrations');
@@ -366,6 +367,7 @@ function createApp(pool, opts = {}) {
   mountPackageStaging(app, pool);
   mountRulePackStaging(app, pool);
   mountRulePackAccept(app, pool);
+  mountRulePackPin(app, pool);
   mountPackagePathwayAccept(app, pool);
 
   /* ---------- medication administration record (task R5d) ---------- */
