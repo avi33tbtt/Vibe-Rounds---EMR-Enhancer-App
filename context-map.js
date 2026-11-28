@@ -51,6 +51,8 @@ const PKG_ID_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/, RESERVED = ['all', 'shared', 'u
 const plainLabel = l => typeof l === 'string' && l.length >= 1 && l.length <= 80 && !/[\u0000-\u001f\u007f<>]/.test(l);
 const validContexts = list => (Array.isArray(list) ? list : []).filter(c => c && typeof c === 'object' && typeof c.id === 'string' && PKG_ID_RE.test(c.id) && !RESERVED.includes(c.id)
   && plainLabel(c.label) && Array.isArray(c.elements) && c.elements.every(e => typeof e === 'string'));
+const CAP_PER_PIN = 20, CAP_KEYS = 50;   // ED-98: the import allows any number of contexts, so the view bounds them (extras are ignored, never an error)
+const capped = list => validContexts(list).slice(0, CAP_PER_PIN);
 const BUILTIN = { keys: CONTEXT_KEYS, labels: Object.assign(Object.create(null), ...CONTEXT_KEYS.map(k => ({ [k]: CONTEXTS[k].label }))) };
 
 // Keys and labels for a set of per-case pins: the built-in keys, then package context ids from ACTIVE pins (ED-96). Built-in labels always win.
@@ -58,11 +60,12 @@ function contextDefs(casePins) {
   const found = [];
   for (const list of Object.values(casePins || {})) {
     if (!Array.isArray(list)) continue;
-    for (const p of list) if (p && p.active !== false && typeof p.pathwaySlug === 'string') for (const c of validContexts(p.contexts)) found.push({ id: c.id, label: c.label, pathway: p.pathwaySlug });
+    for (const p of list) if (p && p.active !== false && typeof p.pathwaySlug === 'string') for (const c of capped(p.contexts)) found.push({ id: c.id, label: c.label, pathway: p.pathwaySlug });
   }
   found.sort((a, b) => (a.pathway < b.pathway ? -1 : a.pathway > b.pathway ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const labels = Object.assign(Object.create(null), BUILTIN.labels), keys = CONTEXT_KEYS.slice();
-  for (const c of found) if (!(c.id in labels)) { labels[c.id] = c.label; keys.push(c.id); }
+  let extra = 0;
+  for (const c of found) if (!(c.id in labels) && extra < CAP_KEYS) { labels[c.id] = c.label; keys.push(c.id); extra++; }
   return { keys, labels, pathway: true };
 }
 
@@ -83,7 +86,7 @@ function membership(event, casePins, defs) {
   const D = defs || BUILTIN;
   // D15 / ED-97: a pin whose pathway version has `contexts` is placed only by those contexts; every other pin keeps the built-in lists.
   const covered = p => D.pathway === true && Array.isArray(p.contexts);
-  const pkgKeys = p => validContexts(p.contexts).filter(c => c.elements.includes(p.setSlug)).map(c => c.id);
+  const pkgKeys = p => capped(p.contexts).filter(c => c.elements.includes(p.setSlug) && D.keys.includes(c.id)).map(c => c.id);
 
   if (SET_KINDS.includes(event.kind) && slug) {
     const pin = pins.find(p => p.setSlug === slug);
