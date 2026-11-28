@@ -15,7 +15,7 @@ const CONSTS = ['AMEND', 'NOTEF', 'NOTE_TYPE_LABEL', 'noteCurrent', 'NQ', 'noteQ
 
 test('84-notes.js loads after 82-insights.js and before the inline script; none of it is inline any more', () => {
   const l = localScripts();
-  assert.equal(l.indexOf('modules/84-notes.js'), l.indexOf('modules/82-insights.js') + 1, l.join(', '));
+  assert.equal(l.indexOf('modules/84-notes.js'), l.indexOf('modules/83-rule-prompts.js') + 1, l.join(', '));
   assert.ok(l.indexOf('modules/84-notes.js') < l.indexOf('modules/90-wire.js'));
   const inline = raw.slice(raw.indexOf('<script>'));
   for (const n of NAMES) {
