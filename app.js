@@ -41,6 +41,7 @@ const { mountPathways } = require('./pathways');
 const { mountComposedForm } = require('./composed-form-route');
 const { mountContext } = require('./context');
 const { mountRuleRun } = require('./rule-run-route');
+const { mountRuleFires } = require('./rule-fires');
 const { mountCcisRuns, isRunImportPath } = require('./ccis-runs');
 const { createLimiter } = require('./ratelimit');
 
@@ -393,6 +394,7 @@ function createApp(pool, opts = {}) {
   /* ---------- context envelope for CCIS (task B5) ---------- */
   mountContext(app, pool, opts);
   mountRuleRun(app, pool, opts);
+  mountRuleFires(app, pool);
 
   /* ---------- CCIS run records: import and acknowledge (task DM2a) ---------- */
   mountCcisRuns(app, pool, opts);
