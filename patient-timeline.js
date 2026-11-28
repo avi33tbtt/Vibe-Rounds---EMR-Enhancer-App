@@ -22,15 +22,18 @@ function bound(v, isTo) {
 }
 
 // Reads every source for one patient in a window and returns the merged, sorted raw events. Read only. The caller checks the patient exists and the bounds.
+// D16a (ED-99): a row's concept is its own concept_key, else its field's concept in the pinned definition; anything that is not a plain key is null.
+const CONCEPT_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 async function readPatientEvents(pool, pid, { from = null, to = null, includeErrors = false } = {}) {
     const P = [pid, from, to];
     const win = col => `AND ($2::timestamptz IS NULL OR ${col} >= $2) AND ($3::timestamptz IS NULL OR ${col} < $3)`;
     const err = col => (includeErrors ? '' : `AND ${col} <> 'entered_in_error'`);
     const run = (sql) => pool.query(sql + ` LIMIT ${SOURCE_CAP + 1}`, P);
     const [obs, notes, probs, algs, meds] = await Promise.all([
-      run(`SELECT o.id, o.case_id, o.applied_set_id, o.field_key, o.value_type, o.value_json, o.unit_display, o.effective_at, o.recorded_at, o.status, o.source_type, o.corrects_id, u.username AS by_user, es.slug AS set_slug
+      run(`SELECT o.id, o.case_id, o.applied_set_id, o.field_key, o.value_type, o.value_json, o.unit_display, o.effective_at, o.recorded_at, o.status, o.source_type, o.corrects_id, u.username AS by_user, es.slug AS set_slug,
+                    COALESCE(o.concept_key, (SELECT f->>'concept' FROM jsonb_array_elements(CASE WHEN jsonb_typeof(sv.definition_json->'fields') = 'array' THEN sv.definition_json->'fields' ELSE '[]'::jsonb END) f WHERE f->>'id' = o.field_key LIMIT 1)) AS concept
              FROM observations o JOIN clinical_cases c ON c.id = o.case_id JOIN users u ON u.id = o.recorded_by
-             LEFT JOIN case_applied_sets cs ON cs.id = o.applied_set_id LEFT JOIN element_sets es ON es.id = cs.element_set_id
+             LEFT JOIN case_applied_sets cs ON cs.id = o.applied_set_id LEFT JOIN element_sets es ON es.id = cs.element_set_id LEFT JOIN element_set_versions sv ON sv.id = cs.element_set_version_id
             WHERE c.patient_id = $1 ${err('o.status')} ${win('o.effective_at')} ORDER BY o.effective_at, o.id`),
       run(`SELECT n.id, n.case_id, n.encounter_id, n.signed_at, n.created_at, u.username AS by_user
              FROM case_notes n JOIN clinical_cases c ON c.id = n.case_id JOIN users u ON u.id = n.signed_by
@@ -49,7 +52,7 @@ async function readPatientEvents(pool, pid, { from = null, to = null, includeErr
     const cut = r => r.rows.slice(0, SOURCE_CAP);
     const ev = [];
     for (const o of cut(obs)) ev.push({ kind: 'observation', sourceId: Number(o.id), caseId: o.case_id, at: o.effective_at, effectiveAt: o.effective_at, recordedAt: o.recorded_at, status: o.status,
-      by: o.by_user, fieldKey: o.field_key, valueType: o.value_type, value: o.value_json, unit: o.unit_display, appliedSetId: o.applied_set_id, setSlug: o.set_slug || null, sourceType: o.source_type, correctsId: o.corrects_id === null ? null : Number(o.corrects_id) });
+      by: o.by_user, fieldKey: o.field_key, valueType: o.value_type, value: o.value_json, unit: o.unit_display, appliedSetId: o.applied_set_id, setSlug: o.set_slug || null, concept: typeof o.concept === 'string' && CONCEPT_RE.test(o.concept) ? o.concept : null, sourceType: o.source_type, correctsId: o.corrects_id === null ? null : Number(o.corrects_id) });
     for (const n of cut(notes)) ev.push({ kind: 'note', sourceId: n.id, caseId: n.case_id, at: n.signed_at, effectiveAt: n.signed_at, recordedAt: n.created_at, status: 'signed', by: n.by_user, encounterId: n.encounter_id });
     for (const [kind, r] of [['problem', probs], ['allergy', algs]]) for (const p of cut(r))
       ev.push({ kind, sourceId: p.id, caseId: p.case_id, at: p.recorded_at, effectiveAt: p.onset_date || null, recordedAt: p.recorded_at, status: p.status, by: p.by_user, label: p.label });
