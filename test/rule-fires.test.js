@@ -83,7 +83,7 @@ test('5. emr_app holds no UPDATE, DELETE or TRUNCATE grant; a bad record ref is 
 test('6. the list is newest first, shows the session user, and is audited by count', async () => {
   const x = await fixture('approve'); await run(x.d, x.caseId); await run(x.d, x.caseId);
   const r = await list(x.d, x.caseId); assert.equal(r.status, 200); const l = r.body.ruleFires; assert.ok(l.length >= 2); assert.ok(Number(l[0].id) > Number(l[1].id)); assert.equal(l[0].firedBy, 'doctor1');
-  assert.deepEqual(Object.keys(l[0]).sort(), ['firedAt', 'firedBy', 'id', 'packChecksum', 'packId', 'packVersion', 'recordRefs', 'ruleId', 'runSha256']);
+  assert.deepEqual(Object.keys(l[0]).sort(), ['dismissed', 'firedAt', 'firedBy', 'id', 'packChecksum', 'packId', 'packVersion', 'recordRefs', 'ruleId', 'runSha256']);
   const au = (await env.pool.query("SELECT detail FROM audit_log WHERE action = 'rule_fires.view' ORDER BY id DESC LIMIT 1")).rows[0]; assert.deepEqual(Object.keys(au.detail), ['count']);
 });
 test('7. a nurse is refused, an unknown case is 404, a query parameter is 400', async () => {

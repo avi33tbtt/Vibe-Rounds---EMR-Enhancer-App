@@ -50,6 +50,7 @@ const MATRIX = {
   'GET /api/patients/:id/timeline': { guard: 'cases:read' },
   'GET /api/patients/:id/longitudinal': { guard: 'cases:read' },
   'GET /api/cases/:id/context':     { guard: 'context:read' },
+  'POST /api/rule-fires/:id/dismiss': { guard: 'context:read' },   // D22a
   'GET /api/cases/:id/rule-fires':  { guard: 'context:read' },   // D21
   'POST /api/cases/:id/rule-run':   { guard: 'context:read' },   // D20b: read only, audited
   'GET /api/cases/:id/ccis-runs':   { guard: 'ccis:read' },

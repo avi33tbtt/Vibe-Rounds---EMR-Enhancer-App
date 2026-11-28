@@ -306,6 +306,7 @@ If a chat ends midway (limit hit): nothing is marked `DONE` until verified, so o
 | ECO-D20a | (Studio tracker) | Case loader moved from `context.js` into `case-context.js` (`loadCaseContext`, `buildCaseEnvelope`); no behaviour change. | DONE | 2026-11-29 | none | 55-line module; SQL text unchanged; context and envelope tests pass; no new test file (ED-121). |
 | ECO-D20b | (Studio tracker) | Route `POST /api/cases/:id/rule-run`: approved rule pack pins of the case's pathways run through `rule-run.js`; read only, audit `rule.run` (counts, hash); matrix row; no new table. | DONE | 2026-11-29 | none | rule-run-route.js 57 lines, 8-case test pass, 3 breakage checks seen. |
 | ECO-D21 | (Studio tracker) | Migration 041 `rule_fires` (append-only, SELECT and INSERT only, no text columns); the rule-run route logs one row per prompt with its audit row in one transaction; `GET /api/cases/:id/rule-fires` (context:read, audited). | DONE | 2026-11-29 | none | 8-case test pass, 3 breakage checks seen. |
+| ECO-D22a | (Studio tracker) | Migration 042 `rule_dismissals` (append-only); `POST /api/rule-fires/:id/dismiss` (context:read, reason required, audit has length only); the rule-fires list shows `dismissed`. | DONE | 2026-11-29 | none | 8-case test pass, 3 breakage checks seen. |
 
 Suggested order: numeric within each track; Track A, then B. The EMR side then waits for the CCIS repo: B5 needs CCIS row 0.3 (import contract), D8b needs CCIS row 6.4. Exceptions that are safe: 8e and 8f can be done any time after 6a; 6e and 7d can share one session.
 
