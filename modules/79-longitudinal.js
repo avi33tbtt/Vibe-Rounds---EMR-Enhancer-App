@@ -145,6 +145,35 @@ function lgSeries(){
   });
   return[...groups.values()].filter(g=>g.pts.length>=2).sort((a,b)=>a.id<b.id?-1:1);
 }
+// D16b (ED-100): series by concept and unit. Pure (no DOM, no LG, no fetch), inputs unchanged; lgSeries stays as it is and D16 wires this in.
+// Never plotted and never zero: entered in error, no value, not a number, no time. A row that a loaded correction replaces is not plotted.
+// One concept in several units gives one series per unit, flagged mixedUnits, never converted or joined (ED-95). No concept: field and unit, as lgSeries.
+const LG_CONCEPT_RE=/^[a-z0-9][a-z0-9._-]{0,63}$/;
+function lgConceptSeries(events){
+  const obs=(Array.isArray(events)?events:[]).filter(e=>e&&e.kind==='observation'&&typeof e.fieldKey==='string'&&e.fieldKey);
+  const keyOf=e=>typeof e.key==='string'?e.key:'observation:'+e.sourceId;
+  const replaced=new Set(obs.filter(e=>e.correctsId!==null&&e.correctsId!==undefined&&e.correctsId!=='').map(e=>'observation:'+e.correctsId));
+  const conceptOf=e=>typeof e.concept==='string'&&LG_CONCEPT_RE.test(e.concept)?e.concept:null;
+  const isErr=e=>e.status==='entered_in_error'||e.inError===true;
+  const groups=new Map(),unitsOf=new Map();
+  obs.forEach(e=>{
+    const c=conceptOf(e),u=lgUnit(e.unit),id=(c!==null?'c:'+c:'f:'+e.fieldKey)+'|'+u;
+    let g=groups.get(id);
+    if(!g){g={id,kind:c!==null?'concept':'field',concept:c,field:c!==null?null:e.fieldKey,unit:u,mixedUnits:false,pts:[],skipped:0,superseded:0,fields:[]};groups.set(id,g)}
+    const slug=typeof e.setSlug==='string'?e.setSlug:'';
+    if(!g.fields.some(f=>f.setSlug===slug&&f.fieldKey===e.fieldKey))g.fields.push({setSlug:slug,fieldKey:e.fieldKey});
+    if(replaced.has(keyOf(e))){g.superseded++;return}
+    if(c!==null&&!isErr(e)){if(!unitsOf.has(c))unitsOf.set(c,new Set());unitsOf.get(c).add(u)}
+    const v=lgNum(e),t=lgWhen(e);
+    if(isErr(e)||v===null||t===null)g.skipped++;
+    else g.pts.push({key:keyOf(e),v,t,day:lgDay(e)});
+  });
+  const text=(a,b)=>a<b?-1:a>b?1:0;
+  return[...groups.values()].filter(g=>g.pts.length>=2).sort((a,b)=>text(a.id,b.id)).slice(0,100).map(g=>({...g,
+    mixedUnits:g.concept!==null&&unitsOf.has(g.concept)&&unitsOf.get(g.concept).size>1,
+    pts:g.pts.slice().sort((a,b)=>a.t-b.t||text(a.key,b.key)),
+    fields:g.fields.slice().sort((a,b)=>text(a.setSlug+'/'+a.fieldKey,b.setSlug+'/'+b.fieldKey))}));
+}
 function lgTrend(){
   const all=lgSeries();
   if(!all.length)return LG.events.length?'<div class="mu">Trend chart: no field has two or more plottable numeric values among the loaded events.</div>':'';
