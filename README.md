@@ -122,3 +122,9 @@ The safety pack (`test/safety-*.test.js`) guards the rules that must never break
 The browser test needs Google Chrome (or set `CHROME_PATH`). Without one it is skipped on your machine; with `CI=true` it fails instead of skipping.
 
 **CI:** `.github/workflows/ci.yml` runs `npm test` on every push and pull request against PostgreSQL 16 and fails on any break. To make a red run block merging, turn on branch protection for `main` in GitHub (Settings, Branches) and require the `test` check.
+
+## Package import and rules (prototype)
+
+The EMR can stage CCIS pathway packages and rule packs, accept them after review, pin a rule pack to a pathway version, run its data-quality rules on a case, and log and dismiss the resulting prompts. Everything is native (no FHIR on this path). Rules are data-quality only: parameters are disabled, threshold rules are not evaluated, and a prompt never orders or changes anything. Package text is untrusted and shown as plain text. `npm run packages:seed -- --bundle <file>` loads a built bundle through the import routes.
+
+The hazards, controls and open items are in `docs/IMPORT-RULE-HAZARDS.md`. Synthetic data only. Not for clinical use.
