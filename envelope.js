@@ -201,4 +201,4 @@ function buildEnvelope({ caseRow, pins, observations, events = [], problems = []
   };
 }
 
-module.exports = { buildEnvelope, caseRef, EnvelopeError };
+module.exports = { buildEnvelope, caseRef, EnvelopeError, seg };
