@@ -1,0 +1,21 @@
+{
+  "note": "Prototype. Synthetic data only. Not for clinical use. Demo content: no clinician owner has reviewed it (ED-2). Made by the Studio flow of test/run-bundle.test.js (F33c) with buildPackageBundle and the CCIS terminology package; not edited by hand.",
+  "source": "https://github.com/avi33tbtt/Vibe-Rounds---Clinical-Intelligence-Studio",
+  "studioCommit": "5521c5eec9503be08e23b283593429248b2bb013",
+  "ccisCommit": "97a9895105048d32d4a7e7c40ea52220a0cf8d7c",
+  "file": "dm-ckd-package-bundle.json",
+  "sha256": "55f624f3ed1aed007839022f26970059a384fb4e01539dbd5135eb820dd27ef9",
+  "counts": {
+    "artefacts": 15,
+    "verified": 15,
+    "elements": 10,
+    "ready": 10,
+    "pathways": 3,
+    "blockers": 0
+  },
+  "pathways": [
+    "ckd",
+    "dm",
+    "dm-ckd"
+  ]
+}
