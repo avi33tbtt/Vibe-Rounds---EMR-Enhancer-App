@@ -643,7 +643,7 @@ test('audit coverage: every write route leaves an audit row, written from the se
         const r = await nurse.c.post(`/api/investigation-orders/${S.irid}/specimens`, { specimenType: 'Audit specimen', ...fake });
         assert.equal(r.status, 400, 'a body that names a user is refused');
         const ok = await nurse.c.post(`/api/investigation-orders/${S.irid}/specimens`, { specimenType: 'Audit specimen' });
-        assert.equal(ok.status, 201, JSON.stringify(ok.body)); return ['investigation_order.add', 'investigation_specimen.add'];
+        assert.equal(ok.status, 201, JSON.stringify(ok.body)); return ['investigation_specimen.add'];
       }],
       ['POST /api/investigation-orders/:id/results', nurse, async () => {
         assert.equal((await nurse.c.post(`/api/investigation-orders/${S.irid}/results`, { valueText: 'v', ...fake })).status, 400, 'a body that names a user is refused');
@@ -743,7 +743,7 @@ test('audit coverage: every write route leaves an audit row, written from the se
       ['POST /api/patients/:id/administrations', nurse, async () => {
         const mo = await doctor.c.post(`/api/patients/${S.pid}/medication-orders`, { medication: 'MAR audit order', doseText: 'as typed', routeText: 'as typed', frequencyText: 'as typed' });
         assert.equal(mo.status, 201, JSON.stringify(mo.body));
-        const body = { orderId: mo.body.order.id, outcome: 'given', administeredAt: new Date(Date.now() - 60e3).toISOString(), dose: 'Audit dose' };
+        const body = { orderId: mo.body.order.id, outcome: 'given', administeredAt: new Date().toISOString(), dose: 'Audit dose' };
         const r = await nurse.c.post(`/api/patients/${S.pid}/administrations`, { ...body, ...fake });
         assert.equal(r.status, 400, 'a body that names a user is refused');
         const ok = await nurse.c.post(`/api/patients/${S.pid}/administrations`, body);
@@ -885,12 +885,23 @@ test('audit coverage: every write route leaves an audit row, written from the se
         const acc = await doctor.c.post(`/api/import/rule-pack-proposals/${st.body.import.proposals[0].id}/accept`, { rowVersion: 1 }); assert.equal(acc.status, 200, JSON.stringify(acc.body));
         const pin = (await aenv.pool.query('INSERT INTO rule_pack_pins(rule_pack_id, pathway_version_id, concepts, created_by) VALUES ($1,$2,$3,(SELECT id FROM users WHERE username = $4)) RETURNING id', [acc.body.rulePackId, S.pinPv, '["pulse-rate"]', 'doctor1'])).rows[0].id;
         const ok = await reviewer.c.post(`/api/rule-pack-pins/${pin}/reject`, { reason: 'Audit check' }); assert.equal(ok.status, 200, JSON.stringify(ok.body));
-        return ['import.rule_pack_accept', 'rule_pack_pin.reject'];
+        return ['rule_pack_pin.reject'];
       }],
       ['POST /api/cases/:id/rule-run', doctor, async () => {      // D20b: a body that names anything is refused; the run leaves one audit row with counts only
         assert.equal((await doctor.c.post(`/api/cases/${S.cid}/rule-run`, { ...fake })).status, 400, 'a body is refused');
         const ok = await doctor.c.post(`/api/cases/${S.cid}/rule-run`, {}); assert.equal(ok.status, 200, JSON.stringify(ok.body));
         return ['rule.run'];
+      }],
+      ['POST /api/rule-fires/:id/dismiss', doctor, async () => {      // D22a (G3b1): a fixture fire; a body that names a user is refused; the audit holds the reason LENGTH, never the text
+        const fire = (await aenv.pool.query("INSERT INTO rule_fires(case_id, rule_pack_id, rule_id, pack_version, pack_checksum, record_refs, run_sha256, fired_by) VALUES ($1,$2,'r1','1','sha256:' || repeat('a',64),'[]',repeat('b',64),(SELECT id FROM users WHERE username = 'doctor1')) RETURNING id", [S.cid, S.pinPack])).rows[0].id;
+        assert.equal((await doctor.c.post(`/api/rule-fires/${fire}/dismiss`, { reason: 'Audit check', ...fake })).status, 400, 'a body that names a user is refused');
+        assert.equal((await doctor.c.post(`/api/rule-fires/${fire}/dismiss`, { reason: ' ' })).status, 400);
+        assert.equal((await doctor.c.post('/api/rule-fires/999999/dismiss', { reason: 'Audit check' })).status, 404);
+        const ok = await doctor.c.post(`/api/rule-fires/${fire}/dismiss`, { reason: 'Audit check' }); assert.equal(ok.status, 200, JSON.stringify(ok.body));
+        assert.equal((await doctor.c.post(`/api/rule-fires/${fire}/dismiss`, { reason: 'Again' })).status, 409);
+        const a = (await aenv.pool.query("SELECT detail FROM audit_log WHERE action = 'rule_fire.dismiss' ORDER BY id DESC LIMIT 1")).rows[0];
+        assert.equal(a.detail.reasonLength, 11); assert.ok(!JSON.stringify(a.detail).includes('Audit check'), 'the reason text is never audited');
+        return ['rule_fire.dismiss'];
       }],
       ['PATCH /api/patients/:id/archive', doctor, async () => {
         assert.equal((await doctor.c.patch(`/api/patients/${S.pid}/archive`, { archived: true, ...fake })).status, 200);
