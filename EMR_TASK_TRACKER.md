@@ -243,7 +243,7 @@ If a chat ends midway (limit hit): nothing is marked `DONE` until verified, so o
 | R8a | 04-demo-and-roadmap.md (R brief) | End-to-end workflow test pack (OPD, IPD, demo path) | LOCKED |  | tests |  |Include the R9 path: test/longitudinal-browser.test.js. Include test/pathway-rules-browser.test.js (D24). 
 | R8b | 04-demo-and-roadmap.md (R brief) | Clinician walkthrough script and feedback form (docs) | LOCKED |  | docs only | Walkthrough is yours. |
 | R8c | 04-demo-and-roadmap.md (R brief) | Privacy and security review checklist with evidence links (docs) | LOCKED |  | docs only | Review is yours. |
-| R8d | 04-demo-and-roadmap.md (R brief) | Safety case draft (hazards, controls, residual risk) (docs) | LOCKED |  | docs only | Clinical owner signs. |Include the R9 path: test/longitudinal-browser.test.js. 
+| R8d | 04-demo-and-roadmap.md (R brief) | Safety case draft (hazards, controls, residual risk) (docs) | LOCKED |  | docs only | Clinical owner signs. |Include the R9 path: test/longitudinal-browser.test.js. Start from the import and rule hazard table in docs/IMPORT-RULE-HAZARDS.md (D25). 
 | R8e | 04-demo-and-roadmap.md (R brief) | YOUR task: go-live gate sign-off | LOCKED |  | none | Not for clinical use until done. |
 | | | **TRACK R9: contextual longitudinal patient explorer (LOCKED; start after R3h is DONE; needs no R4 or R5)** | | | | |
 | R9 | chunk-R9-contextual-longitudinal-explorer.md | Contextual longitudinal patient explorer (one patient: overall timeline, context views, linked date, event drawer, demo data) | SPLIT | 2026-11-25 |  | Replaced by R9a to R9k. Chunk steps R9.1 to R9.8 map to R9a to R9k. Still LOCKED. Patient-level only; cohort views belong to CCIS. |
@@ -309,6 +309,7 @@ If a chat ends midway (limit hit): nothing is marked `DONE` until verified, so o
 | ECO-D22a | (Studio tracker) | Migration 042 `rule_dismissals` (append-only); `POST /api/rule-fires/:id/dismiss` (context:read, reason required, audit has length only); the rule-fires list shows `dismissed`. | DONE | 2026-11-29 | none | 8-case test pass, 3 breakage checks seen. |
 | ECO-D22 | (Studio tracker) | Case screen panel `modules/83-rule-prompts.js`: run the data-quality rules, list logged prompts (rule id, version, records read), dismiss one with a reason; hidden without `context:read`; no browser storage. | DONE | 2026-11-29 | none | 8-case jsdom test pass, 3 breakage checks seen; module-order tests edited. |
 | ECO-D24 | (Studio tracker) | Real-browser acceptance `test/pathway-rules-browser.test.js`: two package pathways, composed form, concept trend, rule prompt and dismissal, native path only (no FHIR path). Tests only. | DONE | 2026-11-29 | none | 1-case Chrome test pass, 2 of 3 breakage checks seen; synthetic fixtures (ED-129). |
+| ECO-D25 | (Studio tracker) | Docs: `docs/IMPORT-RULE-HAZARDS.md` (13 hazards with controls and evidence), README section, go-live checklist lines; R8d row points to the table. Docs only. | DONE | 2026-11-29 | none | Docs only; no tests run. |
 
 Suggested order: numeric within each track; Track A, then B. The EMR side then waits for the CCIS repo: B5 needs CCIS row 0.3 (import contract), D8b needs CCIS row 6.4. Exceptions that are safe: 8e and 8f can be done any time after 6a; 6e and 7d can share one session.
 

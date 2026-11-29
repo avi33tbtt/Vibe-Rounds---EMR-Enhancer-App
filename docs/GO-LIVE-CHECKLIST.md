@@ -11,6 +11,7 @@ A passing test is evidence, not sign-off. Claude does not tick boxes here; a nam
 - [ ] A named clinician reviewed the app and its content and accepts it for the stated use.
 - **Evidence that helps (not a sign-off):** `test/safety-content.test.js` (seed content has zero rules and zero bands); `test/lint.test.js` and `lint.js` (content lint); `DECISIONS.md`.
 - **Open:** no clinician owner is named yet. Clinical rule content (thresholds, bands, medication safety, staging) stays disabled until one is. An independent clinical reviewer is needed before any package is labelled `validated`.
+- **Import and rule content (added D25):** the clinician also reviews the imported pathways and rule packs and the hazard table in `docs/IMPORT-RULE-HAZARDS.md`. Version 1 rules are data-quality only; clinical prompts and enabling of parameters (D23) stay off until a clinician owner is named.
 - **Owner:** `[name to be set]`
 - Sign-off: ____________________  Date: ____________
 
@@ -68,6 +69,7 @@ A passing test is evidence, not sign-off. Claude does not tick boxes here; a nam
 
 - [ ] `docs/DOWNTIME.md` placeholders filled in and one downtime drill recorded (owner: `[to be set]`).
 - [ ] `docs/POLICY.md` placeholders replaced (retention period, request contact, patient notice text).
+- [ ] Imported content checked: every enabled pathway and rule pack was reviewed by a second person, the full test suite was run once on the release commit, and the open items in `docs/IMPORT-RULE-HAZARDS.md` are settled (owner: `[to be set]`).
 - [ ] Go-live decision owner named, with date of decision: `[to be set]`.
 
 **Final go-live decision:** ____________________  Date: ____________
