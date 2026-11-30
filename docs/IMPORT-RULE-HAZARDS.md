@@ -25,6 +25,9 @@ Content authored outside the EMR (CCIS pathway packages and rule packs) can now 
 | H11 | Data is deleted or rewritten. | The new tables are append-only with the DELETE-forbid trigger and no UPDATE or DELETE grant to `emr_app`. | `test/safety-data.test.js`, `test/safety-migrations.test.js` | None known beyond the baseline failures below. |
 | H12 | Vendored CCIS code drifts from the pinned commit. | Vendored closure with a commit pin and a staleness test (ED-11, ED-110). | `test/vendor-ccis-rules.test.js` | Only as current as the last refresh. |
 | H13 | An accepted set or pathway cannot be traced to its source. | The envelope carries `x-source` {artefactId, version, checksum} on the applied entry (ED-102). | `test/envelope.test.js` | Built-in and hand-made content has no source. |
+| H14 | Two pathways record the same concept twice and the values disagree | A shared concept is owned by one element (ED-12) and drawn once in the composed form; observations carry the concept key | `test/pathway-rules-browser.test.js` (D24), composed form tests | A set whose fields are all shared is still drawn as an ordinary card (no applied set is hidden). The same concept can then be entered twice. |
+| H15 | FHIR or another format is used inside the ecosystem by mistake | Native path only (ED-20); the D24 test asserts no page request touches a FHIR path | D24 test | Pre-existing FHIR import routes (R6e, R6f) remain as external-edge tools (ED-21, open). |
+| H16 | Rules run on a case nobody opened, or in the background | Run is a manual doctor action on the open case; there is no scheduler | rule-run route and panel tests | Nothing is checked unless someone presses Run. A missed run is silent. |
 
 ## Open items
 

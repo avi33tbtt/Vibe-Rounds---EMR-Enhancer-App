@@ -128,3 +128,13 @@ The browser test needs Google Chrome (or set `CHROME_PATH`). Without one it is s
 The EMR can stage CCIS pathway packages and rule packs, accept them after review, pin a rule pack to a pathway version, run its data-quality rules on a case, and log and dismiss the resulting prompts. Everything is native (no FHIR on this path). Rules are data-quality only: parameters are disabled, threshold rules are not evaluated, and a prompt never orders or changes anything. Package text is untrusted and shown as plain text. `npm run packages:seed -- --bundle <file>` loads a built bundle through the import routes.
 
 The hazards, controls and open items are in `docs/IMPORT-RULE-HAZARDS.md`. Synthetic data only. Not for clinical use.
+
+## Demo content scripts (synthetic terms and library)
+
+Prototype. Synthetic data only. Not for clinical use. All of these need the database running, `npm run seed` done once, and `SEED_PASSWORD` in `.env`. Each talks to the app over HTTP as the demo users, so every item passes the real review rules. They are safe to run again.
+
+- `npm run terms:starter` adds a short plain-word list of local terms (no licensed vocabulary, no doses, no thresholds; drug terms are names only) so the Local terms screen and the order drug picker are not empty. The list is in `scripts/seed-starter-terms.js`; edit it to use your own wording. `npm run terms:starter:reset` retires the published starter terms (never deletes) and publishes fresh versions.
+- `npm run terms:seed` adds the older demo terms (`scripts/seed-terms.js`); `npm run terms:reset` is its reset. `npm run terms:bind` binds local codes to the demo sets, so publish the demo library first.
+- `npm run library:publish` approves and publishes every set that is waiting (informatician approves, a second informatician when one is needed, admin publishes). Pathways are still imported by admin on the Library tab.
+
+Restart the server and refresh the browser to see the new terms.

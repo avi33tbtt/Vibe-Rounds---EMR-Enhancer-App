@@ -1,0 +1,10 @@
+EMR changes for task U0.6 (part), 2026-12-01
+Paths are relative to the EMR repo root.
+
+changed  README.md                      (new section: Demo content scripts)
+changed  docs/IMPORT-RULE-HAZARDS.md    (H14, H15, H16 added from the older doc)
+
+deleted  TERMS-README.txt
+deleted  UPDATE-README.txt
+deleted  docs/IMPORT-AND-RULE-HAZARDS.md
+Not touched: publish-button.patch (waiting for your answer).
