@@ -1,6 +1,9 @@
-EMR changes, 2026-12-01 (U0.6)
+EMR changes for task U1.5b (plain-words compat script), 2026-12-01
+Paths are relative to the EMR repo root.
+
+new      scripts/studio-ccis-compat.js
+new      test/studio-ccis-compat.test.js
+changed  EMR_TASK_TRACKER.md
 changed  CHANGES.txt
-deleted  publish-button.patch
-deleted  TERMS-README.txt
-deleted  UPDATE-README.txt
-deleted  docs/IMPORT-AND-RULE-HAZARDS.md
+
+Deleted: none. (If the earlier U0.6 deletions are still not applied, remove TERMS-README.txt, UPDATE-README.txt, publish-button.patch and docs/IMPORT-AND-RULE-HAZARDS.md as that zip said.)
