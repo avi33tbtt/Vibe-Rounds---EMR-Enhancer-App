@@ -1,0 +1,10 @@
+{
+  "form": "glossary-source/1",
+  "note": "Prototype. Synthetic data only. Not for clinical use. shared/glossary.json and shared/glossary.js are byte copies of the Studio files named below (plan row U2.3c; CCIS holds the same two). Never edit them here: change Studio, copy again, update the hashes and run node scripts/sync-glossary.js.",
+  "source": "https://github.com/avi33tbtt/Vibe-Rounds---Clinical-Intelligence-Studio",
+  "studioHead": "670eefd",
+  "files": {
+    "glossary.json": { "from": "glossary.json", "sha256": "b53e5ebc438d9aafd5fbff0a0cb0241b3482988a4c28483a1366ee3b898fd1df" },
+    "glossary.js": { "from": "src/glossary.js", "sha256": "baa8b5dfe75a94bc9f7b298610980ce8e31dd5b751602a97f06dbb392042599a" }
+  }
+}
