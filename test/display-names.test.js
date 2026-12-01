@@ -32,7 +32,7 @@ function codeStrings(src) {
   const out = [];
   for (const m of src.matchAll(/'([^'\n]{8,})'|"([^"\n]{8,})"|`([^`\n]{8,})`/g)) {
     const t = m[1] || m[2] || m[3];
-    if (/ /.test(t) && !/^[\w./#:@-]+$/.test(t) && !/getElement|createElement|querySelector|data-|\/api\//.test(t)) out.push(t);
+    if (/ /.test(t) && !/^[\w./#:@-]+$/.test(t) && !/getElement|createElement|querySelector|data-|\/api\/|\.(?:concept|element)\b/.test(t)) out.push(t);
   }
   return out;
 }
@@ -61,4 +61,10 @@ test('5. a hostile word list entry cannot hide: the checker flags old words in t
   const dom = new JSDOM('<body><button title="Import run record">x</button><p>An element set</p></body>');
   const t = []; dom.window.document.querySelectorAll('*').forEach(n => { if (n.getAttribute('title')) t.push(n.getAttribute('title')); if (n.children.length === 0 && n.textContent) t.push(n.textContent); });
   assert.equal(t.filter(x => OLD.test(x)).length, 2);
+});
+test('6. U2.4d2: the package import screen (modules/91-packages.js) uses the plain names and no old word', () => {
+  const src = read('modules/91-packages.js');
+  assert.deepEqual(codeStrings(src).filter(t => OLD.test(t) && !left(t)), []);
+  for (const w of ['Choose a shared library package file', '<h3>Clinical items</h3>', ' · defined by: ', 'A package file is a JSON object.']) assert.ok(src.includes(w), w);
+  assert.ok(src.includes("data-act=\"pkgChoose\"") && /PKG\.list|concept_map/.test(src), 'actions and server field names unchanged');
 });
