@@ -1,0 +1,16 @@
+{
+  "form": "plain-errors-source/1",
+  "note": "Prototype. Synthetic data only. Not for clinical use. shared/plain-errors.json and shared/plain-errors.js are byte copies of the Studio files named below (plan row U2.5e; CCIS holds the same two). Never edit them here: change Studio, copy again, update the hashes and run node scripts/sync-plain-errors.js. shared/emr-blockers.json is EMR-owned and not listed here.",
+  "source": "https://github.com/avi33tbtt/Vibe-Rounds---Clinical-Intelligence-Studio",
+  "studioHead": "c9aba71+U2.5d",
+  "files": {
+    "plain-errors.json": {
+      "from": "plain-errors.json",
+      "sha256": "6565c64dfa148cd2c33398c695c2c5d44ad02813a244238ab4813a0ca4f73b95"
+    },
+    "plain-errors.js": {
+      "from": "src/plain-errors.js",
+      "sha256": "cf80c415bd97b2bf150228a74f7f073a69552d6a5897c3a4a7a004d1ebdc52ac"
+    }
+  }
+}

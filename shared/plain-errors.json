@@ -1,0 +1,1021 @@
+{
+  "format": "vibe-rounds-plain-errors/1",
+  "status": "draft-unreviewed",
+  "note": "Prototype. Synthetic data only. Not for clinical use. Plain-language text for refusal codes (INTEGRATION_UX_PLAN.md U2.5). Display only: codes never change. Names follow Appendix A (draft, U2.2). Wording stays draft-unreviewed until a clinician has read it (U2.6).",
+  "entries": [
+    {
+      "code": "E-001",
+      "what": "This item is not a question set the editor can open.",
+      "why": "The editor only works on question sets, so nothing was changed.",
+      "next": "Pick a question set from the list, or start a new one."
+    },
+    {
+      "code": "E-002",
+      "what": "This question set is not a draft.",
+      "why": "Only a draft can be edited, so a reviewed or shared version stays exactly as it was.",
+      "next": "Make a new version of it, then edit the new draft."
+    },
+    {
+      "code": "E-003",
+      "what": "The edit named a field or position that is not in the form.",
+      "why": "The form may have changed since you opened it, so the edit was not applied.",
+      "next": "Reopen the question set and repeat the edit."
+    },
+    {
+      "code": "P-001",
+      "what": "This item is not a pathway the composer can open.",
+      "why": "The composer only works on pathways, so nothing was changed.",
+      "next": "Pick a pathway from the list, or start a new one."
+    },
+    {
+      "code": "P-002",
+      "what": "This pathway is not a draft.",
+      "why": "Only a draft can be edited, so a reviewed or shared version stays exactly as it was.",
+      "next": "Make a new version of it, then edit the new draft."
+    },
+    {
+      "code": "P-003",
+      "what": "The edit named a field or position that is not in the form.",
+      "why": "The form may have changed since you opened it, so the edit was not applied.",
+      "next": "Reopen the pathway and repeat the edit."
+    },
+    {
+      "code": "P-004",
+      "what": "That question set is already in the pathway.",
+      "why": "A question set can be added only once.",
+      "next": "Choose a different question set, or leave the pathway as it is."
+    },
+    {
+      "code": "P-005",
+      "what": "That is not a known section name.",
+      "why": "Sections come from a fixed list, so the name could not be used.",
+      "next": "Choose a section from the list."
+    },
+    {
+      "code": "P-006",
+      "what": "That is not a question set the composer can use.",
+      "why": "Only question sets that are saved in the work file can be added.",
+      "next": "Save the question set to the work file first, then add it."
+    },
+    {
+      "code": "P-007",
+      "what": "That is not a known context tag.",
+      "why": "Context tags come from a fixed list, so the tag could not be used.",
+      "next": "Choose a context from the list."
+    },
+    {
+      "code": "P-008",
+      "what": "That context is already in the pathway.",
+      "why": "A context can be added only once.",
+      "next": "Choose a different context, or leave the pathway as it is."
+    },
+    {
+      "code": "P-009",
+      "what": "That section is already in the pathway.",
+      "why": "A section can be added only once.",
+      "next": "Choose a different section, or leave the pathway as it is."
+    },
+    {
+      "code": "P-010",
+      "what": "That analysis is already attached.",
+      "why": "An analysis can be attached only once.",
+      "next": "Choose a different analysis, or leave the pathway as it is."
+    },
+    {
+      "code": "P-011",
+      "what": "That item is not an analysis.",
+      "why": "Only analyses can be attached in this place.",
+      "next": "Pick an item of type analysis from the list."
+    },
+    {
+      "code": "R-001",
+      "what": "This item is not a set of record checks the form can open.",
+      "why": "The form only works on sets of record checks, so nothing was changed.",
+      "next": "Pick a set of record checks from the list, or start a new one."
+    },
+    {
+      "code": "R-002",
+      "what": "Only data-quality record checks can be edited here.",
+      "why": "Other kinds of checks need a different tool, so this one was left alone.",
+      "next": "Open a data-quality set of record checks instead."
+    },
+    {
+      "code": "R-003",
+      "what": "The edit named a field, position or value that is not in the form.",
+      "why": "The form may have changed since you opened it, so the edit was not applied.",
+      "next": "Reopen the set of record checks and repeat the edit."
+    },
+    {
+      "code": "R-004",
+      "what": "That is not a pathway, or it is already in the scope.",
+      "why": "The scope lists each pathway once and only real pathways can be in it.",
+      "next": "Choose a pathway that is not yet listed."
+    },
+    {
+      "code": "R-005",
+      "what": "A rule reads that input, so it cannot be removed or renamed.",
+      "why": "Removing it would leave the rule reading something that no longer exists.",
+      "next": "Change or remove the rule first, then the input."
+    },
+    {
+      "code": "R-006",
+      "what": "A rule or a test uses that parameter, so it cannot be removed or renamed.",
+      "why": "Removing it would leave the rule or test pointing at something missing.",
+      "next": "Change or remove the rule or test first, then the parameter."
+    },
+    {
+      "code": "R-007",
+      "what": "This set of record checks is not a draft.",
+      "why": "Only a draft can be edited, so a reviewed or shared version stays exactly as it was.",
+      "next": "Make a new version of it, then edit the new draft."
+    },
+    {
+      "code": "R-008",
+      "what": "That rule is not one the form can edit.",
+      "why": "The form only edits the rule kinds it knows, so this rule was left alone.",
+      "next": "Edit it outside the form, or replace it with a rule the form can edit."
+    },
+    {
+      "code": "R-009",
+      "what": "A test names that rule, so it cannot be removed or renamed.",
+      "why": "Changing it would leave the test pointing at a rule that is gone.",
+      "next": "Change or remove the test first, then the rule."
+    },
+    {
+      "code": "R-010",
+      "what": "That input is not declared.",
+      "why": "A rule can only read inputs the set declares.",
+      "next": "Add the input to the set first, then use it in the rule."
+    },
+    {
+      "code": "R-011",
+      "what": "A set of record checks holds at most 20 rules.",
+      "why": "The limit keeps each set small enough to review.",
+      "next": "Remove a rule, or put the new rule in a second set."
+    },
+    {
+      "code": "R-012",
+      "what": "That rule is not in the set.",
+      "why": "A test can only name a rule that is in the set.",
+      "next": "Choose a rule from the list."
+    },
+    {
+      "code": "R-013",
+      "what": "That parameter is not declared.",
+      "why": "A test can only set parameters the set declares.",
+      "next": "Add the parameter to the set first, then use it in the test."
+    },
+    {
+      "code": "C-001",
+      "what": "Fewer than two pathways are picked.",
+      "why": "Putting pathways together needs at least two.",
+      "next": "Pick at least two available pathways."
+    },
+    {
+      "code": "C-002",
+      "what": "The edit named a name or value that is not part of the composition.",
+      "why": "The composition may have changed since you opened it, so the edit was not applied.",
+      "next": "Reopen the composition and repeat the edit."
+    },
+    {
+      "code": "C-003",
+      "what": "That pathway is not available, or is already picked.",
+      "why": "Each pathway can be picked once and only saved pathways can be used.",
+      "next": "Choose another pathway, or save this one to the work file first."
+    },
+    {
+      "code": "C-004",
+      "what": "Two pathways define the same clinical item differently and this has not been settled yet.",
+      "why": "A group cannot be built until each shared item has one clear owner version.",
+      "next": "Settle each owner version in the table, then build the group again."
+    },
+    {
+      "code": "W-001",
+      "what": "The text is not a work file.",
+      "why": "Studio can only open work files it saved itself, so nothing was loaded.",
+      "next": "Choose a work file you saved from Studio."
+    },
+    {
+      "code": "W-002",
+      "what": "The work file is too large.",
+      "why": "Very large files are refused so the page stays responsive.",
+      "next": "Split the work into smaller work files."
+    },
+    {
+      "code": "W-003",
+      "what": "The work file has a format this version does not read.",
+      "why": "It may come from a newer or older Studio, so nothing was loaded.",
+      "next": "Open it with the version of Studio that saved it, or save it again from there."
+    },
+    {
+      "code": "W-004",
+      "what": "An item does not match its fingerprint.",
+      "why": "The fingerprint proves the item is unchanged since it was saved, so the file may have been edited by hand or damaged.",
+      "next": "Do not use this file. Open the last copy you trust."
+    },
+    {
+      "code": "W-005",
+      "what": "An item has a wrong or missing part.",
+      "why": "The item cannot be read safely, so nothing was loaded.",
+      "next": "Open the last copy you trust, or rebuild the item."
+    },
+    {
+      "code": "W-006",
+      "what": "A published version cannot be replaced.",
+      "why": "Published versions stay exactly as published so everyone sees the same thing.",
+      "next": "Make a new version and save that instead."
+    },
+    {
+      "code": "W-007",
+      "what": "The same item key appears twice.",
+      "why": "The work file cannot tell which copy is meant.",
+      "next": "Open the last copy you trust, or remove the duplicate."
+    },
+    {
+      "code": "S-001",
+      "what": "An item has a part that is not allowed in this kind of item.",
+      "why": "Unknown parts are refused so the item means only what it says.",
+      "next": "Remove the part named in the details."
+    },
+    {
+      "code": "S-002",
+      "what": "A required part of an item is missing.",
+      "why": "The item is incomplete, so it cannot be built or shared.",
+      "next": "Fill in the part named in the details."
+    },
+    {
+      "code": "S-003",
+      "what": "A part of an item has the wrong kind of value.",
+      "why": "The item cannot be read safely with that value.",
+      "next": "Correct the value named in the details."
+    },
+    {
+      "code": "S-004",
+      "what": "Parts of an item contradict each other.",
+      "why": "Each part may look fine alone but together they break a rule of this kind of item.",
+      "next": "Read the details, then change one of the parts named there."
+    },
+    {
+      "code": "M-001",
+      "what": "A file or input has the wrong shape.",
+      "why": "The shared library or item could not be read, so nothing was changed.",
+      "next": "Check that you picked the right files, then try again."
+    },
+    {
+      "code": "M-002",
+      "what": "This kind of item cannot be put in the shared library.",
+      "why": "Only question sets, question-set groups, analyses, pathways and sets of record checks can be shared.",
+      "next": "Leave this item out of the share package."
+    },
+    {
+      "code": "M-003",
+      "what": "This version is rejected or withdrawn.",
+      "why": "A rejected or withdrawn version must not be shared again.",
+      "next": "Make a new version and share that."
+    },
+    {
+      "code": "M-004",
+      "what": "The privacy screen refused this item.",
+      "why": "The screen looks for text that could identify a patient. It is not a proof either way.",
+      "next": "Reword the places named in the details, then try again."
+    },
+    {
+      "code": "M-005",
+      "what": "The item failed the build check, so nothing was added.",
+      "why": "An item that does not build cannot be used by the other apps.",
+      "next": "Read the check results, fix what they name, then try again."
+    },
+    {
+      "code": "M-006",
+      "what": "This id and version is already in the shared library with different content.",
+      "why": "Published versions never change, so everyone sees the same thing.",
+      "next": "Give your changed item a new version number."
+    },
+    {
+      "code": "M-007",
+      "what": "No published version matches the request.",
+      "why": "The item that was asked for is not in the shared library.",
+      "next": "Check the id and version, or publish the item first."
+    },
+    {
+      "code": "M-008",
+      "what": "A locked version has no fingerprint.",
+      "why": "Without one the app cannot prove which exact version is meant, so it will not guess the latest.",
+      "next": "Lock the version again so the fingerprint is recorded."
+    },
+    {
+      "code": "M-009",
+      "what": "The fingerprint of the locked version does not match the published file.",
+      "why": "The published file is not the one that was locked.",
+      "next": "Do not use it. Lock the version again from the shared library."
+    },
+    {
+      "code": "M-010",
+      "what": "The shared library index and its files disagree.",
+      "why": "A file may be missing, changed or renamed, so the library cannot be trusted as it is.",
+      "next": "Get a fresh copy of the shared library."
+    },
+    {
+      "code": "M-011",
+      "what": "A file in the shared library is not listed in its index.",
+      "why": "The whole library is refused so that an unlisted file cannot slip in.",
+      "next": "Get a fresh copy, or ask the person who maintains the library."
+    },
+    {
+      "code": "M-012",
+      "what": "The shared library has no such item and version.",
+      "why": "The item that was asked for is not there.",
+      "next": "Check the id, kind and version, or publish the item first."
+    },
+    {
+      "code": "M-013",
+      "what": "The locked version is rejected or withdrawn.",
+      "why": "A case should not keep using a version that was taken out of use.",
+      "next": "Lock a newer version, or ask the author which one to use."
+    },
+    {
+      "code": "M-014",
+      "what": "A clinical item in this question set already has a defining question set in the shared library.",
+      "why": "Each clinical item has exactly one question set that defines it.",
+      "next": "Point to the existing defining question set instead of defining the item again."
+    },
+    {
+      "code": "unknown-key",
+      "what": "A requested item is not in the work file.",
+      "why": "Only items in the work file can go into a share package.",
+      "next": "Save the item to the work file, then build the package again."
+    },
+    {
+      "code": "type-not-publishable",
+      "what": "This kind of item cannot be shared.",
+      "why": "Only some kinds of item can go into the shared library.",
+      "next": "Leave this item out of the share package."
+    },
+    {
+      "code": "CCIS-V1-001",
+      "what": "The text is not a readable data file.",
+      "why": "The program cannot check anything until the file can be read.",
+      "next": "Open the details to see where the break is, fix that spot, then check again."
+    },
+    {
+      "code": "CCIS-V1-002",
+      "what": "The file does not start as one set of named values.",
+      "why": "Every item must be one set of named values at the top level.",
+      "next": "Check that the file is a whole item and not a list or a single value."
+    },
+    {
+      "code": "CCIS-C-001",
+      "what": "The text is not a readable data file.",
+      "why": "Nothing can be built from text the program cannot read.",
+      "next": "Open the details to see where the break is, fix that spot, then try again."
+    },
+    {
+      "code": "CCIS-C-002",
+      "what": "A name is used twice in the same group of values.",
+      "why": "The program cannot tell which of the two is meant.",
+      "next": "Remove or rename one of the repeated names."
+    },
+    {
+      "code": "CCIS-C-003",
+      "what": "A number cannot be held safely.",
+      "why": "It is too large or too long and would lose digits.",
+      "next": "Use a smaller number or fewer digits."
+    },
+    {
+      "code": "CCIS-C-004",
+      "what": "The item holds a value that is not plain data, or points back at itself.",
+      "why": "Only plain text, numbers, lists and groups can be saved in an item.",
+      "next": "Replace the value with plain text or a number."
+    },
+    {
+      "code": "CCIS-C-005",
+      "what": "A piece of text contains a broken character.",
+      "why": "The text is not valid, so it cannot be saved safely.",
+      "next": "Retype the text and remove the broken character."
+    },
+    {
+      "code": "CCIS-C-006",
+      "what": "A value is named __proto__.",
+      "why": "That name is reserved by the program and is refused for safety.",
+      "next": "Choose another name."
+    },
+    {
+      "code": "CCIS-C-007",
+      "what": "The item did not pass all eight check layers.",
+      "why": "Only an item that passes every layer can be built.",
+      "next": "Fix the problems listed by the checks, then check again."
+    },
+    {
+      "code": "CCIS-C-008",
+      "what": "The item has no name, kind and version.",
+      "why": "Without them the item cannot be named or locked to a version.",
+      "next": "Fill in the id, the type and the version of the item."
+    },
+    {
+      "code": "CCIS-V2-001",
+      "what": "A setting carries a value, a default or a suggested value.",
+      "why": "Settings are left for each site to choose, so none may be supplied here.",
+      "next": "Remove the value, default or suggestion from the setting."
+    },
+    {
+      "code": "CCIS-V2-002",
+      "what": "The item has a part that is not allowed here.",
+      "why": "Unknown parts are refused so the item means only what it says.",
+      "next": "Remove the part named in the details, or check its spelling."
+    },
+    {
+      "code": "CCIS-V2-003",
+      "what": "A required part of the item is missing.",
+      "why": "The item is incomplete.",
+      "next": "Fill in the part named in the details."
+    },
+    {
+      "code": "CCIS-V2-004",
+      "what": "A part of the item has the wrong kind, shape or size of value.",
+      "why": "The item cannot be read safely with that value.",
+      "next": "Correct the value named in the details."
+    },
+    {
+      "code": "CCIS-V2-005",
+      "what": "The program cannot tell what kind of item this is.",
+      "why": "Without the kind it cannot choose which checks to apply.",
+      "next": "Set the item type in the item details."
+    },
+    {
+      "code": "CCIS-V2-006",
+      "what": "This kind of item has no full structure check yet.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Nothing to do now. Only the basic details were checked."
+    },
+    {
+      "code": "CCIS-V3-001",
+      "what": "A field is named that the referenced question set does not have.",
+      "why": "The reference would point at something that does not exist.",
+      "next": "Choose a field that the question set defines, or add the field to it."
+    },
+    {
+      "code": "CCIS-V3-002",
+      "what": "The same field key is used more than once in a question set.",
+      "why": "The program cannot tell which field is meant.",
+      "next": "Give each field its own key."
+    },
+    {
+      "code": "CCIS-V3-003",
+      "what": "A relationship names a field key that the question set does not have.",
+      "why": "The relationship would point at something that does not exist.",
+      "next": "Choose a field that exists, or add the missing field."
+    },
+    {
+      "code": "CCIS-V3-004",
+      "what": "A referenced item is not among the items the program knows.",
+      "why": "The reference cannot be followed, so the check cannot go on.",
+      "next": "Load or save the referenced item first, or correct its id."
+    },
+    {
+      "code": "CCIS-V3-005",
+      "what": "The referenced item is known, but no known version fits the reference.",
+      "why": "The reference asks for a version that is not available.",
+      "next": "Save a version that fits, or change the version range in the reference."
+    },
+    {
+      "code": "CCIS-V4-001",
+      "what": "A calculation step has a value of the wrong kind.",
+      "why": "The calculation cannot give a sound result.",
+      "next": "Replace the value with one of the kind the step expects."
+    },
+    {
+      "code": "CCIS-V4-002",
+      "what": "A calculation step has the wrong number of values.",
+      "why": "The step cannot run with too many or too few.",
+      "next": "Give the step exactly the number it needs."
+    },
+    {
+      "code": "CCIS-V4-003",
+      "what": "A name in a calculation does not match anything declared.",
+      "why": "The calculation points at something that does not exist.",
+      "next": "Declare the input, setting or output, or correct the name."
+    },
+    {
+      "code": "CCIS-V4-004",
+      "what": "Two values with different units are combined with no stated conversion.",
+      "why": "Mixing units silently could give a wrong number.",
+      "next": "Add the conversion, or use values with the same unit."
+    },
+    {
+      "code": "CCIS-V4-005",
+      "what": "A calculation can end in a state its output does not declare.",
+      "why": "A result could appear that the output has no way to show.",
+      "next": "Declare that state on the output."
+    },
+    {
+      "code": "CCIS-V4-006",
+      "what": "A time conversion names a time zone that does not exist.",
+      "why": "The conversion cannot be done.",
+      "next": "Use a valid time zone name."
+    },
+    {
+      "code": "CCIS-V4-007",
+      "what": "An input or setting is declared but never used.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Use it in a calculation, or remove it."
+    },
+    {
+      "code": "CCIS-V4-008",
+      "what": "An output declares a state that its calculation can never give.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Remove the state from the output, or change the calculation."
+    },
+    {
+      "code": "CCIS-V4-009",
+      "what": "A field has a code list but is not a code field.",
+      "why": "A code list only makes sense on a code field.",
+      "next": "Change the field type to code, or remove the code list."
+    },
+    {
+      "code": "CCIS-V4-010",
+      "what": "A unit is clearly not a valid unit.",
+      "why": "A wrong unit could make a value mean something else.",
+      "next": "Correct the unit."
+    },
+    {
+      "code": "CCIS-V4-011",
+      "what": "A unit could not be decided without a connection, so it was not checked.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Check the unit by hand."
+    },
+    {
+      "code": "CCIS-V4-012",
+      "what": "A rule reads an input that the set of record checks does not declare.",
+      "why": "The rule would read something that does not exist.",
+      "next": "Declare the input, or change the rule."
+    },
+    {
+      "code": "CCIS-V4-013",
+      "what": "A rule reads a setting that the set of record checks does not declare.",
+      "why": "The rule would read something that does not exist.",
+      "next": "Declare the setting, or change the rule."
+    },
+    {
+      "code": "CCIS-V4-014",
+      "what": "A test names a rule that is not in the set, or turns on a setting that is not declared.",
+      "why": "The test cannot run against something that is missing.",
+      "next": "Correct the name in the test, or add what is missing."
+    },
+    {
+      "code": "CCIS-V4-015",
+      "what": "Two rules, tests, inputs or settings in one set share an id.",
+      "why": "The program cannot tell which one is meant.",
+      "next": "Give each its own id."
+    },
+    {
+      "code": "CCIS-V4-016",
+      "what": "A rule step has the wrong number of values.",
+      "why": "The rule cannot run with too many or too few.",
+      "next": "Give the step exactly the number it needs."
+    },
+    {
+      "code": "CCIS-V4-017",
+      "what": "A rule condition is not a true-or-false test.",
+      "why": "A rule fires only when its condition is true or false.",
+      "next": "Change the condition so that it ends in a true-or-false test."
+    },
+    {
+      "code": "CCIS-V4-018",
+      "what": "An input or setting in a set of record checks is read by no rule.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Use it in a rule, or remove it."
+    },
+    {
+      "code": "CCIS-V4-019",
+      "what": "An input that takes the previous value has no matching input that takes the latest value, or repeats a previous one.",
+      "why": "The pair is incomplete, so the checks cannot read the record the way they say.",
+      "next": "Add the matching latest-value input for the same question set and field, or remove the repeat."
+    },
+    {
+      "code": "CCIS-V5-001",
+      "what": "A step, outcome or timing names a stage or node that does not exist.",
+      "why": "The pathway would lead to something missing.",
+      "next": "Correct the name, or add the missing stage or node."
+    },
+    {
+      "code": "CCIS-V5-002",
+      "what": "A stage cannot be reached from the first stage.",
+      "why": "A stage nobody can reach is dead weight.",
+      "next": "Add a way in from another stage, or remove the stage."
+    },
+    {
+      "code": "CCIS-V5-003",
+      "what": "An outcome tests an input that its node does not have.",
+      "why": "The outcome could never be decided.",
+      "next": "Test one of the inputs of the node."
+    },
+    {
+      "code": "CCIS-V5-004",
+      "what": "A timing setting is not declared by the analyses the pathway names.",
+      "why": "The timing would use a setting that does not exist.",
+      "next": "Declare the setting in the analysis, or change the timing."
+    },
+    {
+      "code": "CCIS-V5-005",
+      "what": "No outcome handles one of the states the first input can be in.",
+      "why": "Some records would have no outcome at all.",
+      "next": "Add an outcome for the missing state."
+    },
+    {
+      "code": "CCIS-V5-006",
+      "what": "A stage that is not final has no way out.",
+      "why": "A case could get stuck in that stage.",
+      "next": "Add a step out of it, or mark the stage as final."
+    },
+    {
+      "code": "CCIS-V5-007",
+      "what": "The steps of the pathway go round in a circle.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Check that the circle is meant. Whether it can end is not checked yet."
+    },
+    {
+      "code": "CCIS-V5-008",
+      "what": "The standard version or the set of operators is not supported by this version.",
+      "why": "The item may use features this program does not know.",
+      "next": "Use a supported version, or update the program."
+    },
+    {
+      "code": "CCIS-V5-009",
+      "what": "A shared clinical item names a question set that is not in the group.",
+      "why": "The group would point at something it does not contain.",
+      "next": "Add the question set to the group, or correct the name."
+    },
+    {
+      "code": "CCIS-V5-010",
+      "what": "A shared clinical item names a field that its question set does not have.",
+      "why": "The share would point at something that does not exist.",
+      "next": "Correct the field name."
+    },
+    {
+      "code": "CCIS-V5-011",
+      "what": "Fields said to be the same clinical item differ in type or units.",
+      "why": "They cannot be treated as one thing.",
+      "next": "Make the type and units agree, or stop sharing the item."
+    },
+    {
+      "code": "CCIS-V5-012",
+      "what": "Two question sets use the same field key and nothing says what the overlap is.",
+      "why": "The program cannot tell if they mean the same thing.",
+      "next": "Declare the shared clinical item, or rename one field."
+    },
+    {
+      "code": "CCIS-V5-013",
+      "what": "The same field appears in more than one shared clinical item.",
+      "why": "A field can stand for only one clinical item.",
+      "next": "Keep the field in one shared item only."
+    },
+    {
+      "code": "CCIS-V5-030",
+      "what": "The owner of a shared clinical item is not one of its listed fields.",
+      "why": "The defining field must be part of the item.",
+      "next": "Name one of the listed fields as the owner."
+    },
+    {
+      "code": "CCIS-V5-031",
+      "what": "A shared clinical item has no owner field.",
+      "why": "Each clinical item needs one place that defines it.",
+      "next": "Name the field that defines it."
+    },
+    {
+      "code": "CCIS-V5-032",
+      "what": "A clinical item code does not follow the allowed format.",
+      "why": "Codes must follow one format so they can be compared.",
+      "next": "Rewrite the code in the allowed format."
+    },
+    {
+      "code": "CCIS-V5-033",
+      "what": "The same question set is listed more than once in a group.",
+      "why": "A question set can be in a group only once.",
+      "next": "Remove the repeat."
+    },
+    {
+      "code": "CCIS-V5-034",
+      "what": "The same shared clinical item code is used by more than one entry.",
+      "why": "The program cannot tell the entries apart.",
+      "next": "Give each entry its own code."
+    },
+    {
+      "code": "CCIS-V5-035",
+      "what": "A shared clinical item names fields from fewer than two question sets.",
+      "why": "Sharing needs at least two question sets.",
+      "next": "Add a field from another question set, or remove the shared item."
+    },
+    {
+      "code": "CCIS-V5-036",
+      "what": "The entry form names a question set that is not in the pathway.",
+      "why": "The form would show something the pathway does not use.",
+      "next": "Add the question set to the pathway, or remove it from the form."
+    },
+    {
+      "code": "CCIS-V5-037",
+      "what": "A question set of the pathway is not placed anywhere in the entry form.",
+      "why": "Its questions would never be asked.",
+      "next": "Place the question set in the entry form."
+    },
+    {
+      "code": "CCIS-V5-038",
+      "what": "The entry form names a field that its question set does not have.",
+      "why": "The form would show a question that does not exist.",
+      "next": "Correct the field name."
+    },
+    {
+      "code": "CCIS-V5-039",
+      "what": "A field is placed more than once in the entry form.",
+      "why": "The same question would be asked twice.",
+      "next": "Keep the field in one place only."
+    },
+    {
+      "code": "CCIS-V5-040",
+      "what": "A repeating-row field is not one of the fields of the same form item.",
+      "why": "The rows would point at something outside their own group.",
+      "next": "Choose a field from the same form item."
+    },
+    {
+      "code": "CCIS-V5-041",
+      "what": "A section in the entry form is not on the list of known sections.",
+      "why": "Only known sections can be shown.",
+      "next": "Choose a section from the list."
+    },
+    {
+      "code": "CCIS-V5-042",
+      "what": "Two sections of the entry form share an id.",
+      "why": "The program cannot tell them apart.",
+      "next": "Give each section its own id."
+    },
+    {
+      "code": "CCIS-V5-043",
+      "what": "The care-episode section only marks a place.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Nothing to do. The EMR shows no area for it yet."
+    },
+    {
+      "code": "CCIS-V5-044",
+      "what": "A pathway context lists a question set that is not in the pathway.",
+      "why": "The context would point at something the pathway does not use.",
+      "next": "Add the question set to the pathway, or remove it from the context."
+    },
+    {
+      "code": "CCIS-V5-045",
+      "what": "Two pathway contexts share an id.",
+      "why": "The program cannot tell them apart.",
+      "next": "Give each context its own id."
+    },
+    {
+      "code": "CCIS-V5-046",
+      "what": "A pathway context is not one of the known context tags.",
+      "why": "Only known context tags can be used.",
+      "next": "Choose a context from the list."
+    },
+    {
+      "code": "CCIS-V5-047",
+      "what": "The pathway contexts and the context tags on the question set fields disagree.",
+      "why": "The same question would be placed in two different contexts.",
+      "next": "Make the pathway and the question set list the same contexts."
+    },
+    {
+      "code": "CCIS-V5-048",
+      "what": "A rule condition is too deep or has too many parts.",
+      "why": "Very large conditions are hard to review and are refused.",
+      "next": "Split it into smaller rules."
+    },
+    {
+      "code": "CCIS-V5-049",
+      "what": "A rule input reads a clinical item that no field of its question set carries.",
+      "why": "The rule would read something that is never recorded.",
+      "next": "Choose a clinical item that the question set carries."
+    },
+    {
+      "code": "CCIS-V5-050",
+      "what": "A rule message uses a placeholder that is not allowed, or has an unbalanced bracket.",
+      "why": "The message could not be filled in correctly.",
+      "next": "Use only the allowed placeholders and close every bracket."
+    },
+    {
+      "code": "CCIS-V5-051",
+      "what": "A rule message holds markup, a web address or a control character.",
+      "why": "Messages must be plain text so they are safe to show.",
+      "next": "Rewrite the message as plain text."
+    },
+    {
+      "code": "CCIS-V5-052",
+      "what": "A rule message contains a word from the list of instruction words.",
+      "why": "Record checks may describe the record but never tell anyone what to do.",
+      "next": "Reword the message so it only describes what is recorded."
+    },
+    {
+      "code": "CCIS-V5-053",
+      "what": "A rule input names a question set that is not in the references.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Add the question set to the references so its clinical items can be checked."
+    },
+    {
+      "code": "CCIS-V5-014",
+      "what": "A field names an owner field that does not exist, or that cannot be the owner.",
+      "why": "Its definition would point at nothing, or at the wrong place.",
+      "next": "Name a field in another question set that carries the same clinical item."
+    },
+    {
+      "code": "CCIS-V5-015",
+      "what": "A field and its owner field differ in type or units.",
+      "why": "They cannot stand for the same thing.",
+      "next": "Make the type and units agree."
+    },
+    {
+      "code": "CCIS-V5-016",
+      "what": "A field allows more entries than its owner field.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Check that this is meant."
+    },
+    {
+      "code": "CCIS-V5-017",
+      "what": "Two clinical items in a terminology package share a key.",
+      "why": "The program cannot tell them apart.",
+      "next": "Give each its own key."
+    },
+    {
+      "code": "CCIS-V5-018",
+      "what": "A clinical item is replaced by itself, or by a key the package does not define.",
+      "why": "The replacement leads nowhere.",
+      "next": "Name a different clinical item that the package defines."
+    },
+    {
+      "code": "CCIS-V5-019",
+      "what": "A value-set entry names a key the package does not define.",
+      "why": "The value set would list something that does not exist.",
+      "next": "Correct the key, or define the clinical item."
+    },
+    {
+      "code": "CCIS-V5-020",
+      "what": "A value-set id, or an entry in one, is repeated.",
+      "why": "The program cannot tell the repeats apart.",
+      "next": "Remove the repeat."
+    },
+    {
+      "code": "CCIS-V5-021",
+      "what": "A value-set entry names a clinical item that is marked deprecated.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Replace it with its current clinical item."
+    },
+    {
+      "code": "CCIS-V5-022",
+      "what": "A clinical item code does not follow the key format.",
+      "why": "Codes must follow one format so they can be compared.",
+      "next": "Rewrite the code in the allowed format."
+    },
+    {
+      "code": "CCIS-V5-023",
+      "what": "A context tag is not one of the known tags.",
+      "why": "Only known context tags can be used.",
+      "next": "Choose a context from the list."
+    },
+    {
+      "code": "CCIS-V5-024",
+      "what": "A repeating number field has no clinical item.",
+      "why": "Repeating values need a clinical item so they can be compared over time.",
+      "next": "Give the field a clinical item."
+    },
+    {
+      "code": "CCIS-V5-025",
+      "what": "Two fields of one question set share a clinical item but differ in type or units.",
+      "why": "They cannot stand for the same thing.",
+      "next": "Make the type and units agree, or give them different clinical items."
+    },
+    {
+      "code": "CCIS-V5-026",
+      "what": "A field clinical item is in none of the terminology packages the question set uses.",
+      "why": "Its meaning cannot be looked up.",
+      "next": "Add the clinical item to a package, or add the package to the references."
+    },
+    {
+      "code": "CCIS-V5-027",
+      "what": "A field clinical item is marked deprecated in its package.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Move to its current clinical item."
+    },
+    {
+      "code": "CCIS-V5-028",
+      "what": "A clinical item is defined by fields in two or more different question sets.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Keep one defining question set and point the others to it."
+    },
+    {
+      "code": "CCIS-V5-029",
+      "what": "A clinical item is carried only by fields that point elsewhere, so no question set defines it.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Make one question set the defining one."
+    },
+    {
+      "code": "CCIS-V6-001",
+      "what": "An extra part of the item holds text that looks like program code.",
+      "why": "Items must hold data only, never anything that could run.",
+      "next": "Remove the text."
+    },
+    {
+      "code": "CCIS-V6-002",
+      "what": "A piece of text holds markup that could run in a page, or an extra part holds a web address.",
+      "why": "Items must be safe to show.",
+      "next": "Remove the markup or the address."
+    },
+    {
+      "code": "CCIS-V6-003",
+      "what": "A data-quality rule compares values in a way that is not allowed.",
+      "why": "Only a few kinds of comparison are allowed, to keep checks simple.",
+      "next": "Rewrite the rule using one of the allowed comparisons."
+    },
+    {
+      "code": "CCIS-V7-001",
+      "what": "A test expects an output that the package does not declare.",
+      "why": "The test could never pass.",
+      "next": "Correct the output name, or declare the output."
+    },
+    {
+      "code": "CCIS-V7-002",
+      "what": "A test turns on a setting that the package does not declare.",
+      "why": "The test would use something that does not exist.",
+      "next": "Correct the setting name, or declare it."
+    },
+    {
+      "code": "CCIS-V7-003",
+      "what": "A test expects a state that its output does not declare.",
+      "why": "The test could never pass.",
+      "next": "Correct the state, or declare it on the output."
+    },
+    {
+      "code": "CCIS-V7-004",
+      "what": "A test names a sample case, but no list of sample cases was given.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Give the list of sample cases so the name can be checked."
+    },
+    {
+      "code": "CCIS-V7-005",
+      "what": "A test names a sample case that is not in the list given.",
+      "why": "The test would use a case that does not exist.",
+      "next": "Correct the name, or add the case."
+    },
+    {
+      "code": "CCIS-V7-006",
+      "what": "A rule is missing one of its required test cases.",
+      "why": "Each rule needs a case where it fires, one where it does not, and one where it is not evaluated.",
+      "next": "Add the missing test case."
+    },
+    {
+      "code": "CCIS-V7-007",
+      "what": "A rule that reads a setting has no test where the setting is left off.",
+      "why": "The \"not evaluated\" case must be tested.",
+      "next": "Add a test that leaves a setting off."
+    },
+    {
+      "code": "CCIS-V8-001",
+      "what": "The item says it is validated, but its evidence statement says no evidence is claimed.",
+      "why": "The two statements contradict each other.",
+      "next": "Change the status, or correct the evidence statement."
+    },
+    {
+      "code": "CCIS-V8-002",
+      "what": "The validation scope names a different version from the item.",
+      "why": "The validation would apply to a different version.",
+      "next": "Correct the version in the scope."
+    },
+    {
+      "code": "CCIS-V8-003",
+      "what": "The item says it is validated and has no evidence statement.",
+      "why": "This does not stop the build, but it is worth a look.",
+      "next": "Add an evidence statement so the claim can be checked."
+    },
+    {
+      "code": "CCIS-V8-004",
+      "what": "A reviewer record names the author of the set of record checks.",
+      "why": "A person must not review their own work.",
+      "next": "Use a different reviewer."
+    },
+    {
+      "code": "CCIS-V8-005",
+      "what": "A set of record checks that shows prompts has no named owner.",
+      "why": "Someone must be responsible for what the prompts say.",
+      "next": "Name an owner."
+    },
+    {
+      "code": "CCIS-V8-006",
+      "what": "The status is reviewed or later, and no reviewer record names this exact version.",
+      "why": "A review of another version does not cover this one.",
+      "next": "Add a reviewer record for this version, or set the status back to draft."
+    },
+    {
+      "code": "CCIS-V8-007",
+      "what": "The status is beyond draft and the set of record checks names no author.",
+      "why": "Someone must stand behind the content.",
+      "next": "Name an author."
+    },
+    {
+      "code": "CCIS-V8-008",
+      "what": "A replacement pointer is on an item that is not deprecated or withdrawn, or points at the item itself.",
+      "why": "A pointer to a replacement only makes sense for an item that is being retired.",
+      "next": "Retire the item first, or point at a different item, or remove the pointer."
+    }
+  ]
+}

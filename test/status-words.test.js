@@ -40,7 +40,7 @@ test('5. in the page, every listed state shows the shared label; the setting-off
   const w = dom.window;
   for (const s of data.statuses.filter((x) => x.state !== null && x.state !== 'parameter-not-enabled')) assert.equal(w.eval(`ccisValue({ state: ${JSON.stringify(s.state)} })`), s.label, s.id);
   assert.equal(w.eval(`ccisValue({ state: 'parameter-not-enabled' })`), 'Setting off');
-  assert.equal(w.eval(`ccisValue({ state: 'parameter-not-enabled', dependsOnParameters: ['a', 'b'] })`), 'Setting off (needs parameter: a, b)');
+  assert.equal(w.eval(`ccisValue({ state: 'parameter-not-enabled', dependsOnParameters: ['a', 'b'] })`), 'Setting off (needs a local setting: a, b)');
   assert.equal(w.eval('Object.isFrozen(CCIS_STATUS)'), true);
   assert.equal(w.eval(`ccisStatusOf('nobody-listed')`), undefined);
 });
