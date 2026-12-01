@@ -44,3 +44,21 @@ jobs:
         run: google-chrome --version
       - name: All tests (safety pack included)
         run: npm test
+
+      # U1.8 drift guard. The CCIS commit is read from contracts/SOURCE.json (never typed here), so moving the pin
+      # moves the check with it. With CCIS_DIR set, contracts-pin test 8 and vendor-ccis test 8 compare every copied
+      # schema and module with CCIS at that commit, byte for byte. A copy edited without moving the pin fails here,
+      # and so does a new CCIS schema copied in without moving the pin (the pin still names the old commit).
+      - name: Read the pinned CCIS commit
+        id: ccis_pin
+        run: echo "sha=$(node -p "require('./contracts/SOURCE.json').commit")" >> "$GITHUB_OUTPUT"
+      - name: Check out CCIS at the pinned commit
+        uses: actions/checkout@v4
+        with:
+          repository: avi33tbtt/Vibe-Rounds---CCIS
+          ref: ${{ steps.ccis_pin.outputs.sha }}
+          path: _ccis
+      - name: Copied CCIS files equal CCIS at the pinned commit
+        run: node --test test/pin-agreement.test.js test/contracts-pin.test.js test/vendor-ccis.test.js
+        env:
+          CCIS_DIR: _ccis

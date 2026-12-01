@@ -1,19 +1,6 @@
-EMR changes for task U1.7c (concept keys shown label first, key second), 2026-12-01
-Paths are relative to the EMR repo root. Independent of the Studio zip. No CCIS change is needed (the label rule is copied, and a test compares the copy with CCIS when CCIS_PATH is set).
-Then run: node lint.js, and the tests below. No migration, no new route, no new script file.
+EMR changes for task U1.8 (drift guard in CI), 2026-12-01
+Paths are relative to the EMR repo root. No application code changed.
 
-changed  package-pathway.js                (conceptMap adds an optional plain-text `label`; exports MAX_LABEL)
-changed  package-import.js                 (passes the bundle's concept display text to conceptMap)
-changed  modules/10-escape.js              (labelClean, labelFirst: display only)
-changed  modules/79-longitudinal.js        (trend picker option and chart label: label first)
-changed  modules/91-packages.js            (package review "Concepts" list: label first)
-new      test/concept-label.test.js
-changed  test/package-pathway.test.js      (test 7 expects the label on purpose)
-changed  test/package-staging.test.js      (new test 9: label survives the database round trip)
-changed  EMR_TASK_TRACKER.md               (row ECO-U1.7c)
-changed  CHANGES.txt                       (this file)
-
-Tests to run (CCIS_PATH = your CCIS checkout; the database ones need TEST_DATABASE_URL):
-  node --test test/concept-label.test.js test/package-pathway.test.js
-  node --test test/package-staging.test.js test/package-page.test.js test/longitudinal-concept-page.test.js
-The full suite still has the same 22 failures as before (older test files, not from this change).
+changed  .github/workflows/ci.yml      (checks CCIS out at the commit in contracts/SOURCE.json; runs the pin tests with CCIS_DIR set)
+new      test/pin-agreement.test.js     (both EMR pins name the same commit; ci.yml types no commit of its own)
+changed  CHANGES.txt                    (this file)
