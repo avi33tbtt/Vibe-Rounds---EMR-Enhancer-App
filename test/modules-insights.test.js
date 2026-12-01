@@ -42,7 +42,7 @@ const res = (status, body) => ({ status, json: async () => body });
 
 test('ccisValue and ccisTime show states, classifications, amounts and times as stored', async () => {
   const w = await page();
-  assert.equal(w.eval(`ccisValue({ state: 'parameter-not-enabled', dependsOnParameters: ['p1'] })`), 'Setting off (needs parameter: p1)');
+  assert.equal(w.eval(`ccisValue({ state: 'parameter-not-enabled', dependsOnParameters: ['p1'] })`), 'Setting off (needs a local setting: p1)');
   assert.equal(w.eval(`ccisValue({ state: 'needs-data' })`), 'Needs data');
   assert.equal(w.eval(`ccisValue({ state: 'indeterminate' })`), 'Cannot be given');
   assert.equal(w.eval(`ccisValue({ state: 'a-new-state' })`), 'a new state', 'a state that is not listed is shown as stored');

@@ -56,7 +56,7 @@ test('doctor imports a run record file, opens it, sees values, states, parameter
   // the new run is opened: results by kind, declared states, parameters, banner for enabled parameters
   assert.match(t, /value outputs/);
   assert.match(t, /syntheticOutput: 1\.5 h/);
-  assert.match(t, /Setting off \(needs parameter: syntheticTarget\)/);
+  assert.match(t, /Setting off \(needs a local setting: syntheticTarget\)/);
   assert.match(t, /syntheticTarget: disabled/);
   assert.match(t, /syntheticWindow: enabled, value 2 h, supplied by synthetic-clinician-role/);
   assert.match(t, /Demo parameters are test-only placeholders, not clinical values/);

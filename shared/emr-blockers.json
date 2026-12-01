@@ -1,0 +1,139 @@
+{
+  "format": "vibe-rounds-plain-errors/1",
+  "status": "draft-unreviewed",
+  "note": "Prototype. Synthetic data only. Not for clinical use. Plain-language text for the codes the EMR itself raises when it reads a package (plan row U2.5e). Owned by the EMR: this file is NOT a copy. Codes are the ones the server sends and never change. Wording stays draft-unreviewed until a clinician has read it (U2.6).",
+  "entries": [
+    {
+      "code": "slug",
+      "what": "The question set's id cannot be turned into a valid short name here.",
+      "why": "Every question set needs a short name that is safe to store and look up.",
+      "next": "Ask the author to change the id in Studio, then share the package again."
+    },
+    {
+      "code": "title",
+      "what": "The title is missing, too long or not plain text.",
+      "why": "The title is what people see in lists, so it must be readable.",
+      "next": "Ask the author to fix the title in Studio, then share the package again."
+    },
+    {
+      "code": "desc",
+      "what": "The purpose text is too long or not plain text.",
+      "why": "The purpose is shown to reviewers, so it must be readable.",
+      "next": "Ask the author to shorten or simplify it in Studio, then share the package again."
+    },
+    {
+      "code": "no-fields",
+      "what": "The question set has no questions in it.",
+      "why": "A question set with nothing to record cannot be used on a case.",
+      "next": "Ask the author to add at least one question, then share the package again."
+    },
+    {
+      "code": "too-many-fields",
+      "what": "The question set has more questions than a form here can hold.",
+      "why": "A very long form is hard to fill in, so it is refused.",
+      "next": "Ask the author to split it into smaller question sets."
+    },
+    {
+      "code": "definition",
+      "what": "The system's own rules for question sets refuse this one.",
+      "why": "A form could not be built safely from it.",
+      "next": "Open the details, fix the places named there in Studio, and share the package again."
+    },
+    {
+      "code": "slug-duplicate",
+      "what": "Another question set already has the same short name.",
+      "why": "Two sets with one name would be mixed up.",
+      "next": "Rename one of them in Studio, or review the existing one instead."
+    },
+    {
+      "code": "concept-owner",
+      "what": "A clinical item is defined by no question set, or by more than one.",
+      "why": "Each clinical item needs exactly one question set that defines it, so results are not mixed up.",
+      "next": "In Studio, check who defines this question and make sure exactly one question set does."
+    },
+    {
+      "code": "artefact-shape",
+      "what": "An item in the package is missing its fingerprint or its content.",
+      "why": "The item cannot be checked, so it was not read.",
+      "next": "Share the package again from Studio."
+    },
+    {
+      "code": "not-canonical",
+      "what": "An item cannot be written in the standard form used to work out its fingerprint.",
+      "why": "Its fingerprint cannot be checked, so it was not read.",
+      "next": "Share the package again. If it repeats, ask the author to check the item."
+    },
+    {
+      "code": "checksum",
+      "what": "An item's fingerprint does not match its content.",
+      "why": "The file changed after it was shared or was damaged, so it was not read. A matching fingerprint shows the same file, not who made it.",
+      "next": "Get the package again from its source and do not edit the file by hand."
+    },
+    {
+      "code": "checksum-mismatch",
+      "what": "An item's fingerprint does not match its content.",
+      "why": "The file changed after it was shared or was damaged, so it was not read. A matching fingerprint shows the same file, not who made it.",
+      "next": "Get the package again from its source and do not edit the file by hand."
+    },
+    {
+      "code": "duplicate",
+      "what": "The same item and version appear twice in the package.",
+      "why": "Two copies could disagree, so the package cannot be read.",
+      "next": "Share the package again with one copy of each item."
+    },
+    {
+      "code": "validator-syntax",
+      "what": "The shared checks found a problem with the text format of a set of record checks.",
+      "why": "A set of record checks with a failed check cannot be accepted.",
+      "next": "Open the details, fix the rules named there in Studio, and share the package again."
+    },
+    {
+      "code": "validator-structural",
+      "what": "The shared checks found a problem with the structure of a set of record checks.",
+      "why": "A set of record checks with a failed check cannot be accepted.",
+      "next": "Open the details, fix the rules named there in Studio, and share the package again."
+    },
+    {
+      "code": "validator-reference-integrity",
+      "what": "The shared checks found a problem with the references to other items of a set of record checks.",
+      "why": "A set of record checks with a failed check cannot be accepted.",
+      "next": "Open the details, fix the rules named there in Studio, and share the package again."
+    },
+    {
+      "code": "validator-semantic",
+      "what": "The shared checks found a problem with the meaning of a set of record checks.",
+      "why": "A set of record checks with a failed check cannot be accepted.",
+      "next": "Open the details, fix the rules named there in Studio, and share the package again."
+    },
+    {
+      "code": "validator-graph-and-compatibility",
+      "what": "The shared checks found a problem with the links and compatibility of a set of record checks.",
+      "why": "A set of record checks with a failed check cannot be accepted.",
+      "next": "Open the details, fix the rules named there in Studio, and share the package again."
+    },
+    {
+      "code": "validator-executable-safety",
+      "what": "The shared checks found a problem with the safety of what it runs of a set of record checks.",
+      "why": "A set of record checks with a failed check cannot be accepted.",
+      "next": "Open the details, fix the rules named there in Studio, and share the package again."
+    },
+    {
+      "code": "validator-test-verification",
+      "what": "The shared checks found a problem with the built-in tests of a set of record checks.",
+      "why": "A set of record checks with a failed check cannot be accepted.",
+      "next": "Open the details, fix the rules named there in Studio, and share the package again."
+    },
+    {
+      "code": "validator-governance",
+      "what": "The shared checks found a problem with the ownership and review details of a set of record checks.",
+      "why": "A set of record checks with a failed check cannot be accepted.",
+      "next": "Open the details, fix the rules named there in Studio, and share the package again."
+    },
+    {
+      "code": "parameter-not-enabled",
+      "what": "This result needs a local setting that is switched off.",
+      "why": "A value your site must choose was not given, so the program did not guess one.",
+      "next": "Ask your clinical informatics reviewer whether to set it. Until then the result stays as it is."
+    }
+  ]
+}

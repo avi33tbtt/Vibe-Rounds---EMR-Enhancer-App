@@ -16,7 +16,7 @@ function ccisValue(r){
   if(r.state!==undefined){   // the status words come from modules/81-status-words.js, the same ones the CCIS screens use (U1.6); a state not listed is shown as stored
     const st=ccisStatusOf(r.state);
     if(!st)return String(r.state).replace(/-/g,' ');
-    return st.label+(r.state==='parameter-not-enabled'&&r.dependsOnParameters?' (needs parameter: '+r.dependsOnParameters.join(', ')+')':'');
+    return st.label+(r.state==='parameter-not-enabled'&&r.dependsOnParameters?' (needs a local setting: '+r.dependsOnParameters.join(', ')+')':'');
   }
   const v=r.value||{};
   if(r.kind==='classification')return String(v.label);
@@ -24,10 +24,16 @@ function ccisValue(r){
   return v.amount+' '+v.unit;
 }
 const ccisList=(t,a)=>a&&a.length?`<div class="mu">${escA(t)}: ${a.map(escA).join('; ')}</div>`:'';
+// A result that waits on a local setting gets one plain sentence under it (row U2.5e). The stored record is shown exactly as before; this line is added next to it.
+function ccisWhySetting(r){
+  if(!r||r.state!=='parameter-not-enabled')return'';
+  const d=EMR_PLAIN.describe('parameter-not-enabled');
+  return`<div class="mu">${escA(d.what)} ${escA(d.why)} ${escA(d.next)}</div>`;
+}
 function ccisResult(r){
   const tbl=r.kind==='table'&&r.value&&r.state===undefined
     ?`<div style="overflow-x:auto"><table style="font-size:12px;border-collapse:collapse"><tr>${r.value.columns.map(x=>`<th style="text-align:left;padding:2px 8px">${escA(x)}</th>`).join('')}</tr>${r.value.rows.map(row=>`<tr>${row.map(x=>`<td style="padding:2px 8px">${escA(x)}</td>`).join('')}</tr>`).join('')}</table></div>`:'';
-  return`<div style="margin:4px 0"><b>${escA(r.outputId)}</b>: ${tbl||escA(ccisValue(r))}${ccisList('Warnings',r.warnings).replace('class="mu"','class="gen-warn"')}${ccisList('Limitations',r.limitations)}${ccisList('Missing data',r.missingDataNotes)}</div>`;
+  return`<div style="margin:4px 0"><b>${escA(r.outputId)}</b>: ${tbl||escA(ccisValue(r))}${ccisWhySetting(r)}${ccisList('Warnings',r.warnings).replace('class="mu"','class="gen-warn"')}${ccisList('Limitations',r.limitations)}${ccisList('Missing data',r.missingDataNotes)}</div>`;
 }
 function ccisDetail(run){
   const rec=run.run_record,params=rec.parameters||[],anyOn=params.some(p=>p.enabled);

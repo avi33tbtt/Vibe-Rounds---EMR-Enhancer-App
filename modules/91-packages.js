@@ -78,15 +78,21 @@ function renderPackages(){
   }
   box.innerHTML=h;
 }
+// A problem to fix first (row U2.5e): three plain sentences from modules/94-plain-errors.js, with the code, the server's own message and the place under a closed Details. Display only; a code the file does not know gets the general sentence and keeps its code in Details.
+function pkgBlocker(x){
+  const o=x&&typeof x==='object'?x:{},d=EMR_PLAIN.describe(o.code);
+  const own=[o.message,o.path,o.artefact].filter(v=>typeof v==='string'&&v!=='').map(v=>`<div class="mu">${escA(v)}</div>`).join('');
+  return`<div class="gen-warn"><b>Problem to fix first:</b> ${escA(d.what)}<div>${escA(d.why)}</div><div>${escA(d.next)}</div><details><summary>Details</summary><div class="mu">${escA(d.details)}</div>${own}</details></div>`;
+}
 function pkgOne(b){
   let h=`<div class="flex"><button class="b sec sm" data-act="pkgClose">&larr; All packages</button></div><h3>Package #${escA(b.id)}</h3><div class="mu">staged by ${escA(b.staged_by)} · ${pkgT(b.staged_at)}</div>`;
-  (b.blockers||[]).forEach(x=>{h+=`<div class="gen-warn">Blocker: ${escA(x&&x.code)} ${escA(x&&x.message)}</div>`});
+  (b.blockers||[]).forEach(x=>{h+=pkgBlocker(x)});
   h+=pkgMap(b.concept_map);
   if(!(b.proposals||[]).length)h+='<div class="empty">This package has no proposals.</div>';
   (b.proposals||[]).forEach(p=>{
     const id=Number(p.id),st=p.status,why=st==='staged'?pkgWhy(p):'',dis=PKG.busy?' disabled':'';
     h+=`<div class="cd"><span class="kind">${escA(p.kind)}</span> <span class="bd" style="background:var(${st==='accepted'?'--g':st==='rejected'?'--r':'--a'})">${escA(PKG_ST[st]||st)}</span> <b>${escA(pkgTitle(p))}</b> <span class="mu">${escA(p.slug)}</span>`;
-    (p.blockers||[]).forEach(x=>{h+=`<div class="gen-warn">Blocker: ${escA(x&&x.code)} ${escA(x&&x.message)}</div>`});
+    (p.blockers||[]).forEach(x=>{h+=pkgBlocker(x)});
     if(st==='accepted')h+='<div class="mu">Accepted as a draft. Final.</div>';
     else if(st==='rejected')h+=`<div class="mu">Rejected by ${escA(p.rejected_by)} · ${pkgT(p.rejected_at)}: ${escA(p.reject_reason)}. Final.</div>`;
     else{
