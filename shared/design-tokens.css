@@ -1,0 +1,98 @@
+/* Vibe Rounds shared design tokens and base components (plan row U3.1). Prototype. Synthetic data only. Not for clinical use.
+   MASTER FILE: it lives in the Studio repo (design/tokens.css). CCIS and the EMR take byte copies (U3.1b, U3.1c); do not edit a copy.
+   Rules: system fonts only; no @import, no url(), no external reference (strict CSP, plan section 2); colour is never the only signal
+   (badges carry a word, see U3.5); every text and control colour pair is checked by test/design-tokens.test.js in both colour modes. */
+:root{
+  color-scheme:light dark;
+  --vr-bg:#f7f9fc;--vr-surface:#fff;--vr-side:#eef2f7;--vr-hover:#f0f7f6;--vr-chip:#e0f2f1;
+  --vr-fg:#1a2332;--vr-muted:#56657a;
+  --vr-border:#d8e0ec;--vr-border-strong:#707d8f;
+  --vr-accent:#0b6e5f;--vr-on-accent:#fff;
+  --vr-danger:#b02a1c;--vr-danger-bg:#fdecea;
+  --vr-warn:#a15c00;--vr-warn-text:#7a4f00;--vr-warn-bg:#fff3cd;--vr-warn-fg:#664d03;
+  --vr-ok:#1a7a42;--vr-ok-bg:#e3f4ea;
+  --vr-info:#1d4f91;--vr-info-bg:#e3edfb;
+  --vr-focus:#0b57d0;
+  --vr-font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --vr-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --vr-text-xs:.75rem;--vr-text-sm:.875rem;--vr-text-md:1rem;--vr-text-lg:1.15rem;--vr-text-xl:1.5rem;
+  --vr-space-1:.25rem;--vr-space-2:.5rem;--vr-space-3:.75rem;--vr-space-4:1rem;--vr-space-5:1.5rem;
+  --vr-radius:6px;--vr-radius-lg:8px;--vr-radius-pill:99px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --vr-bg:#0f1419;--vr-surface:#1a2130;--vr-side:#151c27;--vr-hover:#1e293b;--vr-chip:#134e4a;
+    --vr-fg:#e6eaf2;--vr-muted:#9fb0c6;
+    --vr-border:#2c364b;--vr-border-strong:#7488a3;
+    --vr-accent:#2dd4bf;--vr-on-accent:#0f1419;
+    --vr-danger:#f87171;--vr-danger-bg:#3b1618;
+    --vr-warn:#fbbf24;--vr-warn-text:#fbbf24;--vr-warn-bg:#422006;--vr-warn-fg:#fcd34d;
+    --vr-ok:#4ade80;--vr-ok-bg:#12301f;
+    --vr-info:#93c5fd;--vr-info-bg:#14284a;
+    --vr-focus:#7ab0ff;
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--vr-bg);color:var(--vr-fg);font:var(--vr-text-md)/1.5 var(--vr-font)}
+main{max-width:60rem;margin:0 auto;padding:var(--vr-space-4)}
+h1{font-size:var(--vr-text-xl);line-height:1.25;margin:var(--vr-space-3) 0}
+h2{font-size:var(--vr-text-lg);margin:var(--vr-space-4) 0 var(--vr-space-2)}
+h3{font-size:var(--vr-text-md);margin:var(--vr-space-3) 0 var(--vr-space-2)}
+a{color:var(--vr-accent)}
+code,pre,kbd{font-family:var(--vr-mono);font-size:.9em}
+pre{background:var(--vr-side);padding:var(--vr-space-2);border-radius:var(--vr-radius);overflow:auto}
+.muted{color:var(--vr-muted)}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* One visible focus ring for every control (3:1 against both backgrounds, tested). */
+:focus-visible{outline:3px solid var(--vr-focus);outline-offset:2px}
+
+/* Banner: the "synthetic data" line stays on every page. */
+.banner{margin:0;padding:var(--vr-space-2) var(--vr-space-4);background:var(--vr-warn-bg);color:var(--vr-warn-fg);font-weight:600;font-size:var(--vr-text-sm);text-align:center}
+
+/* Buttons: a plain button is the main action; .btn-secondary is the quieter one. */
+button,.btn,input[type="file"]::file-selector-button{font:inherit;background:var(--vr-accent);color:var(--vr-on-accent);border:1px solid var(--vr-accent);border-radius:var(--vr-radius);padding:var(--vr-space-2) var(--vr-space-4);cursor:pointer}
+input[type="file"]::file-selector-button{margin-right:var(--vr-space-3)}
+button:hover,.btn:hover,input[type="file"]::file-selector-button:hover{filter:brightness(1.1)}
+button.btn-secondary,.btn-secondary{background:transparent;color:var(--vr-accent);border-color:var(--vr-accent)}
+button.btn-small,.btn-small{padding:var(--vr-space-1) var(--vr-space-3);font-size:var(--vr-text-sm)}
+button:disabled,.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed;filter:none}
+
+/* Form fields. The border is the strong one so a field is visible without colour guessing (3:1, tested). */
+label{display:block;margin:var(--vr-space-3) 0 var(--vr-space-1);font-weight:600;font-size:var(--vr-text-sm)}
+input,select,textarea{font:inherit;color:var(--vr-fg);background:var(--vr-surface);border:1px solid var(--vr-border-strong);border-radius:var(--vr-radius);padding:var(--vr-space-2) var(--vr-space-3);max-width:100%}
+input[type="checkbox"],input[type="radio"]{padding:0}
+input[type="file"]{border:0;padding:var(--vr-space-1) 0;background:transparent}
+textarea{display:block;width:100%;max-width:40rem;min-height:5rem;resize:vertical}
+[aria-invalid="true"]{border-color:var(--vr-danger);outline:2px solid var(--vr-danger)}
+fieldset{border:1px solid var(--vr-border);border-radius:var(--vr-radius);margin:var(--vr-space-3) 0;padding:var(--vr-space-2) var(--vr-space-3)}
+legend{font-weight:600;padding:0 var(--vr-space-1)}
+
+/* Cards, notes, empty states. */
+.card,main>section:not(:empty){background:var(--vr-surface);border:1px solid var(--vr-border);border-radius:var(--vr-radius-lg);padding:var(--vr-space-3) var(--vr-space-4);margin:var(--vr-space-3) 0}
+.note{border-left:4px solid var(--vr-accent);padding:var(--vr-space-2) var(--vr-space-3);margin:var(--vr-space-3) 0;color:var(--vr-muted)}
+.empty{color:var(--vr-muted);text-align:center;padding:var(--vr-space-5)}
+details{border:1px solid var(--vr-border);border-radius:var(--vr-radius);margin:var(--vr-space-2) 0;padding:var(--vr-space-2) var(--vr-space-3)}
+summary{cursor:pointer;font-weight:600}
+
+/* Refusals and errors: a bordered box that also says so in words (what / why / next come from plain-errors). */
+.refusal,.error{border:1px solid var(--vr-danger);border-left-width:6px;border-radius:var(--vr-radius);background:var(--vr-danger-bg);color:var(--vr-fg);padding:var(--vr-space-2) var(--vr-space-4);margin:var(--vr-space-3) 0}
+
+/* Badges: always a word inside; the colour only adds to it. */
+.badge{display:inline-block;padding:1px var(--vr-space-2);border-radius:var(--vr-radius-pill);border:1px solid var(--vr-border-strong);background:var(--vr-surface);color:var(--vr-fg);font-size:var(--vr-text-xs);font-weight:600;white-space:nowrap}
+.badge-ok{background:var(--vr-ok-bg);border-color:var(--vr-ok);color:var(--vr-fg)}
+.badge-warn{background:var(--vr-warn-bg);border-color:var(--vr-warn);color:var(--vr-warn-fg)}
+.badge-bad{background:var(--vr-danger-bg);border-color:var(--vr-danger);color:var(--vr-fg)}
+.badge-info{background:var(--vr-info-bg);border-color:var(--vr-info);color:var(--vr-fg)}
+.chip{display:inline-flex;align-items:center;gap:var(--vr-space-2);background:var(--vr-chip);color:var(--vr-fg);padding:var(--vr-space-1) var(--vr-space-3);border-radius:var(--vr-radius-pill);font-size:var(--vr-text-sm);margin:var(--vr-space-1)}
+
+/* Tables scroll inside their own box, never the page. */
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:var(--vr-text-sm)}
+th,td{text-align:left;padding:var(--vr-space-2) var(--vr-space-3);border-bottom:1px solid var(--vr-border);vertical-align:top}
+th{background:var(--vr-side);font-weight:600}
+tbody tr:hover{background:var(--vr-hover)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.banner{border:1px solid currentColor}body{background:#fff;color:#000}}
