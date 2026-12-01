@@ -120,3 +120,17 @@ test('8. hostile strings come back as plain text and are never executed or echoe
   const aud = (await env.pool.query(`SELECT detail FROM audit_log WHERE action = 'import.package_proposal_reject' ORDER BY id DESC LIMIT 1`)).rows[0].detail;
   assert.ok(!JSON.stringify(aud).includes('onerror'));
 });
+
+test('9. U1.7c: the concept map carries a plain-text label (the bundle\'s display text); it survives the database round trip; the key and owner are unchanged', async () => {
+  const d = await as('doctor1');
+  const staged = (await stage(d, bundle(TERMS, withName('Vitals D', 'core.vitalsd')))).body.import;
+  const read = (await d.get('/api/import/packages/' + staged.id)).body.import;
+  for (const imp of [staged, read]) {
+    assert.equal(imp.concept_map.length, 1);
+    assert.deepEqual(imp.concept_map[0], { concept: 'pulse-rate', label: 'Pulse rate', owner: { set: 'core-vitalsd', field: 'hr_bpm' }, users: [], status: 'ok' });
+  }
+  const stored = (await env.pool.query('SELECT concept_map FROM package_imports WHERE id=$1', [staged.id])).rows[0].concept_map;
+  assert.equal(stored[0].label, 'Pulse rate');
+  const audit = (await env.pool.query(`SELECT detail FROM audit_log WHERE action LIKE 'import.package%'`)).rows;
+  for (const x of audit) assert.ok(!/Pulse rate/.test(JSON.stringify(x.detail)), 'the audit holds no label text');
+});

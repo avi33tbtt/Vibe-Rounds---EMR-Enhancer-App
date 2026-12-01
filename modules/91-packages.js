@@ -55,10 +55,11 @@ function pkgWhy(p){
   return'';
 }
 const pkgTitle=p=>{const b=p.body&&typeof p.body==='object'?p.body:{};return b.title||(b.definition&&b.definition.title)||''};
+// U1.7c: the label (when the package gave one) first, the concept key second. The key is what the server stores and matches; the label is display only.
 function pkgMap(m){
   if(!Array.isArray(m)||!m.length)return'';
   return'<h3>Concepts</h3>'+m.map(e=>{const o=e&&e.owner,us=Array.isArray(e&&e.users)?e.users:[];
-    return`<div class="mu">${escA(e&&e.concept)} · ${escA(e&&e.status)} · owner: ${o?escA(o.set)+' / '+escA(o.field):'none'} · used by ${us.length}</div>`}).join('');
+    return`<div class="mu">${escA(labelFirst(e&&e.label,String((e&&e.concept)??'')))} · ${escA(e&&e.status)} · owner: ${o?escA(o.set)+' / '+escA(o.field):'none'} · used by ${us.length}</div>`}).join('');
 }
 function renderPackages(){
   const box=$('packageBox');if(!box)return;
