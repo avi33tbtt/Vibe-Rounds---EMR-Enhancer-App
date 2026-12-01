@@ -1,0 +1,6 @@
+{
+  "source": "https://github.com/avi33tbtt/Vibe-Rounds---CCIS",
+  "path": "ccis-status-words.json",
+  "note": "Byte copy of the one shared file for result status wording (Studio plan row U1.6). Not part of the pinned CCIS commit in contracts/ and vendor/ccis/: it comes from the CCIS commit that added it, which is not recorded until that commit exists. Never edit the copy; test/status-words.test.js checks the hash and, when CCIS_PATH is set, equality with the CCIS file.",
+  "sha256": "d124b6e9de2afd0712ab5ef05f913e6ee67aae964c5563281a6cd69d08ca710b"
+}

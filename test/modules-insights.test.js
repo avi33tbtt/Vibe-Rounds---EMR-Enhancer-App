@@ -14,7 +14,8 @@ const CONSTS = ['CCIS', 'ccisTime', 'ccisList'];
 
 test('82-insights.js loads after 80-pins.js and before the inline script; none of it is inline any more', () => {
   const l = localScripts();
-  assert.equal(l.indexOf('modules/82-insights.js'), l.indexOf('modules/80-pins.js') + 1, l.join(', '));
+  assert.equal(l.indexOf('modules/81-status-words.js'), l.indexOf('modules/80-pins.js') + 1, l.join(', '));   // U1.6: the shared status words load first
+  assert.equal(l.indexOf('modules/82-insights.js'), l.indexOf('modules/81-status-words.js') + 1, l.join(', '));
   assert.ok(l.indexOf('modules/82-insights.js') < l.indexOf('modules/90-wire.js'));
   const inline = raw.slice(raw.indexOf('<script>'));
   for (const n of NAMES) {
@@ -41,7 +42,10 @@ const res = (status, body) => ({ status, json: async () => body });
 
 test('ccisValue and ccisTime show states, classifications, amounts and times as stored', async () => {
   const w = await page();
-  assert.equal(w.eval(`ccisValue({ state: 'parameter-not-enabled', dependsOnParameters: ['p1'] })`), 'Not enabled (needs parameter: p1)');
+  assert.equal(w.eval(`ccisValue({ state: 'parameter-not-enabled', dependsOnParameters: ['p1'] })`), 'Setting off (needs parameter: p1)');
+  assert.equal(w.eval(`ccisValue({ state: 'needs-data' })`), 'Needs data');
+  assert.equal(w.eval(`ccisValue({ state: 'indeterminate' })`), 'Cannot be given');
+  assert.equal(w.eval(`ccisValue({ state: 'a-new-state' })`), 'a new state', 'a state that is not listed is shown as stored');
   assert.equal(w.eval(`ccisValue({ kind: 'classification', value: { label: 'L' } })`), 'L');
   assert.equal(w.eval(`ccisValue({ kind: 'value', value: { amount: 5, unit: 'min' } })`), '5 min');
   assert.equal(w.eval(`ccisValue({ kind: 'value', value: { time: { value: '10:00', zone: 'UTC' } } })`), '10:00 (zone: UTC)');

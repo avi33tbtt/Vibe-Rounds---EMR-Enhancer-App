@@ -1,0 +1,14 @@
+{
+  "form": "ccis-status-words/1",
+  "note": "The one place the result status words are written (plan row U1.6). Prototype. Synthetic data only. Not for clinical use. Display wording only: the state names in `state` are what a run record holds and never change for wording. The wording is a DRAFT until a clinician reviews it.",
+  "wording": { "status": "draft-unreviewed", "reviewer": null },
+  "statuses": [
+    { "id": "documented", "state": null, "label": "Documented", "meaning": "The record holds an entry. The entry is shown as recorded.", "line": "Documented in the record." },
+    { "id": "needs-data", "state": "needs-data", "label": "Needs data", "meaning": "An entry this reading depends on is not in the record.", "line": "Needs data that is not in the record." },
+    { "id": "indeterminate", "state": "indeterminate", "label": "Cannot be given", "meaning": "The record does not allow this to be stated. It is not a result of any kind.", "line": "Cannot be given from the record." },
+    { "id": "conflict", "state": "conflict", "label": "Conflict", "meaning": "The record holds entries that disagree. Neither is chosen.", "line": "The record holds conflicting entries." },
+    { "id": "not-applicable", "state": "not-applicable", "label": "Does not apply", "meaning": "The reading does not apply to this record.", "line": "Does not apply to this record." },
+    { "id": "setting-off", "state": "parameter-not-enabled", "label": "Setting off", "meaning": "This needs a local setting that is switched off. No setting is supplied by this tool.", "line": "Needs a local setting that is switched off." },
+    { "id": "unreadable", "state": null, "label": "Unreadable", "meaning": "The screen could not read the result and shows nothing.", "line": "Not displayed: unknown result state." }
+  ]
+}
