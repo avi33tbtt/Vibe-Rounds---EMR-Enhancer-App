@@ -13,7 +13,7 @@ function rulesBlock(f,arch){
   const refs=Array.isArray(f.recordRefs)&&f.recordRefs.length?f.recordRefs.map(escA).join(', '):'none',d=f.dismissed;
   const state=d?`<div class="mu">Dismissed by ${escA(d.by)} at ${escA(rulesTime(d.at))}: ${escA(d.reason)}</div>`
     :arch?'':`<div class="flex" style="margin-top:4px"><input id="rule_reason_${Number(f.id)}" maxlength="1000" placeholder="Reason for dismissing" aria-label="Reason for dismissing" style="flex:1"><button class="b sm sec" data-act="rulesDismiss" data-arg="${Number(f.id)}">Dismiss</button></div>`;
-  return`<div class="cd"><div><b>${escA(f.ruleId)}</b> · pack v${escA(f.packVersion)} · checksum ${escA(String(f.packChecksum).replace('sha256:','').slice(0,12))}</div>
+  return`<div class="cd"><div><b>${escA(f.ruleId)}</b> · pack v${escA(f.packVersion)} · fingerprint ${escA(String(f.packChecksum).replace('sha256:','').slice(0,12))}</div>
     <div class="mu">Records read: ${refs} · logged ${escA(rulesTime(f.firedAt))} by ${escA(f.firedBy)}</div>${state}</div>`;
 }
 function renderRules(){
@@ -32,7 +32,7 @@ async function rulesRun(){
   if(r.status!==200){$('rules_info').textContent=apiMsg(r);return}
   const n=r.body.ran.reduce((a,x)=>a+x.prompts.length,0);
   await rulesLoad(c);renderRules();
-  $('rules_info').textContent='Ran '+r.body.ran.length+' rule pack(s); '+n+' prompt(s) found.';
+  $('rules_info').textContent='Ran '+r.body.ran.length+' set(s) of record checks; '+n+' prompt(s) found.';
 }
 async function rulesDismiss(id){
   const i=$('rule_reason_'+id),reason=i?i.value.trim():'';

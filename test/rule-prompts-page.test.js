@@ -85,7 +85,7 @@ test('1. a doctor sees the panel with the banner and the empty state', async () 
 });
 test('2. Run shows a prompt with rule id, pack version, checksum prefix, records and the run counts', async () => {
   const x = await fixture('approve'), ui = await openPage('doctor1', x.caseId); await ui.w.rulesRun(); await until(() => /missingRule/.test(text(ui)), 'prompt');
-  assert.match(text(ui), /pack v0\.1\.0/); assert.match(text(ui), /checksum [0-9a-f]{12}/); assert.match(text(ui), /Records read: /); assert.match(ui.$('rules_info').textContent, /Ran 1 rule pack\(s\); 1 prompt\(s\) found\./); await ui.close();
+  assert.match(text(ui), /pack v0\.1\.0/); assert.match(text(ui), /fingerprint [0-9a-f]{12}/); assert.match(text(ui), /Records read: /); assert.match(ui.$('rules_info').textContent, /Ran 1 set\(s\) of record checks; 1 prompt\(s\) found\./); await ui.close();
 });
 test('3. Dismiss with a reason shows who, when and the reason and removes the form', async () => {
   const x = await fixture('approve'), ui = await openPage('doctor1', x.caseId); await ui.w.rulesRun(); await until(() => ui.d.querySelector('[id^=rule_reason_]'), 'form');

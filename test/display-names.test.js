@@ -68,3 +68,11 @@ test('6. U2.4d2: the package import screen (modules/91-packages.js) uses the pla
   for (const w of ['Choose a shared library package file', '<h3>Clinical items</h3>', ' · defined by: ', 'A package file is a JSON object.']) assert.ok(src.includes(w), w);
   assert.ok(src.includes("data-act=\"pkgChoose\"") && /PKG\.list|concept_map/.test(src), 'actions and server field names unchanged');
 });
+test('7. U2.4d3: the library, trend, pin, insights and rule-prompt modules use the plain names and no old word', () => {
+  for (const f of ['60-library', '79-longitudinal', '80-pins', '82-insights', '83-rule-prompts']) {
+    const bad = codeStrings(read(`modules/${f}.js`)).filter(t => OLD.test(t) && !left(t) && !/\/api\/|\bkind==='concept'|e\.concept|x\.concept|\.fieldKey/.test(t));
+    assert.deepEqual(bad, [], f);
+  }
+  const all = ['79-longitudinal', '80-pins', '82-insights', '83-rule-prompts'].map(f => read(`modules/${f}.js`)).join('\n');
+  for (const w of ['This clinical item is recorded', 'The locked version and anything recorded', 'This analysis result was already imported.', ' · fingerprint ', 'set(s) of record checks']) assert.ok(all.includes(w), w);
+});

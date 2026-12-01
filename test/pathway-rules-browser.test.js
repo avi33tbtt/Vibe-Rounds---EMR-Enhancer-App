@@ -104,7 +104,7 @@ test('browser acceptance: two pathways, composed form, concept trend, rule promp
   // rules panel: run, prompt with rule id, pack version, records read; dismiss with a hostile reason; run again, a new undismissed prompt
   await page.locator('nav [data-t=case]').click();
   const list = page.locator('#rulesList'); await page.locator('#rules_run').click(); await list.getByText('missingRule').first().waitFor();
-  const first = await list.innerText(); assert.match(first, /pack v0\.1\.0/); assert.match(first, /checksum [0-9a-f]{12}/); assert.match(first, /Records read: /);
+  const first = await list.innerText(); assert.match(first, /pack v0\.1\.0/); assert.match(first, /fingerprint [0-9a-f]{12}/); assert.match(first, /Records read: /);
   await list.locator('[id^=rule_reason_]').fill('<b id=boom>reviewed</b>'); await list.locator('[data-act=rulesDismiss]').click();
   await list.getByText('Dismissed by doctor1').waitFor();
   assert.equal(await page.locator('#boom').count(), 0, 'the reason is text, not markup');

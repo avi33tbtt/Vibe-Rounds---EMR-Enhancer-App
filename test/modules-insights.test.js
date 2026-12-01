@@ -90,7 +90,7 @@ test('ccisImportText refuses non-JSON and non-object input without any request, 
   await w.eval(`ccisImportText('not json')`);
   assert.equal(w.document.getElementById('ccis_info').textContent, 'That file is not JSON.');
   await w.eval(`ccisImportText('[1]')`);
-  assert.match(w.document.getElementById('ccis_info').textContent, /not a CCIS run record/);
+  assert.match(w.document.getElementById('ccis_info').textContent, /not a CCIS analysis result/);
   w.eval(`Srv.user = { username: 'v', role: 'viewer', perms: [] }`);
   w.document.getElementById('ccis_info').textContent = '';
   await w.eval(`ccisImportText('{}')`);
