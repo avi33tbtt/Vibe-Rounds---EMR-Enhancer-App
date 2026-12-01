@@ -94,7 +94,7 @@ test('6. two owners of one concept, and a user with no owner, are concept-owner 
 test('7. a shared concept with one owner and one user maps to EMR set and field ids', async () => {
   const r = await run(PW, USER);
   assert.equal(r.ok, true, JSON.stringify(r.blockers));
-  assert.deepEqual(r.conceptMap, [{ concept: 'pulse-rate', owner: { set: 'core-vitals', field: 'hr_bpm' }, users: [{ set: 'x-user', field: 'pulse' }], status: 'ok' }]);
+  assert.deepEqual(r.conceptMap, [{ concept: 'pulse-rate', label: 'Pulse rate', owner: { set: 'core-vitals', field: 'hr_bpm' }, users: [{ set: 'x-user', field: 'pulse' }], status: 'ok' }]);   // U1.7c: the label is the display text of the bundle's concept
 });
 
 test('8. same input gives identical output and the layout holds no number', async () => {

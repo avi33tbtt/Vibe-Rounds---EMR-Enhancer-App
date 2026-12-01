@@ -176,6 +176,13 @@ function lgConceptSeries(events){
 }
 // D16 (ED-101): option value of a series. Concept series keep 'c:<concept>|<unit>'; a field series is '<field>|<unit>' as before, except a field starting 'c:' or 'f:' keeps 'f:' so it can never equal a concept option.
 const lgTrendId=g=>g.kind==='concept'?g.id:(/^(c|f):/.test(g.field)?g.id:g.id.slice(2));
+// U1.7c: the label a loaded set gives the field that carries this concept (library sets first, then the pinned definitions in key order); none: undefined, and the key is shown alone.
+function lgConceptLabel(c){
+  const sets=[...(typeof REGISTRY!=='undefined'&&Array.isArray(REGISTRY)?REGISTRY:[]),...Object.keys(PIN.defs).sort().map(k=>PIN.defs[k])];
+  for(const s of sets){const f=s&&Array.isArray(s.fields)?s.fields.find(x=>x&&x.concept===c&&typeof x.label==='string'&&x.label!==''):null;if(f)return f.label}
+  return undefined;
+}
+const lgConceptName=c=>labelFirst(lgConceptLabel(c),c);
 function lgConceptNotes(g){
   if(g.kind!=='concept')return'';
   const f=g.fields.slice(0,6).map(x=>escA((x.setSlug||'no set')+'/'+x.fieldKey)).join(', ')+(g.fields.length>6?' and '+escA(g.fields.length-6)+' more':'');
@@ -185,7 +192,7 @@ function lgTrend(){
   const all=lgConceptSeries(LG.events);
   if(!all.length)return LG.events.length?'<div class="mu">Trend chart: no field has two or more plottable numeric values among the loaded events.</div>':'';
   const g=all.find(x=>lgTrendId(x)===LG.trend)||null;
-  const opts=all.map(x=>{const v=lgTrendId(x),u=escA(x.unit||'no unit');return`<option value="${escA(v)}"${g&&lgTrendId(g)===v?' selected':''}>${x.kind==='concept'?escA(x.concept)+' ('+u+') · concept'+(x.mixedUnits?' · other units shown separately':''):escA(x.field)+' ('+u+')'}</option>`}).join('');
+  const opts=all.map(x=>{const v=lgTrendId(x),u=escA(x.unit||'no unit');return`<option value="${escA(v)}"${g&&lgTrendId(g)===v?' selected':''}>${x.kind==='concept'?escA(lgConceptName(x.concept))+' ('+u+') · concept'+(x.mixedUnits?' · other units shown separately':''):escA(x.field)+' ('+u+')'}</option>`}).join('');
   let h=`<div class="note" id="lg_trend_box"><label class="mu">Trend of <select id="lg_trend" data-act="longTrend" data-ev="change" aria-label="Field to chart"><option value="">none</option>${opts}</select></label>`;
   if(g){
     const W=640,H=190,L=56,R=12,T=12,B=28,pts=g.pts.slice().sort((a,b)=>a.t-b.t);
@@ -197,7 +204,7 @@ function lgTrend(){
     const dots=pts.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${p.key===LG.sel?6:4}" fill="${p.key===LG.sel?'#b00':'#06c'}" data-act="longSelect" data-arg="${escA(p.key)}" style="cursor:pointer" tabindex="0"><title>${escA(p.day)}: ${escA(p.v)}${unit}</title></circle>`).join('');
     const sel=LG.date?pts.find(p=>p.day===LG.date):null;
     const selLine=sel?`<line x1="${X(sel.t).toFixed(1)}" x2="${X(sel.t).toFixed(1)}" y1="${T}" y2="${H-B}" stroke="#b00" stroke-dasharray="3,3"/>`:'';
-    h+=`<svg id="lg_chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Trend of ${escA(g.kind==='concept'?g.concept:g.field)}${g.unit?' in '+escA(g.unit):''}, ${pts.length} values"><line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="currentColor" opacity=".4"/><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="currentColor" opacity=".4"/>
+    h+=`<svg id="lg_chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Trend of ${escA(g.kind==='concept'?lgConceptName(g.concept):g.field)}${g.unit?' in '+escA(g.unit):''}, ${pts.length} values"><line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="currentColor" opacity=".4"/><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="currentColor" opacity=".4"/>
       <text x="${L-4}" y="${T+8}" text-anchor="end" font-size="10" fill="currentColor">${escA(hi)}</text><text x="${L-4}" y="${H-B}" text-anchor="end" font-size="10" fill="currentColor">${escA(lo)}</text>
       <text x="${L}" y="${H-10}" font-size="10" fill="currentColor">${escA(new Date(t0).toISOString().slice(0,10))}</text><text x="${W-R}" y="${H-10}" text-anchor="end" font-size="10" fill="currentColor">${escA(new Date(t1).toISOString().slice(0,10))}</text>
       ${selLine}<polyline points="${line}" fill="none" stroke="#06c" stroke-width="1.5"/>${dots}</svg>

@@ -138,7 +138,7 @@ async function parsePackage(bundle) {
     w.artefact = `/artefacts/${index}`; pathways.push(w);
     for (const b of w.blockers) blockers.push({ artefact: w.artefact, ...b });
   }
-  const cm = await conceptMap(verified.map(v => v.doc), proposals, H);
+  const cm = await conceptMap(verified.map(v => v.doc), proposals, H, ctx.display);   // U1.7c: the display text of the bundle's concepts becomes the label
   for (const b of cm.blockers) blockers.push({ artefact: '', ...b });
   const counts = { artefacts: items.length, verified: verified.length, elements: proposals.length, ready: proposals.filter(p => p.ready).length, pathways: pathways.length, blockers: blockers.length };
   return { ok: blockers.length === 0 && proposals.length > 0, proposals, pathways, conceptMap: cm.map, blockers, counts, bundleHash: checksumOf(canonicalize(bundle).text).slice(7) };

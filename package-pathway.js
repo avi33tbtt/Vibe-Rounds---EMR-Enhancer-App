@@ -91,18 +91,34 @@ function pathwayProposal(doc, sum, setProposals, H) {
   return P;
 }
 
+// Row U1.7c (Studio INTEGRATION_UX_PLAN): a human label for a concept key, shown first by the review screen ("Label (key)").
+// The label is DISPLAY ONLY: the key stays the key (stored, sent, matched). Same order as Studio's picker: the `display` the bundle's
+// terminology package gives the key, else the label of the owner field, else the label of a user field. Text that is not plain, longer than
+// MAX_LABEL, or equal to the key is left out, never cut (EMR rule). No label: the entry has no `label` and the page shows the key alone.
+const MAX_LABEL = 80;
 let owners;
-async function conceptMap(elementDocs, setProposals, H) {
+async function conceptMap(elementDocs, setProposals, H, display) {
   owners ||= await import(pathToFileURL(path.join(__dirname, 'vendor', 'ccis', 'ccis-concept-owners.js')).href);
   const safe = s => (typeof s === 'string' && H.ID_RE.test(s) ? s : '?');
   const setOf = id => setProposals.find(s => s.source.artefactId === id);
   const ref = r => { const s = setOf(r.element); return { set: s ? s.slug : null, field: s && s.fieldIds[r.key] ? s.fieldIds[r.key] : null }; };
+  const fieldLabel = r => {
+    const s = r && setOf(r.element), id = s && s.fieldIds ? s.fieldIds[r.key] : undefined;
+    const fs = s && s.definition && Array.isArray(s.definition.fields) ? s.definition.fields : [];
+    const f = fs.find(x => x && x.id === id);
+    return f ? f.label : undefined;
+  };
+  const labelOf = e => {
+    const from = [display instanceof Map ? display.get(e.concept) : undefined, fieldLabel(e.owners[0]), ...e.users.map(fieldLabel)];
+    return from.find(l => typeof l === 'string' && H.plain(l) && l.length <= MAX_LABEL && l !== e.concept);
+  };
   const blockers = [];
   const map = owners.conceptOwners(elementDocs).map(e => {
     if (e.status !== 'ok') blockers.push({ path: '', code: 'concept-owner', message: `The concept "${safe(e.concept)}" has status ${e.status} (elements: ${[...new Set([...e.owners, ...e.users].map(o => safe(o.element)))].join(', ')}).` });
-    return { concept: e.concept, owner: e.owners.length === 1 || e.status === 'second-owner' ? (e.owners[0] ? ref(e.owners[0]) : null) : null, users: e.users.map(ref), status: e.status };
+    const label = labelOf(e);
+    return { concept: e.concept, ...(label === undefined ? {} : { label }), owner: e.owners.length === 1 || e.status === 'second-owner' ? (e.owners[0] ? ref(e.owners[0]) : null) : null, users: e.users.map(ref), status: e.status };
   });
   return { map, blockers };
 }
 
-module.exports = { pathwayProposal, conceptMap, MAX_STEPS };
+module.exports = { pathwayProposal, conceptMap, MAX_STEPS, MAX_LABEL };
