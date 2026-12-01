@@ -212,6 +212,15 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
         <div id="ccisBox" style="margin-top:10px;display:none">
           <label>CCIS insights (results made by the separate CCIS app from an exported envelope)</label>
           <div class="gen-warn">Synthetic data, prototype. Not for clinical use. This page only shows a result; it never changes one.</div>
+          <div id="ccisPre" style="margin-top:6px;display:none">
+            <b>Before you run</b>
+            <div class="mu">What the CCIS check finds about the record in this case, in plain words. Wording is a draft. It describes the record; it is not advice.</div>
+            <div class="flex" style="margin-top:4px">
+              <button class="b sm sec" id="ccis_pre_btn" data-act="ccisCompat">Check this case</button>
+              <span class="mu" id="ccis_pre_info"></span>
+            </div>
+            <div id="ccisPreList"></div>
+          </div>
           <div class="flex" style="margin-top:6px">
             <button class="b sm sec" id="ccis_imp" data-act="ccisImportOpen">Import run record</button>
             <input type="file" id="ccis_file" accept=".json,application/json" aria-label="CCIS run record file" style="display:none" data-act="ccisPick" data-ev="change">
