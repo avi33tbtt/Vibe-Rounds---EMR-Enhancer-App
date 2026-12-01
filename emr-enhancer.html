@@ -175,7 +175,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
       <div id="pathwayList"></div>
     </div>
     <div>
-      <div class="sec-title">Add context / element</div>
+      <div class="sec-title">Add context / question set</div>
       <input class="search" id="searchEl" placeholder="Search…" data-act="renderLists" data-ev="input">
       <div id="elementList"></div>
     </div>
@@ -206,11 +206,11 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
         </div>
         <div class="mu" id="sc_info"></div>
         <div class="flex" id="ctxBox" style="margin-top:6px;display:none">
-          <button class="b sm sec" id="ctx_dl" data-act="ctxDownload">Download context envelope</button>
+          <button class="b sm sec" id="ctx_dl" data-act="ctxDownload">Download case snapshot</button>
           <span class="mu" id="ctx_info"></span>
         </div>
         <div id="ccisBox" style="margin-top:10px;display:none">
-          <label>CCIS insights (results made by the separate CCIS app from an exported envelope)</label>
+          <label>CCIS insights (results made by the separate CCIS app from an exported case snapshot)</label>
           <div class="gen-warn">Synthetic data, prototype. Not for clinical use. This page only shows a result; it never changes one.</div>
           <div id="ccisPre" style="margin-top:6px;display:none">
             <b>Before you run</b>
@@ -222,8 +222,8 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
             <div id="ccisPreList"></div>
           </div>
           <div class="flex" style="margin-top:6px">
-            <button class="b sm sec" id="ccis_imp" data-act="ccisImportOpen">Import run record</button>
-            <input type="file" id="ccis_file" accept=".json,application/json" aria-label="CCIS run record file" style="display:none" data-act="ccisPick" data-ev="change">
+            <button class="b sm sec" id="ccis_imp" data-act="ccisImportOpen">Import analysis result</button>
+            <input type="file" id="ccis_file" accept=".json,application/json" aria-label="CCIS analysis result file" style="display:none" data-act="ccisPick" data-ev="change">
             <span class="mu" id="ccis_info"></span>
           </div>
           <div id="ccisList"></div>
@@ -271,7 +271,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
         <div id="apList"></div>
       </div>
       <div id="formArea">
-        <div class="empty" id="formEmpty"><b>Start the consult:</b> <button class="b sm" data-act="applySet" data-arg="pw_opd">OPD consultation</button> <button class="b sm" data-act="applySet" data-arg="pw_ipd">IPD admission</button><div class="mu" style="margin-top:8px">Or apply another pathway, generate a context, or add elements.</div></div>
+        <div class="empty" id="formEmpty"><b>Start the consult:</b> <button class="b sm" data-act="applySet" data-arg="pw_opd">OPD consultation</button> <button class="b sm" data-act="applySet" data-arg="pw_ipd">IPD admission</button><div class="mu" style="margin-top:8px">Or apply another pathway, generate a context, or add question sets.</div></div>
         <div id="forms"></div>
       </div>
     </div>
@@ -279,7 +279,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
     <!-- LIBRARY -->
     <div class="pane" id="summary"><div id="summaryBox"></div></div>
     <div class="pane" id="lib">
-      <h3>Element &amp; Pathway Library</h3>
+      <h3>Question Set &amp; Pathway Library</h3>
       <div id="libSrv"></div>
       <div id="libVers"></div>
       <div id="libList"></div>
@@ -328,8 +328,8 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
       <h3>Import a FHIR Bundle</h3>
       <input type="file" id="bnd_file" accept=".json,application/json" aria-label="FHIR Bundle file" style="display:none" data-act="bndPick" data-ev="change">
       <div id="bundleBox"></div>
-      <h3>Import a Marketplace package</h3>
-      <input type="file" id="pkg_file" accept=".json,application/json" aria-label="Marketplace package file" style="display:none" data-act="pkgPick" data-ev="change">
+      <h3>Import a shared library package</h3>
+      <input type="file" id="pkg_file" accept=".json,application/json" aria-label="Shared library package file" style="display:none" data-act="pkgPick" data-ev="change">
       <div id="packageBox"></div>
     </div>
 
@@ -353,7 +353,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
 
     <!-- CREATE / GENERATE -->
     <div class="pane" id="create">
-      <h3>Create or generate a contextual element</h3>
+      <h3>Create or generate a contextual question set</h3>
       <div class="cd" id="cOpts">
         <b>Options for what you create (apply to A and B below)</b>
         <label class="chk"><input type="checkbox" id="o_sdc" data-act="optsChanged" data-ev="change"> Also author as FHIR SDC Questionnaire</label>
@@ -364,7 +364,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
       </div>
       <div class="cd">
         <b>A · Generate from diagnosis (LLM or demo)</b>
-        <div class="note">The model proposes fields and <i>candidate</i> bindings, only in the code systems ticked above. Bindings are stored in the element set itself (not in FHIR) and stay <b>unverified</b> until looked up on a terminology server <i>and</i> the display matches. No doses or therapeutic thresholds are requested.</div>
+        <div class="note">The model proposes fields and <i>candidate</i> bindings, only in the code systems ticked above. Bindings are stored in the question set itself (not in FHIR) and stay <b>unverified</b> until looked up on a terminology server <i>and</i> the display matches. No doses or therapeutic thresholds are requested.</div>
         <label>Primary diagnosis</label>
         <input id="gen_dx" maxlength="200" placeholder="e.g. Acute ischemic stroke">
         <div class="mu">Examples:
@@ -375,7 +375,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
         <label>Instructions (optional — do not enter patient details)</label>
         <textarea id="gen_ins" maxlength="500" placeholder="e.g. focus on time-critical intervals"></textarea>
         <div class="flex" style="margin-top:10px">
-          <button class="b" id="genBtn" data-ai data-act="generate">Generate element set</button>
+          <button class="b" id="genBtn" data-ai data-act="generate">Generate question set</button>
           <span class="mu" id="genStatus"></span>
         </div>
         <div id="genPreview" style="display:none;margin-top:12px">
@@ -409,7 +409,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
       </div>
       <div class="cd">
         <b>C · Import a FHIR Questionnaire (SDC)</b>
-        <div class="note">Standards-based or curated forms (e.g. a national or ABDM-aligned form pack) become ordinary element sets: they can be applied, mixed with proprietary sets, versioned, and exported back as a Questionnaire. Supported: groups, string/text/integer/decimal/quantity/boolean/date/dateTime, choice with inline options, item codes (SNOMED/LOINC). Not supported yet (flagged on import): conditional display, calculated expressions, value-set options, multi-answer, attachments.</div>
+        <div class="note">Standards-based or curated forms (e.g. a national or ABDM-aligned form pack) become ordinary question sets: they can be applied, mixed with proprietary sets, versioned, and exported back as a Questionnaire. Supported: groups, string/text/integer/decimal/quantity/boolean/date/dateTime, choice with inline options, item codes (SNOMED/LOINC). Not supported yet (flagged on import): conditional display, calculated expressions, value-set options, multi-answer, attachments.</div>
         <label>Questionnaire JSON</label><textarea id="q_json" placeholder='{"resourceType":"Questionnaire", …}'></textarea>
         <div class="flex" style="margin-top:6px"><input type="file" id="q_file" accept=".json,application/json" style="flex:1" data-act="loadQFile" data-ev="change">
           <input id="q_url" placeholder="…or URL (needs CORS)" style="flex:1"><button class="b sec sm" data-act="loadQUrl">Fetch</button></div>
@@ -488,7 +488,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
     <!-- CODES & FHIR -->
     <div class="pane" id="codes">
       <h3>Code verification &amp; FHIR export</h3>
-      <p class="mu">Bindings live inside the element sets (system of record). A binding counts as <b>verified</b> only if the code exists on the terminology server <i>and</i> its display matches. Only verified codes are emitted as <code>Coding</code> in the FHIR Bundle; everything else stays as text.</p>
+      <p class="mu">Bindings live inside the question sets (system of record). A binding counts as <b>verified</b> only if the code exists on the terminology server <i>and</i> its display matches. Only verified codes are emitted as <code>Coding</code> in the FHIR Bundle; everything else stays as text.</p>
 
       <div class="cd">
         <b>Ontology binding status (current case)</b>
@@ -917,7 +917,7 @@ function upgradeSet(id){
   const a=CASE.applied.find(x=>x.setId===id),s=getSet(id);if(!a||!s)return;
   if(a.srvAs&&!s.srv)return toast('This set is not in the server library any more.');
   if(a.srvAs&&!srvCan('cases:write'))return toast('Your role cannot change cases.');
-  if(!resolve(a).fields)return toast('The pinned version could not be read from the server.');
+  if(!resolve(a).fields)return toast('The locked version could not be read from the server.');
   const old=resolve(a).fields,om=Object.fromEntries(old.map(f=>[f.id,f])),nm=Object.fromEntries(s.fields.map(f=>[f.id,f]));
   const add=s.fields.filter(f=>!om[f.id]).map(f=>f.label),rem=old.filter(f=>!nm[f.id]).map(f=>f.label),chg=s.fields.filter(f=>om[f.id]&&canon(om[f.id])!==canon(f)).map(f=>f.label);
   if(confirm(`${s.title}: v${a.version||1} → v${s.version}\nAdded: ${add.join(', ')||'none'}\nRemoved from form: ${rem.join(', ')||'none'}\nChanged: ${chg.join(', ')||'none'}\n\nEntered values are kept. Update this case?`)){if(a.srvAs)return upgradeSrv(a,s);a.version=s.version;save();renderAll();toast('Updated to v'+s.version)}
@@ -1200,7 +1200,7 @@ async function generate(){
     $('genPreview').style.display='block';
     $('genStatus').textContent='Draft ready — review then apply or save.'+(GEN_DROPPED?` ${GEN_DROPPED} proposed code(s) outside the ticked systems were discarded.`:'')+($('o_sdc').checked?' A Questionnaire will be authored with it.':'');
   }catch(e){toast(e.name==='AiCancel'?e.message:'Error: '+(e.name==='TimeoutError'?'LLM timed out (60s)':e.message))}
-  btn.disabled=!aiEnabled();btn.textContent='Generate element set';
+  btn.disabled=!aiEnabled();btn.textContent='Generate question set';
 }
 function renderGenPreview(){
   const set=LAST_GENERATED;if(!set)return;
@@ -1265,7 +1265,7 @@ function renderApplied(){
     span.className='chip'+(a.fromPathway?' pathway':'');
     const live=getSet(a.setId),lv=live?live.version||1:a.version||1,sv=!!a.srvAs;
     span.innerHTML=`${escA(s.title)}${sv||lv>1?' v'+(a.version||1):''}${(a.version||1)<lv?' ↑':''}${s.unread?' ⚠':''}${sv&&!srvCan('cases:write')?'':` <button data-act="removeSet" data-arg="${escA(a.setId)}">×</button>`}`;
-    if(sv)span.title='Pinned v'+a.version+', checksum '+String(a.checksum||'').slice(0,12)+(a.appliedBy?', applied by '+a.appliedBy:'')+(s.unread?' (its definition could not be read)':'');
+    if(sv)span.title='Locked version v'+a.version+', fingerprint '+String(a.checksum||'').slice(0,12)+(a.appliedBy?', applied by '+a.appliedBy:'')+(s.unread?' (its definition could not be read)':'');
     box.appendChild(span);
   });
 }
@@ -1552,7 +1552,7 @@ function pickNone(el){if(el.checked)CS_PICK=[];renderPick()}   // unticking None
 function optsChanged(){
   const on=$('o_sdc').checked,b=$('sdcLimits');
   b.style.display=on?'block':'none';
-  b.innerHTML=on?'<b>SDC mode. A Questionnaire built from an element set cannot express:</b><ul>'+EmrSdc.LIMITS.map(l=>'<li>'+l.text+'</li>').join('')+'</ul>':'';
+  b.innerHTML=on?'<b>SDC mode. A Questionnaire built from a question set cannot express:</b><ul>'+EmrSdc.LIMITS.map(l=>'<li>'+l.text+'</li>').join('')+'</ul>':'';
 }
 const effSystems=f=>{const p=f&&f.codingPolicy;if(p&&p.mode==='skip')return[];if(p&&p.mode==='custom')return(p.systems||[]).filter(k=>{const x=csBy(k);return x&&x.enabled!==false});return CS_PICK.slice()};
 
