@@ -101,13 +101,13 @@ async function review(cm) {
   await w.eval('packagesLoad()'); await w.eval("pkgOpen('1')");
   return w;
 }
-const lines = w => [...w.document.querySelectorAll('#packageBox .mu')].map(e => e.textContent).filter(t => /owner:/.test(t));
+const lines = w => [...w.document.querySelectorAll('#packageBox .mu')].map(e => e.textContent).filter(t => /defined by:/.test(t));
 
 test('7. package review: the label comes first and the key second; an old staged package without a label shows the key as before', async () => {
   const w = await review([
     { concept: 'pulse-rate', label: 'Pulse rate', owner: { set: 'core-vitals', field: 'hr_bpm' }, users: [{ set: 'x-user', field: 'pulse' }], status: 'ok' },
     { concept: 'bp-sys', owner: { set: 'core-vitals', field: 'sbp' }, users: [], status: 'ok' }]);
-  assert.deepEqual(lines(w), ['Pulse rate (pulse-rate) · ok · owner: core-vitals / hr_bpm · used by 1', 'bp-sys · ok · owner: core-vitals / sbp · used by 0']);
+  assert.deepEqual(lines(w), ['Pulse rate (pulse-rate) · ok · defined by: core-vitals / hr_bpm · used by 1', 'bp-sys · ok · defined by: core-vitals / sbp · used by 0']);
 });
 test('8. package review: a hostile label or key is shown as text and creates no element', async () => {
   const w = await review([{ concept: 'k1', label: HOSTILE, owner: null, users: [], status: 'needs-owner' }, { concept: HOSTILE, label: 'Name', owner: null, users: [], status: 'needs-owner' }]);

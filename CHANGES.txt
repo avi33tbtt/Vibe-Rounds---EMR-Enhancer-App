@@ -1,8 +1,5 @@
-U2.4d1: plain display names on the EMR page.
-NEW      test/display-names.test.js
-CHANGED  emr-enhancer.html
+U2.4d2: plain display names on the EMR package import screen. (Needs U2.4d1 applied: test/display-names.test.js here replaces the d1 version and includes it.)
+CHANGED  modules/91-packages.js
+CHANGED  test/display-names.test.js
+CHANGED  test/concept-label.test.js
 CHANGED  EMR_TASK_TRACKER.md
-CHANGED  docs/DEMO-RUNBOOK.md
-CHANGED  test/pins-page.test.js
-CHANGED  test/context-page.test.js
-CHANGED  test/package-page.test.js

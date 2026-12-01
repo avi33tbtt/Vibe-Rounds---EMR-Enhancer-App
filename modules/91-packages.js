@@ -1,4 +1,4 @@
-// Task D9: Import tab, section "Marketplace package": choose a package bundle file, read staged proposals and blockers, accept or reject each one.
+// Task D9: Import tab, section "Import a shared library package": choose a package bundle file, read staged proposals and blockers, accept or reject each one.
 // Server data only: the server decides, the page shows the buttons. No network until a file is chosen. Nothing is stored in the browser. All package text goes through escA.
 // Prototype. Synthetic data only. Not for clinical use.
 const PKG={list:[],open:null,imp:null,msg:'',info:'',loaded:false,busy:false,err:{},f:{},user:null};
@@ -39,7 +39,7 @@ function pkgPick(el){
 async function pkgSend(text){
   if(PKG.busy||!pkgOk())return;
   let j;try{j=JSON.parse(text)}catch(e){PKG.info='That file is not valid JSON.';return renderPackages()}
-  if(!j||typeof j!=='object'||Array.isArray(j)){PKG.info='A package bundle is a JSON object.';return renderPackages()}
+  if(!j||typeof j!=='object'||Array.isArray(j)){PKG.info='A package file is a JSON object.';return renderPackages()}
   PKG.busy=true;PKG.info='Staging…';renderPackages();
   const r=await api('POST','/api/import/packages',j);   // the parsed file and nothing else
   PKG.busy=false;if(!pkgOk())return;
@@ -58,15 +58,15 @@ const pkgTitle=p=>{const b=p.body&&typeof p.body==='object'?p.body:{};return b.t
 // U1.7c: the label (when the package gave one) first, the concept key second. The key is what the server stores and matches; the label is display only.
 function pkgMap(m){
   if(!Array.isArray(m)||!m.length)return'';
-  return'<h3>Concepts</h3>'+m.map(e=>{const o=e&&e.owner,us=Array.isArray(e&&e.users)?e.users:[];
-    return`<div class="mu">${escA(labelFirst(e&&e.label,String((e&&e.concept)??'')))} · ${escA(e&&e.status)} · owner: ${o?escA(o.set)+' / '+escA(o.field):'none'} · used by ${us.length}</div>`}).join('');
+  return'<h3>Clinical items</h3>'+m.map(e=>{const o=e&&e.owner,us=Array.isArray(e&&e.users)?e.users:[];
+    return`<div class="mu">${escA(labelFirst(e&&e.label,String((e&&e.concept)??'')))} · ${escA(e&&e.status)} · defined by: ${o?escA(o.set)+' / '+escA(o.field):'none'} · used by ${us.length}</div>`}).join('');
 }
 function renderPackages(){
   const box=$('packageBox');if(!box)return;
   if(!pkgOk()){pkgReset();box.innerHTML='';return}
   pkgKeep();
   const dis=PKG.busy?' disabled':'';
-  let h=`<div class="note">Choose a Marketplace package file (JSON, 2 MB at most). It is only staged as <b>proposals</b> for you to look at: nothing becomes a set or pathway until you accept one, and accepting makes a <b>draft</b> that still goes through review and publish. Prototype. Synthetic data only. Not for clinical use.
+  let h=`<div class="note">Choose a shared library package file (JSON, 2 MB at most). It is only staged as <b>proposals</b> for you to look at: nothing becomes a set or pathway until you accept one, and accepting makes a <b>draft</b> that still goes through review and publish. Prototype. Synthetic data only. Not for clinical use.
     <div class="flex" style="margin-top:6px"><button class="b sm" data-act="pkgChoose"${dis}>Choose a file</button> <button class="b sec sm" data-act="pkgReload">Reload</button></div>${PKG.info?`<div class="gen-warn">${escA(PKG.info)}</div>`:''}${PKG.msg?`<div class="gen-warn">${escA(PKG.msg)}</div>`:''}</div>`;
   if(PKG.open!==null&&PKG.imp)h+=pkgOne(PKG.imp);
   else{
