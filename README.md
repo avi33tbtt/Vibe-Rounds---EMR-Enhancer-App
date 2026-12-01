@@ -137,6 +137,10 @@ The case screen can show, in plain words, what the CCIS compatibility check find
 
 The CCIS insights panel names result states with the same words as the CCIS screens ("Needs data", "Cannot be given", "Setting off"). They come from `shared/ccis-status-words.json`, a byte copy of the CCIS file `ccis-status-words.json`. Do not edit the copy. To update it: copy the new CCIS file over, put its SHA-256 in `shared/SOURCE.json`, run `node scripts/sync-status-words.js` (it rewrites `modules/81-status-words.js`, which is generated), then `npm test`. `node scripts/sync-status-words.js --check` fails if the module is stale. Set `CCIS_PATH` to a CCIS checkout to also test that the copy equals the original.
 
+## Glossary (shared with Studio and CCIS)
+
+`shared/glossary.json` and `shared/glossary.js` are byte copies of the Studio files `glossary.json` and `src/glossary.js` (hashes in `shared/GLOSSARY-SOURCE.json`). `node scripts/sync-glossary.js` builds `modules/93-glossary.js` from them (`--check` fails when it is stale). The page then has `EMR_GLOSSARY.lookup(name)` and `.describe(name)`; nothing on a screen uses it yet. Never edit the copies or the module: change Studio, copy again, update the hashes, run the script. Wording is draft until a clinician reviews it.
+
 ## Demo content scripts (synthetic terms and library)
 
 Prototype. Synthetic data only. Not for clinical use. All of these need the database running, `npm run seed` done once, and `SEED_PASSWORD` in `.env`. Each talks to the app over HTTP as the demo users, so every item passes the real review rules. They are safe to run again.

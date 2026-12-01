@@ -1,6 +1,16 @@
-EMR changes for task U1.8 (drift guard in CI), 2026-12-01
-Paths are relative to the EMR repo root. No application code changed.
+EMR changes for task U2.3c (glossary in the page), 2026-12-01
+Paths are relative to the EMR repo root. No server, route or database change.
+After unzipping: node scripts/sync-glossary.js --check ; node --test test/glossary.test.js test/modules-wire.test.js test/status-words.test.js
+Optional: STUDIO_PATH=<studio checkout> node --test test/glossary.test.js
 
-changed  .github/workflows/ci.yml      (checks CCIS out at the commit in contracts/SOURCE.json; runs the pin tests with CCIS_DIR set)
-new      test/pin-agreement.test.js     (both EMR pins name the same commit; ci.yml types no commit of its own)
-changed  CHANGES.txt                    (this file)
+new      shared/glossary.json            (byte copy of Studio glossary.json)
+new      shared/glossary.js              (byte copy of Studio src/glossary.js)
+new      shared/GLOSSARY-SOURCE.json     (hashes of the two copies)
+new      scripts/sync-glossary.js        (builds the page module; --check)
+new      modules/93-glossary.js          (GENERATED; global EMR_GLOSSARY)
+new      test/glossary.test.js           (6 cases)
+changed  emr-enhancer.html               (one script tag, before 90-wire.js)
+changed  test/modules-wire.test.js       (script list includes 93-glossary.js)
+changed  README.md                       (Glossary section)
+changed  EMR_TASK_TRACKER.md             (row ECO-U2.3c)
+changed  CHANGES.txt                     (this file)

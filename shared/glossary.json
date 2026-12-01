@@ -1,0 +1,231 @@
+{
+  "format": "vibe-rounds-glossary/1",
+  "status": "draft-unreviewed",
+  "note": "Prototype. Synthetic data only. Not for clinical use. Plain names are the draft proposals of INTEGRATION_UX_PLAN.md Appendix A (D-U2) until a clinician and an informatician decide them (U2.2, U2.6). Display only: ids, file names and fingerprints never change.",
+  "entries": [
+    {
+      "term": "analytics package",
+      "aliases": [],
+      "plain": "analysis",
+      "meaning": "A described calculation over the record, e.g. documentation completeness",
+      "example": "An analysis can report how complete the kidney entries are for one case.",
+      "seeAlso": [
+        "rule pack",
+        "run record"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "artefact",
+      "aliases": [
+        "artifact"
+      ],
+      "plain": "item",
+      "meaning": "Any saved piece: a question set, pathway, rule or analysis",
+      "example": "The diabetes and kidney pathway is one item; so is a single question set.",
+      "seeAlso": [
+        "checksum",
+        "element",
+        "pathway"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "blocker",
+      "aliases": [],
+      "plain": "problem to fix first",
+      "meaning": "Why an import or publish stopped",
+      "example": "An import stops with a problem to fix first, such as a question set the pathway needs but cannot find.",
+      "seeAlso": [
+        "informatician",
+        "publish bundle"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "checksum",
+      "aliases": [
+        "sha-256"
+      ],
+      "plain": "fingerprint",
+      "meaning": "Proves the file is exactly the one that was published; not who made it or that it is safe",
+      "example": "If one character of a pathway file changes, its fingerprint changes.",
+      "seeAlso": [
+        "artefact",
+        "pin"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "concept",
+      "aliases": [
+        "concept key"
+      ],
+      "plain": "clinical item",
+      "meaning": "One named thing that can be recorded, e.g. \"creatinine\"",
+      "example": "Creatinine is one clinical item; several pathways may need it.",
+      "seeAlso": [
+        "concept ownership",
+        "element"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "concept ownership",
+      "aliases": [
+        "owner of a concept"
+      ],
+      "plain": "who defines this question",
+      "meaning": "Which question set is the one source for an item",
+      "example": "Only one question set defines creatinine; other pathways reuse that answer instead of asking again.",
+      "seeAlso": [
+        "concept",
+        "element"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "context envelope",
+      "aliases": [
+        "envelope"
+      ],
+      "plain": "case snapshot",
+      "meaning": "What the EMR hands over for analysis: no name, ID or free text",
+      "example": "A case snapshot holds recorded values only, so it can be analysed without identifying the person.",
+      "seeAlso": [
+        "run record"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "element",
+      "aliases": [],
+      "plain": "question set",
+      "meaning": "A group of related things to record, e.g. vital signs",
+      "example": "A question set called vital signs groups the pulse, blood pressure and temperature entries.",
+      "seeAlso": [
+        "concept",
+        "pathway"
+      ],
+      "keepInAdvanced": true
+    },
+    {
+      "term": "informatician",
+      "aliases": [],
+      "plain": "clinical informatics reviewer",
+      "meaning": "A person allowed to approve content",
+      "example": "A clinical informatics reviewer can approve a new pathway before it reaches clinicians.",
+      "seeAlso": [
+        "blocker",
+        "publish bundle"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "market",
+      "aliases": [
+        "marketplace",
+        "market folder"
+      ],
+      "plain": "shared library",
+      "meaning": "Where published items are stored so other apps can use them",
+      "example": "A published pathway stays in the shared library until the EMR imports it.",
+      "seeAlso": [
+        "artefact",
+        "publish bundle"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "parameter not enabled",
+      "aliases": [
+        "parameter-not-enabled"
+      ],
+      "plain": "needs a local setting",
+      "meaning": "A value that a clinician at your site must choose; none is supplied",
+      "example": "A check that needs a local setting stays off until a clinician at your site chooses it.",
+      "seeAlso": [
+        "rule pack"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "pathway",
+      "aliases": [],
+      "plain": "pathway",
+      "meaning": "The set of things needed for a clinical situation",
+      "example": "A pathway for diabetes with kidney disease lists what to record and which checks apply.",
+      "seeAlso": [
+        "element",
+        "rule pack"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "pin",
+      "aliases": [
+        "pinned",
+        "pinned version"
+      ],
+      "plain": "locked version",
+      "meaning": "This case uses exactly this version of the pathway",
+      "example": "A case started on one version of a pathway keeps that version until someone moves it.",
+      "seeAlso": [
+        "checksum",
+        "pathway"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "publish bundle",
+      "aliases": [
+        "bundle"
+      ],
+      "plain": "share package",
+      "meaning": "The files to send for review",
+      "example": "One file holding the new pathway and its question sets, ready for a reviewer.",
+      "seeAlso": [
+        "informatician",
+        "market"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "rule pack",
+      "aliases": [
+        "rule-pack"
+      ],
+      "plain": "record checks",
+      "meaning": "Checks for gaps and disagreements in the record; no treatment advice",
+      "example": "A check can say that creatinine is missing, or that two entries disagree. It never says what to do.",
+      "seeAlso": [
+        "analytics package",
+        "parameter not enabled"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "run record",
+      "aliases": [],
+      "plain": "analysis result",
+      "meaning": "What came back, with versions and what was missing",
+      "example": "The analysis result lists which kidney entries were found and which were missing.",
+      "seeAlso": [
+        "analytics package",
+        "context envelope"
+      ],
+      "keepInAdvanced": false
+    },
+    {
+      "term": "workspace",
+      "aliases": [],
+      "plain": "work file",
+      "meaning": "One file that holds what you are working on",
+      "example": "Save your draft pathway and question sets in one work file and open it again later.",
+      "seeAlso": [
+        "artefact"
+      ],
+      "keepInAdvanced": false
+    }
+  ]
+}
