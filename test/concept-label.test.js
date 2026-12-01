@@ -133,21 +133,21 @@ const ev2 = (o = {}) => [E({ concept: 'lab-a', ...o }), E({ concept: 'lab-a', ..
 
 test('9. trend picker: a loaded set that carries a label for the concept puts the label first; the option value and the chart do not change', async () => {
   const w = await trend(ev2(), { '9:1': { id: 'a', title: 'A', fields: [{ id: 'x', label: 'Albumin result', concept: 'lab-a' }] } });
-  assert.deepEqual(optText(w), ['none', 'Albumin result (lab-a) (u) · concept']);
+  assert.deepEqual(optText(w), ['none', 'Albumin result (lab-a) (u) · clinical item']);
   assert.deepEqual([...w.document.querySelectorAll('#lg_trend option')].map(o => o.value), ['', 'c:lab-a|u']);
   await pick(w, 'c:lab-a|u');
   assert.match(w.document.getElementById('lg_chart').getAttribute('aria-label'), /^Trend of Albumin result \(lab-a\) in u, 2 values$/);
 });
 test('10. trend picker: no loaded set gives a label, so the old wording stays (key alone); the first set in key order wins', async () => {
   const w = await trend(ev2());
-  assert.deepEqual(optText(w), ['none', 'lab-a (u) · concept']);
+  assert.deepEqual(optText(w), ['none', 'lab-a (u) · clinical item']);
   const w2 = await trend(ev2(), { '9:1': { fields: [{ id: 'x', label: 'Second', concept: 'lab-a' }] }, '10:1': { fields: [{ id: 'y', label: 'First by key', concept: 'lab-a' }] } });
-  assert.equal(optText(w2)[1], 'First by key (lab-a) (u) · concept', "'10:1' sorts before '9:1' as text");
+  assert.equal(optText(w2)[1], 'First by key (lab-a) (u) · clinical item', "'10:1' sorts before '9:1' as text");
 });
 test('11. trend picker: a hostile label is escaped; no element is created', async () => {
   const w = await trend(ev2(), { '9:1': { fields: [{ id: 'x', label: HOSTILE, concept: 'lab-a' }] } });
   await pick(w, 'c:lab-a|u');
   assert.equal(w.document.querySelector('#longitudinalBox img'), null);
-  assert.equal(optText(w)[1], HOSTILE + ' (lab-a) (u) · concept');
+  assert.equal(optText(w)[1], HOSTILE + ' (lab-a) (u) · clinical item');
   assert.ok(w.document.getElementById('lg_chart').getAttribute('aria-label').startsWith('Trend of ' + HOSTILE + ' (lab-a)'));
 });

@@ -1,5 +1,14 @@
-U2.4d2: plain display names on the EMR package import screen. (Needs U2.4d1 applied: test/display-names.test.js here replaces the d1 version and includes it.)
-CHANGED  modules/91-packages.js
+U2.4d3: plain display names in the remaining EMR modules. Needs U2.4d1 and d2 applied (display-names.test.js here replaces and includes theirs).
+CHANGED  modules/60-library.js
+CHANGED  modules/79-longitudinal.js
+CHANGED  modules/80-pins.js
+CHANGED  modules/82-insights.js
+CHANGED  modules/83-rule-prompts.js
 CHANGED  test/display-names.test.js
+CHANGED  test/ccis-page.test.js
+CHANGED  test/modules-insights.test.js
 CHANGED  test/concept-label.test.js
+CHANGED  test/longitudinal-concept-page.test.js
+CHANGED  test/pathway-rules-browser.test.js
+CHANGED  test/rule-prompts-page.test.js
 CHANGED  EMR_TASK_TRACKER.md

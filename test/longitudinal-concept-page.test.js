@@ -31,7 +31,7 @@ test('1. two sets share a concept: one concept option, points from both sets, bo
   await pick(w, 'c:lab-a|u');
   assert.equal(w.document.querySelectorAll('#lg_chart circle').length, 3);
   const h = w.document.getElementById('lg_trend_box').textContent;
-  assert.match(h, /From: s1\/x, s2\/y\./); assert.match(h, /lab-a \(u\) · concept/);
+  assert.match(h, /From: s1\/x, s2\/y\./); assert.match(h, /lab-a \(u\) · clinical item/);
 });
 
 test('2. one concept in two units: two options with the mixed-units line; one chart never holds the other unit', async () => {
@@ -64,7 +64,7 @@ test('5. error, text and empty rows are not plotted or zero; the replaced origin
   await pick(w, 'c:k|u');
   const svg = w.document.getElementById('lg_chart').outerHTML; const t = w.document.getElementById('lg_trend_box').textContent;
   assert.equal(w.document.querySelectorAll('#lg_chart circle').length, 3, '5, 6, 7');
-  assert.ok(!/999|111|>0</.test(svg)); assert.match(t, /3 row\(s\) of this concept and unit are not plotted/); assert.match(t, /1 value\(s\) replaced by a later correction are not plotted/);
+  assert.ok(!/999|111|>0</.test(svg)); assert.match(t, /3 row\(s\) of this clinical item and unit are not plotted/); assert.match(t, /1 value\(s\) replaced by a later correction are not plotted/);
 });
 
 test('6. hostile concept, field and set names are escaped; no element is created', async () => {

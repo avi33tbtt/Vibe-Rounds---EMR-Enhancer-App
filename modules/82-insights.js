@@ -67,11 +67,11 @@ async function ccisImportText(text){
   const info=$('ccis_info');info.textContent='';
   const c=CASE;if(!c.serverId||!srvCan('ccis:import'))return;
   let rec;try{rec=JSON.parse(text)}catch(e){info.textContent='That file is not JSON.';return}
-  if(!rec||typeof rec!=='object'||Array.isArray(rec)){info.textContent='That file is not a CCIS run record (a JSON object is expected).';return}
+  if(!rec||typeof rec!=='object'||Array.isArray(rec)){info.textContent='That file is not a CCIS analysis result (a JSON object is expected).';return}
   const r=await api('POST','/api/cases/'+c.serverId+'/ccis-runs',rec);   // sent exactly as read: the page never edits a result
   if(r.status!==201&&r.status!==200){info.textContent=apiMsg(r)+(r.body.errors?' '+r.body.errors.slice(0,3).map(e=>e.path+' '+e.message).join('; '):'');return}
   await ccisLoad(c,r.body.run.id);renderCcis();
-  info.textContent=r.body.alreadyImported?'This run record was already imported.':'Imported.';
+  info.textContent=r.body.alreadyImported?'This analysis result was already imported.':'Imported.';
 }
 function ccisPick(el){
   const f=el.files&&el.files[0];if(!f)return;

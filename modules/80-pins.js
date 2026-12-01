@@ -49,7 +49,7 @@ async function applyPathwaySrv(c,s){   // one server call: the pathway version's
 async function removeSetSrv(id){
   const c=CASE,a=c.applied.find(x=>x.setId===id);if(!a||!a.srvAs)return;
   if(!srvCan('cases:write'))return toast('Your role cannot change cases.');
-  if(!confirm(`Withdraw ${a.title} (v${a.version}) from this case? The pin and anything recorded with it stay in the record; the set just takes no new values.`))return;
+  if(!confirm(`Withdraw ${a.title} (v${a.version}) from this case? The locked version and anything recorded with it stay in the record; the set just takes no new values.`))return;
   if(PIN.busy)return;PIN.busy=true;
   try{
     const r=await api('POST','/api/cases/'+c.serverId+'/applied-sets/'+a.srvAs+'/withdraw',{});

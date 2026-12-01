@@ -124,7 +124,7 @@ test('refusals are shown in words and list nothing: not JSON, not a record, anot
   const k = await story(), other = await story(), a = await openPage(); await a.login('doctor1'); await a.open(k.pid);
   const before = a.fetched.length;
   await a.w.ccisImportText('not json'); assert.match(a.$('ccis_info').textContent, /not JSON/);
-  await a.w.ccisImportText('[1]'); assert.match(a.$('ccis_info').textContent, /not a CCIS run record/);
+  await a.w.ccisImportText('[1]'); assert.match(a.$('ccis_info').textContent, /not a CCIS analysis result/);
   assert.equal(a.fetched.length, before, 'nothing was sent for those two');
   await importVia(a, runRecord(other)); assert.match(a.$('ccis_info').textContent, /not made from an envelope of this case/);
   await importVia(a, { hello: 1 }); assert.match(a.$('ccis_info').textContent, /not a valid CCIS run record/);
