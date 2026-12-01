@@ -42,7 +42,7 @@ Archives the old demo case (never deletes) and makes a fresh one; prints the new
 ## 4. Click path (matches DEMO-SCRIPT steps)
 1. Sign in as `doctor1`. Open the Cases tab, open "DEMO snake bite case (synthetic)". Show the pinned pathway and its exact version (step 1). The top banner says synthetic data, prototype.
 2. Show the timeline: 8 values, one `Unknown` (clotting result), one never recorded (antivenom start time) (step 2).
-3. Click **Download context envelope**. Show that name, ID and narrative are absent; show the hash in the info line (step 3).
+3. Click **Download case snapshot**. Show that name, ID and narrative are absent; show the hash in the info line (step 3).
 4. In the second terminal, with the server running:
    ```
    npm run demo:run -- <case id> --demo-parameters
@@ -53,7 +53,7 @@ Archives the old demo case (never deletes) and makes a fresh one; prints the new
 6. Click **Acknowledge** (optional note). Show that the run shows who acknowledged; observations and notes did not change (step 6).
 7. Platform moment and roadmap slide come from the CCIS app (step 7); this repo has nothing to click for it.
 
-You can also use **Import run record** in the page to load a record file by hand instead of step 4's import.
+You can also use **Import analysis result** in the page to load a record file by hand instead of step 4's import.
 
 ## 5. Known limits (say them, do not hide them)
 - Prototype: no clinical validation, no go-live gate. Synthetic data only.

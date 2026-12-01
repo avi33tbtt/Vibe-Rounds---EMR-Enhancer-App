@@ -1,5 +1,5 @@
 'use strict';
-// Task B5b: the "Download context envelope" button in the page. Real page (jsdom) + real server + PostgreSQL.
+// Task B5b: the "Download case snapshot" button in the page. Real page (jsdom) + real server + PostgreSQL.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');

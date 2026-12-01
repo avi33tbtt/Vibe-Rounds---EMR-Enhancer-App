@@ -1,5 +1,5 @@
 'use strict';
-// Task D9: Import tab section "Marketplace package" (modules/91-packages.js). Fake fetch, jsdom. Server data only: the server decides, the page shows the buttons.
+// Task D9: Import tab section "Import a shared library package" (modules/91-packages.js). Fake fetch, jsdom. Server data only: the server decides, the page shows the buttons.
 // Prototype. Synthetic data only. Not for clinical use.
 const test = require('node:test');
 const assert = require('node:assert/strict');
