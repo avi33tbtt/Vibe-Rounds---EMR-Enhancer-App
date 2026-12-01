@@ -13,7 +13,11 @@ async function ccisLoad(c,openId){
 }
 const ccisTime=t=>String(t||'').slice(0,16).replace('T',' ');
 function ccisValue(r){
-  if(r.state!==undefined)return r.state==='parameter-not-enabled'?'Not enabled'+(r.dependsOnParameters?' (needs parameter: '+r.dependsOnParameters.join(', ')+')':''):String(r.state).replace(/-/g,' ');
+  if(r.state!==undefined){   // the status words come from modules/81-status-words.js, the same ones the CCIS screens use (U1.6); a state not listed is shown as stored
+    const st=ccisStatusOf(r.state);
+    if(!st)return String(r.state).replace(/-/g,' ');
+    return st.label+(r.state==='parameter-not-enabled'&&r.dependsOnParameters?' (needs parameter: '+r.dependsOnParameters.join(', ')+')':'');
+  }
   const v=r.value||{};
   if(r.kind==='classification')return String(v.label);
   if(v.time)return String(v.time.value||v.time.state||'')+(v.time.zone?' (zone: '+v.time.zone+')':'');

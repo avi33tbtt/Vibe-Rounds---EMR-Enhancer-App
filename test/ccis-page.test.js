@@ -56,7 +56,7 @@ test('doctor imports a run record file, opens it, sees values, states, parameter
   // the new run is opened: results by kind, declared states, parameters, banner for enabled parameters
   assert.match(t, /value outputs/);
   assert.match(t, /syntheticOutput: 1\.5 h/);
-  assert.match(t, /Not enabled \(needs parameter: syntheticTarget\)/);
+  assert.match(t, /Setting off \(needs parameter: syntheticTarget\)/);
   assert.match(t, /syntheticTarget: disabled/);
   assert.match(t, /syntheticWindow: enabled, value 2 h, supplied by synthetic-clinician-role/);
   assert.match(t, /Demo parameters are test-only placeholders, not clinical values/);
@@ -113,7 +113,7 @@ test('a failed run shows why and no result; a table result and a classification 
   });
   await importVia(a, rec);
   assert.equal(a.list().querySelectorAll('table tr').length, 3, 'header plus two rows');
-  assert.match(a.list().textContent, /cls: documented/); assert.match(a.list().textContent, /unk: indeterminate/); assert.match(a.list().textContent, /Missing data: no clotting result/);
+  assert.match(a.list().textContent, /cls: documented/); assert.match(a.list().textContent, /unk: Cannot be given/); assert.match(a.list().textContent, /Missing data: no clotting result/);
   const btn = () => a.d.querySelector('#ccisList .cd button[data-act="ccisToggle"]');
   btn().click(); assert.doesNotMatch(a.list().textContent, /classification outputs/, 'closed');
   btn().click(); assert.match(a.list().textContent, /classification outputs/, 'open again');
