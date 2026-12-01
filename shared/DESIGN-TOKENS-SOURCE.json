@@ -1,0 +1,9 @@
+{
+  "form": "design-tokens-source/1",
+  "note": "Prototype. Synthetic data only. Not for clinical use. shared/design-tokens.css is a byte copy of the Studio master file named below (plan row U3.1c; CCIS holds the same file). Never edit it here: change Studio, copy again, update the hash and run node scripts/sync-design-tokens.js.",
+  "source": "https://github.com/avi33tbtt/Vibe-Rounds---Clinical-Intelligence-Studio",
+  "studioHead": "7461610",
+  "files": {
+    "design-tokens.css": { "from": "design/tokens.css", "sha256": "24e44d894f0c3bc4a7cc6a3e8db13ae5030c4b28957d445bb3bb5b4fd9b05e7e" }
+  }
+}
