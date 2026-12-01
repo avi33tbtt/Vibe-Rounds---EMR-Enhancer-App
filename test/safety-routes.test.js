@@ -50,6 +50,7 @@ const MATRIX = {
   'GET /api/patients/:id/timeline': { guard: 'cases:read' },
   'GET /api/patients/:id/longitudinal': { guard: 'cases:read' },
   'GET /api/cases/:id/context':     { guard: 'context:read' },
+  'GET /api/cases/:id/ccis-compat': { guard: 'context:read' },   // U1.5c: read only, audited with counts; off (503) unless CCIS_PATH and CCIS_BUNDLE_FILE are set
   'POST /api/rule-fires/:id/dismiss': { guard: 'context:read' },   // D22a
   'GET /api/cases/:id/rule-fires':  { guard: 'context:read' },   // D21
   'POST /api/cases/:id/rule-run':   { guard: 'context:read' },   // D20b: read only, audited

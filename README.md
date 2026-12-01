@@ -129,6 +129,10 @@ The EMR can stage CCIS pathway packages and rule packs, accept them after review
 
 The hazards, controls and open items are in `docs/IMPORT-RULE-HAZARDS.md`. Synthetic data only. Not for clinical use.
 
+## Before you run (optional)
+
+The case screen can show, in plain words, what the CCIS compatibility check finds about the record (for example, that no creatinine is recorded). It is **off** until you set `CCIS_PATH` (a CCIS checkout) and `CCIS_BUNDLE_FILE` (the Studio package file the pathway came from) in `.env`; see `env.txt`. When on, the server runs the CCIS command line (no shell, no network) on a de-identified copy of the case, never records an export for it, and shows only the sentences CCIS writes. The wording is a draft. It describes the record; it is not advice.
+
 ## Demo content scripts (synthetic terms and library)
 
 Prototype. Synthetic data only. Not for clinical use. All of these need the database running, `npm run seed` done once, and `SEED_PASSWORD` in `.env`. Each talks to the app over HTTP as the demo users, so every item passes the real review rules. They are safe to run again.

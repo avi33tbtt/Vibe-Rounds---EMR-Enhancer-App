@@ -196,6 +196,7 @@ const ACT={
   casesReload:()=>casesShow(),
   caseSaveMeta:()=>caseSaveMeta(),
   ctxDownload:()=>ctxDownload(),
+  ccisCompat:()=>ccisPreCheck(),
   ccisImportOpen:()=>$('ccis_file').click(),
   ccisPick:(el)=>ccisPick(el),
   ccisToggle:(el,e,a)=>{CCIS.open=CCIS.open===Number(a)?null:Number(a);renderCcis()},

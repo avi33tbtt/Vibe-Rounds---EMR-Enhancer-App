@@ -5,6 +5,7 @@
 const CCIS={caseId:null,ok:false,runs:[],open:null};
 async function ccisLoad(c,openId){
   CCIS.caseId=c.serverId||null;CCIS.runs=[];CCIS.ok=false;CCIS.open=openId||null;
+  if($('ccisPreList'))$('ccisPreList').innerHTML='';if($('ccis_pre_info'))$('ccis_pre_info').textContent='';   // a check belongs to the case it was made for
   if(!c.serverId||!srvCan('ccis:read'))return;
   const r=await api('GET','/api/cases/'+c.serverId+'/ccis-runs');
   if(CCIS.caseId!==c.serverId)return;   // another case was opened meanwhile
@@ -48,6 +49,7 @@ function renderCcis(){
   if(!on)return;
   if(CCIS.caseId!==CASE.serverId){ccisLoad(CASE).then(renderCcis);return}   // loaded once per opened case
   const arch=CASE.status==='archived';
+  $('ccisPre').style.display=srvCan('context:read')&&!arch?'':'none';
   $('ccis_imp').style.display=srvCan('ccis:import')&&!arch?'':'none';
   $('ccisList').innerHTML=CCIS.runs.map(run=>{
     const rec=run.run_record,open=CCIS.open===run.id;
@@ -77,4 +79,15 @@ async function ccisAck(id){
   const r=await api('POST','/api/ccis-runs/'+id+'/ack',note?{note}:{});
   if(r.status!==201){toast(apiMsg(r));return}
   await ccisLoad(CASE,id);renderCcis();toast('Acknowledged');
+}
+/* U1.5c: "Before you run". The sentences are written by CCIS (the server asks it); this page only shows them, every one through escA. Nothing is kept or sent back. */
+async function ccisPreCheck(){
+  const c=CASE,info=$('ccis_pre_info'),list=$('ccisPreList');list.innerHTML='';
+  if(!c.serverId||!srvCan('context:read')){info.textContent='';return}
+  info.textContent='Checking...';
+  const r=await api('GET','/api/cases/'+c.serverId+'/ccis-compat');
+  if(CASE.serverId!==c.serverId)return;   // another case was opened meanwhile
+  if(r.status!==200){info.textContent=apiMsg(r);return}
+  info.textContent=r.body.sentences.length?'':'The check found nothing to report.';
+  list.innerHTML=r.body.sentences.map(t=>`<div class="mu" style="margin-top:3px">${escA(t)}</div>`).join('');
 }
