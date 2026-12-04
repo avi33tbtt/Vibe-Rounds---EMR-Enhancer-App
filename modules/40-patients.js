@@ -83,7 +83,7 @@ function renderEncounter(){
   const box=$('encPanel'),legacy=$('legacyPt');if(!box)return;
   legacy.style.display=CASE.patientId?'none':'';$('enc_err').textContent='';
   if(srvMode()&&!CASE.serverId){box.innerHTML='<span class="mu">No case is open. Cases belong to registered patients: open one from <a href="#" data-act="goPatients">Patients</a> or the <b>Cases</b> tab. Nothing entered here is stored.</span>'+firstRunHtml('case',true);legacy.style.display='none';return}
-  if(!CASE.patientId){box.innerHTML='<span class="mu">Demo patient fields (not linked to a registered patient). To get a real banner and encounters, open a case from <a href="#" data-act="goPatients">Patients</a>.</span>';return}
+  if(!CASE.patientId){box.innerHTML='<span class="mu">These fields are for practice only. To record a real case, open one from <a href="#" data-act="goPatients">Patients</a>.</span>';return}
   const lp=Srv.pts[CASE.patientId];
   if(!lp){box.innerHTML='<span class="mu">Sign in on the <a href="#" data-act="goPatients">Patients</a> tab to load this patient and manage encounters.</span>';return}
   const w=srvCan('encounters:write');

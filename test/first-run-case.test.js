@@ -41,7 +41,7 @@ test('once a case is open the card is gone; the demo-fields line is byte-unchang
   w.eval('CASE.serverId = 9; CASE.patientId = 5; renderEncounter()');
   assert.equal(panel(w).querySelector('.first-run'), null);
   w.eval('Srv.user = null; CASE = blankCase(); renderEncounter()');
-  assert.equal(panel(w).innerHTML, '<span class="mu">Demo patient fields (not linked to a registered patient). To get a real banner and encounters, open a case from <a href="#" data-act="goPatients">Patients</a>.</span>');
+  assert.equal(panel(w).innerHTML, '<span class="mu">These fields are for practice only. To record a real case, open one from <a href="#" data-act="goPatients">Patients</a>.</span>');
   assert.equal(panel(w).querySelector('.first-run'), null);
 });
 
