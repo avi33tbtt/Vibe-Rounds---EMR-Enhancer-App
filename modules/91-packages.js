@@ -1,9 +1,9 @@
 // Task D9: Import tab, section "Import a shared library package": choose a package bundle file, read staged proposals and blockers, accept or reject each one.
 // Server data only: the server decides, the page shows the buttons. No network until a file is chosen. Nothing is stored in the browser. All package text goes through escA.
 // Prototype. Synthetic data only. Not for clinical use.
-const PKG={list:[],open:null,imp:null,msg:'',info:'',loaded:false,busy:false,err:{},f:{},user:null};
+const PKG={list:[],open:null,imp:null,msg:'',info:'',loaded:false,busy:false,err:{},f:{},user:null,sample:null};
 const PKG_ST={staged:'to review',accepted:'accepted',rejected:'rejected'};
-const pkgReset=()=>{PKG.list=[];PKG.open=null;PKG.imp=null;PKG.msg='';PKG.info='';PKG.loaded=false;PKG.err={};PKG.f={};PKG.busy=false};
+const pkgReset=()=>{PKG.list=[];PKG.open=null;PKG.imp=null;PKG.msg='';PKG.info='';PKG.loaded=false;PKG.err={};PKG.f={};PKG.busy=false;PKG.sample=null};
 const pkgT=v=>escA(String(v||'').slice(0,16).replace('T',' '));
 const pkgOk=()=>srvCan('import:write');
 function pkgKeep(){const b=$('packageBox');if(b)b.querySelectorAll('[data-k]').forEach(e=>{PKG.f[e.id]=e.value})}
@@ -61,6 +61,30 @@ function pkgMap(m){
   return'<h3>Clinical items</h3>'+m.map(e=>{const o=e&&e.owner,us=Array.isArray(e&&e.users)?e.users:[];
     return`<div class="mu">${escA(labelFirst(e&&e.label,String((e&&e.concept)??'')))} · ${escA(e&&e.status)} · defined by: ${o?escA(o.set)+' / '+escA(o.field):'none'} · used by ${us.length}</div>`}).join('');
 }
+// Row U4.2c4: the built-in sample (synthetic). Admin only (sample:load). Adds draft sets; a pathway is accepted only after its sets are published, so it shows as waiting.
+function pkgSampleBox(dis){
+  if(!srvCan('sample:load'))return'';
+  const s=PKG.sample;let r='';
+  if(s){
+    if(s.failed)r=`<div class="gen-warn">The sample could not be loaded (${escA(s.failed.step)}: ${escA(s.failed.code)}). Nothing was changed by this step.</div>`;
+    else{
+      r=`<div class="mu">${escA(s.sets)} set(s) accepted as drafts · ${escA(s.pathways)} pathway(s) accepted · ${escA(s.waiting.length)} pathway(s) waiting for their sets to be published${s.waiting.length?': '+escA(s.waiting.join(', ')):''}</div>`;
+      (s.skipped||[]).forEach(x=>{const d=EMR_PLAIN.describe((x.codes||[])[0]);r+=`<div class="gen-warn"><b>${escA(x.kind)} ${escA(x.slug)} was not accepted.</b> ${escA(d.what)}<div>${escA(d.next)}</div><details><summary>Details</summary><div class="mu">${escA((x.codes||[]).join(', '))}</div></details></div>`});
+    }
+  }
+  return`<div class="note"><b>Sample data, synthetic.</b> This adds draft sets only. Two reviewers must approve them before anyone can use them; pathways follow once the sets are published, so click again after that.
+    <div class="flex" style="margin-top:6px"><button class="b sm" data-act="pkgSample"${dis}>Load the sample (synthetic)</button></div>${r}</div>`;
+}
+async function pkgSample(){
+  if(PKG.busy||!srvCan('sample:load'))return;
+  PKG.user=Srv.user?Srv.user.username:null;   // so the load below does not treat this as a new user and clear the result
+  PKG.busy=true;PKG.sample=null;renderPackages();
+  const r=await EMR_SAMPLE.run(api);
+  PKG.busy=false;if(!srvCan('sample:load'))return;
+  PKG.sample=r;
+  if(!r.failed){await packagesLoad();return}
+  renderPackages();
+}
 function renderPackages(){
   const box=$('packageBox');if(!box)return;
   if(!pkgOk()){pkgReset();box.innerHTML='';return}
@@ -68,6 +92,7 @@ function renderPackages(){
   const dis=PKG.busy?' disabled':'';
   let h=`<div class="note">Choose a shared library package file (JSON, 2 MB at most). It is only staged as <b>proposals</b> for you to look at: nothing becomes a set or pathway until you accept one, and accepting makes a <b>draft</b> that still goes through review and publish. Prototype. Synthetic data only. Not for clinical use.
     <div class="flex" style="margin-top:6px"><button class="b sm" data-act="pkgChoose"${dis}>Choose a file</button> <button class="b sec sm" data-act="pkgReload">Reload</button></div>${PKG.info?`<div class="gen-warn">${escA(PKG.info)}</div>`:''}${PKG.msg?`<div class="gen-warn">${escA(PKG.msg)}</div>`:''}</div>`;
+  h+=pkgSampleBox(dis);
   if(PKG.open!==null&&PKG.imp)h+=pkgOne(PKG.imp);
   else{
     h+='<h3>Staged packages</h3>';
