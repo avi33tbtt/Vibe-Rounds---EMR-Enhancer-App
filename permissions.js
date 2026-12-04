@@ -30,6 +30,7 @@ const PERMS = {
   'results:read':      ['admin', 'doctor', 'nurse', 'viewer'],   // specimens and results of investigation orders (R4f)
   'results:write':     ['admin', 'doctor', 'nurse'],              // record a specimen or a result; correct a result with a reason (R4f)
   'results:ack':       ['admin', 'doctor'],                       // acknowledge a result flagged abnormal (R4g-1)
+  'sample:load':       ['admin'],                                // U4.2c2: read the built-in synthetic sample package (read only; staging it uses import:write)
   'import:write':      ['admin', 'doctor'],                       // stage a FHIR Bundle as proposals, read them, reject one (R6f-2a); accept one Observation (R6f-2b, also needs cases:write); accept a Condition or AllergyIntolerance (R6f-2c, also needs problems:write or allergies:write)
   'audit:read':        ['admin'],
   'context:read':      ['admin', 'doctor'],   // the de-identified context envelope for CCIS (B5); no nurse, viewer or informatician

@@ -45,6 +45,7 @@ const { mountRuleFires } = require('./rule-fires');
 const { mountRuleDismiss } = require('./rule-dismiss');
 const { mountCcisRuns, isRunImportPath } = require('./ccis-runs');
 const { mountCcisCompat } = require('./ccis-compat-route');   // U1.5c
+const { mountSample } = require('./sample-route');   // U4.2c2
 const { createLimiter } = require('./ratelimit');
 
 const PATIENT_SELECT = `
@@ -401,6 +402,7 @@ function createApp(pool, opts = {}) {
 
   /* ---------- CCIS run records: import and acknowledge (task DM2a) ---------- */
   mountCcisRuns(app, pool, opts);
+  mountSample(app, pool);   // U4.2c2: admin-only read of the built-in sample package
   mountCcisCompat(app, pool, opts);   // U1.5c: plain-words check before a run (off unless CCIS_PATH and CCIS_BUNDLE_FILE are set)
 
   /* ---------- audit (read-only) ---------- */
