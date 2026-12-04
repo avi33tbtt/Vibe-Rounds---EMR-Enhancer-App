@@ -1,0 +1,18 @@
+/* Vibe Rounds shared page shell (plan row U3.2). Prototype. Synthetic data only. Not for clinical use.
+   MASTER FILE: it lives in the Studio repo (design/shell.css). CCIS and the EMR take byte copies (U3.2b, U3.2c); do not edit a copy.
+   Uses only the variables of design/tokens.css (the build puts that file first). No @import, no url(), no external reference (strict CSP).
+   The shell is: the app name, a "where am I" step bar, and a Help button. The synthetic-data banner stays above it, unchanged. */
+.vr-shell{display:flex;flex-wrap:wrap;align-items:center;gap:var(--vr-space-2) var(--vr-space-4);max-width:60rem;margin:0 auto;padding:var(--vr-space-3) var(--vr-space-4);border-bottom:1px solid var(--vr-border)}
+.vr-shell-name{margin:0;font-size:var(--vr-text-lg);line-height:1.25;font-weight:700}
+.vr-steps{flex:1 1 20rem;min-width:0}
+.vr-steps ul{display:flex;flex-wrap:wrap;gap:var(--vr-space-1) var(--vr-space-2);list-style:none;margin:0;padding:0}
+.vr-steps a{display:inline-flex;align-items:center;gap:var(--vr-space-1);padding:var(--vr-space-1) var(--vr-space-3);border:1px solid var(--vr-border-strong);border-radius:var(--vr-radius-pill);background:var(--vr-surface);color:var(--vr-fg);font-size:var(--vr-text-sm);text-decoration:none}
+.vr-steps a:hover{background:var(--vr-hover)}
+.vr-steps a[aria-current="step"]{background:var(--vr-chip);border-color:var(--vr-accent);font-weight:700}
+.vr-steps .vr-step-no{color:var(--vr-muted);font-weight:700}
+.vr-help{flex:0 0 auto;margin:0;position:relative}
+.vr-help>summary{display:inline-block;padding:var(--vr-space-1) var(--vr-space-3);border:1px solid var(--vr-accent);border-radius:var(--vr-radius);color:var(--vr-accent);font-size:var(--vr-text-sm);font-weight:600}
+.vr-help[open]>div{margin-top:var(--vr-space-2);max-width:26rem;color:var(--vr-fg);font-size:var(--vr-text-sm)}
+.vr-help p{margin:var(--vr-space-1) 0}
+@media (max-width:48rem){.vr-help[open]>div{max-width:none}}
+@media print{.vr-steps,.vr-help{display:none}}
