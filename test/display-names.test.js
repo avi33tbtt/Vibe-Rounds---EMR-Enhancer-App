@@ -76,3 +76,11 @@ test('7. U2.4d3: the library, trend, pin, insights and rule-prompt modules use t
   const all = ['79-longitudinal', '80-pins', '82-insights', '83-rule-prompts'].map(f => read(`modules/${f}.js`)).join('\n');
   for (const w of ['This clinical item is recorded', 'The locked version and anything recorded', 'This analysis result was already imported.', ' · fingerprint ', 'set(s) of record checks']) assert.ok(all.includes(w), w);
 });
+
+test('8. U3.3c: the first-run card text (model and helper) uses the plain names and no old word', () => {
+  for (const f of ['98-first-run', '50-cases']) {
+    const bad = codeStrings(read(`modules/${f}.js`)).filter(t => OLD.test(t) && !left(t) && !/\/api\/|e\.concept|x\.concept|\.fieldKey/.test(t));
+    assert.deepEqual(bad, [], f);
+  }
+  assert.ok(read('modules/98-first-run.js').includes('Register a patient to open the first case.'));
+});

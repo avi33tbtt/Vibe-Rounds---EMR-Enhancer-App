@@ -28,9 +28,9 @@ function renderCases(){
       ${c.status==='archived'&&(!srvMode()||srvCan('cases:write'))?`<button class="b sec sm" data-act="restoreCase" data-arg="${escA(c.id)}">Restore</button>`:''}</div>`;
   }).join('')||'<div class="empty">No cases.</div>'+(!CASES.length&&!q&&!renderCases.wait?firstRunHtml('cases'):'');
 }
-// Row U3.3c2: the first-run card (short=true leaves the sentence out when the screen already says it, and a button follows). Constants and escA only; no case or patient text. The action names (newCase, goPatients, ptToggleForm) are in the ACT table.
+// Row U3.3c2: the first-run card (short=true leaves the sentence out when the screen already says it, and a button follows). On the patients screen the button needs patients:register (not cases:write). Constants and escA only; no case or patient text. The action names (newCase, goPatients, ptToggleForm) are in the ACT table.
 function firstRunHtml(screen,short){
-  const m=EMR_FIRST_RUN.model({server:srvMode(),signedIn:srvMode(),canWriteCases:srvCan('cases:write'),canLoadSample:srvCan('sample:load'),screen});
+  const m=EMR_FIRST_RUN.model({server:srvMode(),signedIn:srvMode(),canWriteCases:srvCan(screen==='patients'?'patients:register':'cases:write'),canLoadSample:srvCan('sample:load'),screen});
   if(!m.show)return'';
   return`<div class="note first-run">`+(short&&m.primary?'':`<div>${escA(m.sentence)}</div>`)+(m.primary?`<button class="b" data-act="${escA(m.primary.act)}">${escA(m.primary.label)}</button>`:'')+(m.note?`<div class="mu">${escA(m.note)}</div>`:'')+'</div>';
 }
