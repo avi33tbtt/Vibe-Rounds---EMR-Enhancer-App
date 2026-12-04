@@ -1,0 +1,8 @@
+{
+  "form": "sample-package-source/1",
+  "note": "Prototype. Synthetic data only. Not for clinical use. shared/sample-package.json is a byte copy of test/fixtures/studio/dm-ckd-package-bundle.json (made by the Studio flow, see test/fixtures/studio/MANIFEST.json). Never edit it by hand: rebuild the fixture, copy again, update the hash.",
+  "from": "test/fixtures/studio/dm-ckd-package-bundle.json",
+  "sha256": "55f624f3ed1aed007839022f26970059a384fb4e01539dbd5135eb820dd27ef9",
+  "counts": { "ready": 10, "pathways": 3 },
+  "pathways": ["ckd", "dm", "dm-ckd"]
+}
