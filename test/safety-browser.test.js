@@ -64,7 +64,7 @@ test('browser smoke: sign in, open a case, enter a value, export the FHIR bundle
   await page.fill('#lg_u', 'nurse1');
   await page.fill('#lg_p', PW);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.locator('#who', { hasText: 'nurse1 (nurse)' }).waitFor();
+  await page.locator('#who', { hasText: 'nurse1 (Nurse)' }).waitFor();
 
   // 3. open the patient's case: the banner shows the server's identity for them
   const row = page.locator('#ptList .item', { hasText: 'Smoke Patient' });
