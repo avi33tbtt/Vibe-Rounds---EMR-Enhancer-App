@@ -26,10 +26,17 @@ function renderCases(){
     return`<div class="item" data-act="openCase" data-arg="${escA(c.id)}"><div><b>${escA(caseName(c))}</b> <span class="mu">MRN ${escA(caseMrn(c))}</span>${c.title?` · ${escA(c.title)}`:''}${c.srvStatus&&c.srvStatus!=='active'?` <span class="kind">${escA(c.srvStatus)}</span>`:''} ${dx}
       <div class="meta">${c.serverId&&c.pinsOk!==true?'':c.applied.length+' sets · '}${c.serverId&&c.notesOk!==true?'':c.notes.length+' notes'+(dr?` (${dr} draft)`:'')+' · '}updated ${c.updatedAt.slice(0,16).replace('T',' ')}${c.id===CASE.id?' · open':''}</div></div>
       ${c.status==='archived'&&(!srvMode()||srvCan('cases:write'))?`<button class="b sec sm" data-act="restoreCase" data-arg="${escA(c.id)}">Restore</button>`:''}</div>`;
-  }).join('')||'<div class="empty">No cases.</div>';
+  }).join('')||'<div class="empty">No cases.</div>'+(!CASES.length&&!q&&!renderCases.wait?firstRunHtml('cases'):'');
+}
+// Row U3.3c2: the first-run card. Constants and escA only; no case or patient text. The action names (newCase, goPatients, ptToggleForm) are in the ACT table.
+function firstRunHtml(screen){
+  const m=EMR_FIRST_RUN.model({server:srvMode(),signedIn:srvMode(),canWriteCases:srvCan('cases:write'),canLoadSample:srvCan('sample:load'),screen});
+  if(!m.show)return'';
+  return`<div class="note first-run"><div>${escA(m.sentence)}</div>`+(m.primary?`<button class="b" data-act="${escA(m.primary.act)}">${escA(m.primary.label)}</button>`:'')+(m.note?`<div class="mu">${escA(m.note)}</div>`:'')+'</div>';
 }
 
-function casesShow(){renderCases();if(srvMode())return storeLoadCases()}
+// On a server the list is empty until it has loaded, so the card waits for the load (renderCases.wait) and the list is drawn again after it.
+function casesShow(){renderCases.wait=srvMode();renderCases();if(!srvMode())return;return storeLoadCases().finally(()=>{renderCases.wait=false;renderCases()})}
 const caseTitleNow=()=>'Case opened '+nowISO().slice(0,16).replace('T',' ');
 async function openCaseSrv(id){
   await storeFlush();
