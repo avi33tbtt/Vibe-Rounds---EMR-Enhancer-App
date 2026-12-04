@@ -28,6 +28,7 @@ const ACT={
   srvLogin:()=>srvLogin(),
   suggest:()=>suggest(),
   tg:(el,e,a)=>tg(a),
+  setAdvanced:()=>setAdvanced(),
   ptToggleForm:()=>ptToggleForm(),
   ptToggleFormOff:()=>ptToggleForm(false),
   ptRegister:()=>ptRegister(false),

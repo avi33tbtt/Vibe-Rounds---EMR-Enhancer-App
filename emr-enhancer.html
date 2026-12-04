@@ -146,10 +146,11 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
 <div class="ban"><b>Synthetic data, prototype.</b> Not for clinical use. LLM fields and codes are drafts until verified. Internal model is the system of record; FHIR is export-only and omits unverified codes.</div>
 <header>
   <b>EMR Enhancer</b>
-  <span class="mu">context-aware · pathways · codes · FHIR</span>
+  <span class="mu" id="hdrSub">context-aware · pathways</span>
   <span style="flex:1"></span>
   <span id="who" class="mu"></span>
   <button class="b sec sm" data-act="tg" data-arg="setPanel">Settings</button>
+  <button class="b sec sm" id="advBtn" data-act="setAdvanced" aria-pressed="false" title="Shows technical items for developers">Advanced</button>
   <nav>
     <button data-t="patients">Patients</button>
     <button data-t="summary" id="navSummary" style="display:none">Summary</button>
@@ -167,7 +168,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
     <button class="sep" data-t="lib">Library</button>
     <button data-t="review" id="navReview" style="display:none">Review</button>
     <button data-t="terms" id="navTerms" style="display:none">Local terms</button>
-    <button data-t="codes">Codes &amp; FHIR<span class="planned" title="Server-side terminology verification is planned. Verification here calls a public test server.">verify: planned</span></button>
+    <button data-t="codes" id="navCodes" style="display:none">Codes &amp; FHIR<span class="planned" title="Server-side terminology verification is planned. Verification here calls a public test server.">verify: planned</span></button>
   </nav>
 </header>
 <div class="vr-shell" id="vrShell"><div class="vr-steps" id="vrSteps" role="navigation" aria-label="Where you are"></div><div class="vr-help" id="vrHelp"></div></div>
@@ -369,9 +370,11 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
 
     <!-- IMPORT (R6f-3) -->
     <div class="pane" id="bundles">
+      <div id="bundleAdv" style="display:none">
       <h3>Import a FHIR Bundle</h3>
       <input type="file" id="bnd_file" accept=".json,application/json" aria-label="FHIR Bundle file" style="display:none" data-act="bndPick" data-ev="change">
       <div id="bundleBox"></div>
+      </div>
       <h3>Import a shared library package</h3>
       <input type="file" id="pkg_file" accept=".json,application/json" aria-label="Shared library package file" style="display:none" data-act="pkgPick" data-ev="change">
       <div id="packageBox"></div>
@@ -1314,7 +1317,7 @@ function renderApplied(){
     span.className='chip'+(a.fromPathway?' pathway':'');
     const live=getSet(a.setId),lv=live?live.version||1:a.version||1,sv=!!a.srvAs;
     span.innerHTML=`${escA(s.title)}${sv||lv>1?' v'+(a.version||1):''}${(a.version||1)<lv?' ↑':''}${s.unread?' ⚠':''}${sv&&!srvCan('cases:write')?'':` <button data-act="removeSet" data-arg="${escA(a.setId)}">×</button>`}`;
-    if(sv)span.title='Locked version v'+a.version+', fingerprint '+String(a.checksum||'').slice(0,12)+(a.appliedBy?', applied by '+a.appliedBy:'')+(s.unread?' (its definition could not be read)':'');
+    if(sv)span.title='Locked version v'+a.version+(MODE.advanced?', fingerprint '+String(a.checksum||'').slice(0,12):'')+(a.appliedBy?', applied by '+a.appliedBy:'')+(s.unread?' (its definition could not be read)':'');
     box.appendChild(span);
   });
 }
