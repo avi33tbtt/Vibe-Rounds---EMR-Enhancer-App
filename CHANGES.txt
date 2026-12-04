@@ -1,3 +1,3 @@
-U3.3c3
-new: test/first-run-case.test.js
-changed: modules/40-patients.js, modules/50-cases.js
+U3.3c4
+new: test/first-run-patients.test.js
+changed: modules/40-patients.js, modules/50-cases.js, modules/98-first-run.js, test/display-names.test.js

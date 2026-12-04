@@ -9,7 +9,7 @@ const EMR_FIRST_RUN=(()=>{
     signedOut:'Sign in to open a case. Cases belong to registered patients.',
     canOpen:'Cases belong to registered patients. Open a case from the Patients tab.',
     cannot:'Your role cannot open cases.',
-    register:'There are no patients yet. Register a patient to open the first case.',
+    register:'No patients are listed. Register a patient to open the first case.',
     sample:'Admins: the Import tab has a Load the sample (synthetic) button for learning. It adds draft sets only.'
   };
   function model(o){

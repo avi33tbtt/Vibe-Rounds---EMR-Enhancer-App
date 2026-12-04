@@ -48,7 +48,7 @@ async function ptLoad(){
   $('ptList').innerHTML=rows.map(p=>`<div class="item" data-act="ptOpenCase" data-arg="${Number(p.id)}"><div><b>${escA(p.name)}</b> <span class="mu">MRN ${escA(p.mrn)}</span>
       <div class="meta">${escA(p.age)} · ${escA(SEXL[p.sex]||p.sex)} · DOB ${escA(p.dob)}${p.open_bed?' · bed '+escA(p.open_bed):' · no open encounter'}${p.archived?' · archived':''}</div></div>
       <div>${srvCan('patients:archive')?`<button class="b sec sm" data-act="ptArchive" data-arg="${Number(p.id)}" data-arg2="${!p.archived}">${p.archived?'Restore':'Archive'}</button>`:''}
-      <button class="b sm" data-act="ptOpenCase" data-arg="${Number(p.id)}">Open case</button></div></div>`).join('')||'<div class="empty">No patients found.</div>';
+      <button class="b sm" data-act="ptOpenCase" data-arg="${Number(p.id)}">Open case</button></div></div>`).join('')||'<div class="empty">No patients found.</div>'+(!$('ptQ').value.trim()&&!$('ptArch').checked?firstRunHtml('patients'):'');
 }
 function ptToggleForm(show){
   const f=$('ptForm');show=show===undefined?f.style.display!=='block':show;f.style.display=show?'block':'none';
