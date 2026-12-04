@@ -1,12 +1,13 @@
-U3.1c (EMR part; apply with the Studio zip of the same row)
-NEW      shared/design-tokens.css   (byte copy of Studio design/tokens.css)
-NEW      shared/DESIGN-TOKENS-SOURCE.json
-NEW      scripts/sync-design-tokens.js
-NEW      test/design-tokens.test.js
-CHANGED  emr-enhancer.html   (generated token block; legacy names alias the shared ones; banner, main button, focus ring, reduced motion)
+U3.2c (EMR part; apply with the Studio zip of the same row)
+NEW      shared/design-shell.css   (byte copy of Studio design/shell.css)
+NEW      shared/shell-model.js     (byte copy of Studio src/shell-model.js)
+NEW      shared/SHELL-SOURCE.json
+NEW      scripts/sync-shell.js
+NEW      modules/95-shell-model.js   (generated)
+NEW      modules/96-shell.js
+NEW      test/shell.test.js
+CHANGED  emr-enhancer.html   (generated shell CSS block, shell markup under the header, two script tags)
+CHANGED  test/modules-wire.test.js   (script list)
 CHANGED  README.md
 CHANGED  EMR_TASK_TRACKER.md
 CHANGED  CHANGES.txt
-
-After applying:  npm test -- or at least: node --test test/design-tokens.test.js test/display-names.test.js test/modules-wire.test.js
-Set STUDIO_PATH to your Studio checkout to run test 2 (byte equality).

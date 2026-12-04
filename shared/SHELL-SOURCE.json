@@ -1,0 +1,10 @@
+{
+  "form": "shell-source/1",
+  "note": "Prototype. Synthetic data only. Not for clinical use. shared/design-shell.css and shared/shell-model.js are byte copies of the Studio master files named below (plan row U3.2c; CCIS holds the same two files). Never edit them here: change Studio, copy again, update the hashes and run node scripts/sync-shell.js.",
+  "source": "https://github.com/avi33tbtt/Vibe-Rounds---Clinical-Intelligence-Studio",
+  "studioHead": "7e9d207",
+  "files": {
+    "design-shell.css": { "from": "design/shell.css", "sha256": "97c6214a09d30848e345541edb24d4aab2c6ba3d3d67021a77d2b62f9046d6e1" },
+    "shell-model.js": { "from": "src/shell-model.js", "sha256": "c15e1cedb4694bca52e2b4eda5985223a6c33ddd97053641742d262f8d85ab89" }
+  }
+}
