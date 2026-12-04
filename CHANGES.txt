@@ -1,5 +1,6 @@
-U4.2c1
-new: shared/sample-package.json
-new: shared/SAMPLE-SOURCE.json
-new: sample-package.js
-new: test/sample-package.test.js
+U4.2c2
+new: sample-route.js
+new: test/sample-route.test.js
+changed: app.js
+changed: permissions.js
+changed: test/safety-routes.test.js
