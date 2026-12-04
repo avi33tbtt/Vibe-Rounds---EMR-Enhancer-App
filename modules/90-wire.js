@@ -144,6 +144,7 @@ const ACT={
   pkgChoose:()=>$('pkg_file').click(),
   pkgPick:(el)=>pkgPick(el),
   pkgReload:()=>packagesLoad(),
+  pkgSample:()=>pkgSample(),
   pkgOpen:(el,e,a)=>pkgOpen(a),
   pkgClose:()=>pkgClose(),
   pkgAccept:(el,e,a)=>pkgAccept(a),
