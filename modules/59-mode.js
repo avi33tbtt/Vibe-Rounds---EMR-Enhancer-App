@@ -8,7 +8,7 @@
    Not gated on purpose: IPD sets (safety checklist items), complaint, examination and assessment sets. Same caution as R1c.
    The table is keyed by the applied set's id, which is the same for a built-in and a server-pinned set.
    The mode lives in the page only (not in storage, not on the server) and resets to Detailed on reload. */
-const MODE={quick:false};
+const MODE={quick:false,advanced:false};
 const QUICK_FIELDS={
   opd_visit:['opd_visit_type','opd_cc','opd_hpi','opd_meds','opd_allergy','opd_allergy_detail','opd_impression','opd_plan','opd_advice','opd_warn','opd_referral','opd_dispo','opd_fu']
 };
@@ -33,4 +33,17 @@ function renderMode(){
     const b=$(id);if(!b)continue;
     b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('sec',!on);
   }
+}
+/* Row U3.6a: the Advanced switch. Display only, in the page only (not stored, not sent), off after a reload. When off it hides the developer items:
+   the Codes & FHIR tab, the FHIR Bundle import, the fingerprint in a locked version's tooltip and "codes · FHIR" in the header. Nothing is removed or disabled. */
+function setAdvanced(v){
+  MODE.advanced=v===undefined?!MODE.advanced:v===true||v==='true';renderAdvanced();
+  if(!MODE.advanced){const c=document.querySelector('nav [data-t=codes]');if(c&&c.classList.contains('on'))document.querySelector('nav [data-t=case]').click()}
+  if(typeof renderApplied==='function'&&typeof CASE!=='undefined'&&CASE)renderApplied();
+}
+function renderAdvanced(){
+  const on=MODE.advanced,show=(id,v)=>{const e=$(id);if(e)e.style.display=v?'':'none'};
+  show('navCodes',on);show('bundleAdv',on);
+  const h=$('hdrSub');if(h)h.textContent=on?'context-aware · pathways · codes · FHIR':'context-aware · pathways';
+  const b=$('advBtn');if(b){b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('sec',!on)}
 }

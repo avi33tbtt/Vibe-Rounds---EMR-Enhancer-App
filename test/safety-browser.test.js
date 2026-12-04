@@ -85,6 +85,7 @@ test('browser smoke: sign in, open a case, enter a value, export the FHIR bundle
   await page.locator('.rep-table td', { hasText: /^88$/ }).first().waitFor();
 
   // 5. export: build the bundle and download it
+  await page.locator('#advBtn').click();   // U3.6a: the Codes & FHIR tab is behind Advanced
   await page.locator('[data-t=codes]').click();
   await page.getByRole('button', { name: 'Build bundle' }).click();
   await page.locator('#bj', { hasText: 'Bundle' }).waitFor();

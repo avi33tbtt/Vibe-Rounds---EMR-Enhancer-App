@@ -69,6 +69,8 @@ test('apply pins the exact published version on the server; the browser keeps no
   const rows = await pins(a); assert.equal(rows.length, 1);
   assert.equal(rows[0].slug, 'pin-a'); assert.equal(rows[0].version, 1); assert.equal(rows[0].state, 'active'); assert.equal(rows[0].applied_by, 'nurse1');
   assert.match(a.chips(), /Pin A v1/);                                       // the exact version is shown
+  assert.match(a.d.querySelector('#appliedChips .chip').title, /^Locked version v1, applied by nurse1$/);   // U3.6a: no fingerprint until Advanced is on
+  a.ev('setAdvanced(true)');
   assert.match(a.d.querySelector('#appliedChips .chip').title, /Locked version v1, fingerprint [0-9a-f]{12}, applied by nurse1/);
   assert.ok(a.$('f_pa'), 'the pinned set shows its form');
 
