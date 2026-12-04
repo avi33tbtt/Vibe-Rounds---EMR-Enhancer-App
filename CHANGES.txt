@@ -1,6 +1,5 @@
-U4.2c2
-new: sample-route.js
-new: test/sample-route.test.js
-changed: app.js
-changed: permissions.js
-changed: test/safety-routes.test.js
+U4.2c3
+new: modules/97-sample-load.js
+new: test/sample-load.test.js
+changed: emr-enhancer.html
+changed: test/modules-wire.test.js
