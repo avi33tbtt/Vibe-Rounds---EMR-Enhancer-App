@@ -1,3 +1,3 @@
-U3.3c1
-new: modules/98-first-run.js, test/first-run-model.test.js
-changed: emr-enhancer.html, test/modules-wire.test.js
+U3.3c2
+new: test/first-run-cases.test.js
+changed: modules/50-cases.js
