@@ -80,7 +80,7 @@ test('browser acceptance: two pathways, composed form, concept trend, rule promp
   page.setDefaultTimeout(10000);
   await page.goto(env.base + '/'); await page.locator('[data-t=patients]').click();
   await page.fill('#lg_u', 'doctor1'); await page.fill('#lg_p', PW); await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.locator('#who', { hasText: 'doctor1 (doctor)' }).waitFor();
+  await page.locator('#who', { hasText: 'doctor1 (Doctor)' }).waitFor();
   const row = page.locator('#ptList .item', { hasText: 'PRB-1' }); await row.waitFor();
   await row.getByRole('button', { name: 'Open case' }).first().click(); await page.locator('#pbanner', { hasText: 'PRB-1' }).waitFor();
 

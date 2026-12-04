@@ -36,7 +36,7 @@ test('renderWho shows the signed-in user escaped, and "Not signed in" otherwise'
   w.eval(`Srv.user = { username: '<b>x</b>', role: 'doctor', perms: [] }; renderWho()`);
   const who = w.document.getElementById('who');
   assert.ok(!who.querySelector('b'), 'username is escaped, not parsed as HTML');
-  assert.match(who.textContent, /<b>x<\/b> \(doctor\)/);
+  assert.match(who.textContent, /<b>x<\/b> \(Doctor\)/);
   assert.ok(who.querySelector('[data-act=srvLogout]'));
 });
 

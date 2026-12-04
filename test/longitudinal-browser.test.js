@@ -71,7 +71,7 @@ test('browser acceptance: Longitudinal tab, banner, two cases of one patient, co
   await page.locator('[data-t=patients]').click();
   await page.fill('#lg_u', 'nurse1'); await page.fill('#lg_p', PW);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.locator('#who', { hasText: 'nurse1 (nurse)' }).waitFor();
+  await page.locator('#who', { hasText: 'nurse1 (Nurse)' }).waitFor();
   const row = page.locator('#ptList .item', { hasText: 'Longitudinal Browser A' });
   await row.waitFor();
   await row.getByRole('button', { name: 'Open case' }).first().click();

@@ -62,7 +62,7 @@ function submitAmend(id){const n=nid(id),r=$('am_r_'+id).value.trim(),b=$('am_b_
   if(!user())return toast('Sign in to amend notes');if(!r)return toast('A reason is required');if(!b||b===noteCurrent(n))return toast('Change the text');
   if(!n.srvId)return toast('Only a note saved on the server can be amended.');return srvNoteAmend(id,r,b)}
 function renderNotes(){
-  $('n_who').textContent=user()?`${Srv.user.username} (${Srv.user.role}), from your sign-in`:'Not signed in: you can write drafts, but signing and amending are disabled. Sign in on the Patients tab.';
+  $('n_who').textContent=user()?`${Srv.user.username} (${EMR_ROLES.label(Srv.user.role)}), from your sign-in`:'Not signed in: you can write drafts, but signing and amending are disabled. Sign in on the Patients tab.';
   $('n_titleRow').style.display=srvMode()?'none':'';
   $('n_typeRow').style.display=srvMode()?'':'none';   // a note type exists only on the server
   $('n_filter').value=NOTEF.f;

@@ -314,7 +314,7 @@ test('sign-in through /api/me fills the signer; an old stored name is purged on 
   assert.deepEqual(errors, []);
   assert.equal(w.localStorage.getItem('vr_user'), null, 'the stored typed name is removed');
   assert.equal(w.eval('user()'), 'nurse1');
-  assert.match(w.document.getElementById('n_who').textContent, /nurse1 \(nurse\)/);
+  assert.match(w.document.getElementById('n_who').textContent, /nurse1 \(Nurse\)/);
 });
 // ---------- chunk 8f: observation rows are marked entered in error, never removed ----------
 test('a wrong observation row is marked entered in error (who, when) and stays stored, shown struck through, and exported', () => {
