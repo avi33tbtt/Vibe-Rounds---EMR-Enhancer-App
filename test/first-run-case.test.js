@@ -41,8 +41,8 @@ test('once a case is open the card is gone; the demo-fields line is byte-unchang
   w.eval('CASE.serverId = 9; CASE.patientId = 5; renderEncounter()');
   assert.equal(panel(w).querySelector('.first-run'), null);
   w.eval('Srv.user = null; CASE = blankCase(); renderEncounter()');
-  assert.equal(panel(w).innerHTML, '<span class="mu">These fields are for practice only. To record a real case, open one from <a href="#" data-act="goPatients">Patients</a>.</span>');
-  assert.equal(panel(w).querySelector('.first-run'), null);
+  // since U3.6b2 the demo line ends with the primary button, so the sentence is compared by its start (the card after it is covered by demo-fields-primary)
+  assert.ok(panel(w).innerHTML.startsWith('<span class="mu">These fields are for practice only. To record a real case, open one from <a href="#" data-act="goPatients">Patients</a>.</span>'));
 });
 
 test('a click on the button reaches the Patients tab', async () => {

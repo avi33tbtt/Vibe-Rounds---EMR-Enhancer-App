@@ -27,7 +27,8 @@ test('a case with no patient shows the new sentence and the link', async () => {
   const w = await page();
   w.eval(`CASE = blankCase(); renderEncounter()`);
   const p = w.document.getElementById('encPanel');
-  assert.equal(p.textContent, 'These fields are for practice only. To record a real case, open one from Patients.');
+  // since U3.6b2 the sentence is followed by the primary button, so it is compared by its start
+  assert.ok(p.textContent.startsWith('These fields are for practice only. To record a real case, open one from Patients.'));
   assert.equal(p.querySelector('a').getAttribute('data-act'), 'goPatients');
 });
 

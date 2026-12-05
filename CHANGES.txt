@@ -1,10 +1,15 @@
-U4.3c
-new: shared/design-tour.css
-new: shared/tour-model.js
-new: shared/tour-panel.js
-new: shared/TOUR-SOURCE.json
-new: scripts/sync-tour.js
-new: modules/95-tour.js
-new: test/tour.test.js
+U4.1c and U4.4a, U4.4b (EMR)
+new: shared/start-here-model.js
+new: shared/START-HERE-SOURCE.json
+new: scripts/sync-start-here.js
+new: modules/95-start-here-model.js
+new: modules/96-start-here.js
+new: modules/96-tours.js
+new: test/start-here.test.js
+new: test/clinician-tour.test.js
 changed: emr-enhancer.html
+changed: modules/96-shell.js
 changed: test/modules-wire.test.js
+changed: test/first-run-case.test.js
+changed: test/demo-fields-heading.test.js
+changed: EMR_TASK_TRACKER.md
