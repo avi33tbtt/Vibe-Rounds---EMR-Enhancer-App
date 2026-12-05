@@ -1,3 +1,4 @@
-U3.6c2
-changed: modules/40-patients.js, modules/84-notes.js, test/modules-patients.test.js, test/safety-data.test.js, test/longitudinal-browser.test.js, test/safety-browser.test.js, test/pathway-rules-browser.test.js
-new: test/roles-page.test.js
+U3.6c3
+changed: emr-enhancer.html
+changed: test/demo-banner.test.js
+new: test/banner.test.js
