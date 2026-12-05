@@ -1,13 +1,6 @@
-U4.8c (apply after the earlier zips)
+U3.8c (apply after the earlier zips)
 changed: EMR_TASK_TRACKER.md
 changed: emr-enhancer.html
-changed: test/modules-wire.test.js
-new: modules/95-term-help.js
-new: modules/96-glossary-help.js
-new: scripts/sync-term-help.js
-new: shared/TERM-HELP-SOURCE.json
-new: shared/design-term-help.css
-new: shared/term-help-model.js
-new: shared/term-help-panel.js
-new: test/term-help.test.js
+changed: modules/90-wire.js
+new: test/a11y.test.js
 changed: CHANGES.txt

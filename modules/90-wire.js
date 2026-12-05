@@ -225,3 +225,19 @@ const ACT={
     }
   });
 })();
+// Row U3.8c: rows that act on a click but are not native controls get a place in the Tab order, and Enter or Space clicks them.
+(()=>{
+  const NATIVE='button,input,select,textarea,summary,a[href]';
+  const mark=()=>{for(const el of document.querySelectorAll('[data-act]:not([tabindex])')){
+    if(el.matches(NATIVE)||(el.getAttribute('data-ev')||'click')!=='click')continue;
+    el.setAttribute('tabindex','0');
+    if(!el.querySelector(NATIVE))el.setAttribute('role','button');   // a row holding its own controls is not called a button
+  }};
+  document.addEventListener('keydown',e=>{
+    const el=e.target;
+    if((e.key!=='Enter'&&e.key!==' ')||!(el instanceof Element)||!el.hasAttribute('data-act')||el.matches(NATIVE)||el.getAttribute('tabindex')!=='0')return;
+    e.preventDefault();el.click();
+  });
+  const start=()=>{mark();new MutationObserver(mark).observe(document.body,{childList:true,subtree:true})};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
