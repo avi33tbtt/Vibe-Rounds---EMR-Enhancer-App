@@ -61,6 +61,7 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,sans-serif;height:100vh;display:flex;flex-direction:column}
 .ban{background:var(--vr-warn-bg);color:var(--vr-warn-fg);padding:6px 16px;font-size:12px;text-align:center;position:sticky;top:0;z-index:50}
+.ban-more{display:inline}.ban-more summary{display:inline;cursor:pointer;text-decoration:underline}.ban-more[open] span{display:block;margin-top:4px}
 .planned{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;margin-left:6px;border:1px solid var(--a);color:var(--a);border-radius:8px;vertical-align:middle}
 header{padding:10px 16px;border-bottom:1px solid var(--bd);display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--cd)}
 header b{font-size:16px}.mu{color:var(--mu);font-size:12px}
@@ -143,7 +144,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
 </style>
 </head>
 <body>
-<div class="ban"><b>Synthetic data, prototype.</b> Not for clinical use. LLM fields and codes are drafts until verified. Internal model is the system of record; FHIR is export-only and omits unverified codes.</div>
+<div class="ban"><b>Synthetic data, prototype.</b> Not for clinical use. <details class="ban-more"><summary>Read more</summary><span>LLM fields and codes are drafts until verified. Internal model is the system of record; FHIR is export-only and omits unverified codes.</span></details></div>
 <header>
   <b>EMR Enhancer</b>
   <span class="mu" id="hdrSub">context-aware · pathways</span>

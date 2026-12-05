@@ -14,7 +14,7 @@ test('the banner says "Synthetic data, prototype", comes first in the body and s
 });
 
 test('the terminology verification surfaces are labelled planned (tab and both verify buttons)', () => {
-  assert.match(html, /data-t="codes">Codes &amp; FHIR<span class="planned"/);
+  assert.match(html, /data-t="codes"[^>]*>Codes &amp; FHIR<span class="planned"/);
   assert.match(html, /data-act="liveCheck">[^<]*<\/button><span class="planned"/);
   assert.match(html, /id="genVerify"[^>]*>[^<]*<\/button><span class="planned"/);
 });
