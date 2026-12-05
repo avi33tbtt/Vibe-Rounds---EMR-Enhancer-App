@@ -1,0 +1,20 @@
+{
+  "form": "tour-source/1",
+  "note": "Prototype. Synthetic data only. Not for clinical use. shared/design-tour.css, shared/tour-model.js and shared/tour-panel.js are byte copies of the Studio master files named below (plan row U4.3c; CCIS holds the same three). Never edit them here: change Studio, copy again, update the hashes and run node scripts/sync-tour.js.",
+  "source": "https://github.com/avi33tbtt/Vibe-Rounds---Clinical-Intelligence-Studio",
+  "studioHead": "264dc16+U4.3b",
+  "files": {
+    "design-tour.css": {
+      "from": "design/tour.css",
+      "sha256": "4dcd839ccad362988c1083070160a3367bcb2435861a593ddf2e32fa0ce357f1"
+    },
+    "tour-model.js": {
+      "from": "src/tour-model.js",
+      "sha256": "ca69115784d00b249fe9c9e98ee9e68b4cbf936c78ba5c4e4c2f248c78c6a254"
+    },
+    "tour-panel.js": {
+      "from": "src/tour-panel.js",
+      "sha256": "ee13ef812756ace8ba38022e83fcf28c513967d05cd7ff844d62d7881fcb9380"
+    }
+  }
+}
