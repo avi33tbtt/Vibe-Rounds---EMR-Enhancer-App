@@ -43,13 +43,14 @@ test('3. modules/95-start-here-model.js is exactly what the sync script builds, 
   assert.notEqual(buildModule(), m.replace('checkCards', 'checkCardz'));
 });
 
-test('4. the page draws three cards; the clinician card starts a tour, the other two say not ready; the banner is kept', async () => {
+test('4. the page draws three cards; the clinician and reviewer cards start a tour, the builder card says not ready; the banner is kept', async () => {
   const w = await page(), d = w.document;
   assert.equal(d.querySelector('#vrStart details.start-here > summary').textContent, 'Start here');
   const cards = [...d.querySelectorAll('#vrStart [data-card]')];
   assert.deepEqual(cards.map((c) => c.dataset.card), ['clinician', 'builder', 'reviewer']);
   assert.equal(cards[0].querySelectorAll('button').length, 1);
-  assert.equal(cards[1].querySelectorAll('button').length + cards[2].querySelectorAll('button').length, 0);
+  assert.equal(cards[1].querySelectorAll('button').length, 0);
+  assert.equal(cards[2].querySelectorAll('button').length, 1, 'the reviewer tour exists since U4.6');
   assert.match(cards[1].textContent, /The tour is not ready yet\./);
   assert.match(d.body.textContent, /Synthetic data, prototype\. Not for clinical use\./);
 });

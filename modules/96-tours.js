@@ -1,4 +1,4 @@
-// Row U4.4: guided tours for the EMR, as data. Classic script: one global, EMR_TOURS (tour id -> tour). Needs CCIS_STATUS (modules/81-status-words.js).
+// Rows U4.4 and U4.6: guided tours for the EMR, as data. Classic script: one global, EMR_TOURS (tour id -> tour). Needs CCIS_STATUS (modules/81-status-words.js).
 // A tour is data for EMR_TOUR (modules/95-tour.js): { id, title, steps: [{ id, text, target, nextWhen }] }. Nothing here draws or stores anything.
 // The tour describes the screen and the steps. It gives no clinical advice. The two status sentences are read from the shared status words, never typed again.
 // Steps 5 to 9 point at parts of the case screen that are shown only on a server, to a signed-in role that may use them; the text says so.
@@ -21,7 +21,21 @@ const EMR_TOURS=(()=>{
     {id:'import',text:'Import analysis result loads the file the CCIS app made. This page only shows a result. It never changes a result and never changes the record.',target:'#ccis_imp',nextWhen:M.manual},
     {id:'acknowledge',text:'Acknowledge says you have seen a result. It is not an approval of the result. The answers and notes in the case stay as they were.',target:'#ccisList',nextWhen:M.manual}
   ];
+  // Tour "Review a package" (rows U4.6a and U4.6b). Part 1: import and read the problems to fix first. Part 2: accept the sets, review, two reviewers, publish.
+  // These parts of the page are shown only to roles that may use them; the step text says so. Role names follow Appendix A (clinical informatics reviewer).
+  const rev1=[
+    {id:'import',text:'On the Import tab, choose a shared library package file. This tab is shown only to roles that may import. The file is read and checked before anything is added.',target:'#packageBox',nextWhen:M.manual},
+    {id:'problems',text:'Read any Problem to fix first before anything else. Each one says what happened, why it matters and what to do next. The code is kept under Details.',target:'#packageBox',nextWhen:M.manual},
+    {id:'items',text:'The Clinical items list shows each item with its label first and its key after. Check that each item is defined by one question set.',target:'#packageBox',nextWhen:M.manual}
+  ];
+  const rev2=[
+    {id:'accept',text:'Accepting adds the sets as drafts. Nothing can be used yet. A pathway waits until the sets it needs are published.',target:'#packageBox',nextWhen:M.manual},
+    {id:'review',text:'On the Review tab, a clinical informatics reviewer reads each version and chooses Approve or Reject. A rejection is final: the author writes a new version.',target:'#reviewBox',nextWhen:M.manual},
+    {id:'two-reviewers',text:'Two different reviewers must approve a version before it counts as approved. After the first approval the page says a second reviewer is needed.',target:'#reviewBox',nextWhen:M.manual},
+    {id:'publish',text:'An admin publishes an approved version. It is then frozen and usable in the library. Pathways that were waiting on it can then be accepted.',target:'#libVers',nextWhen:M.manual}
+  ];
   return Object.freeze({
+    'reviewer-package':Object.freeze({id:'reviewer-package',title:'Review a package',steps:[...rev1,...rev2]}),
     'clinician-case':Object.freeze({id:'clinician-case',title:'Record a case and read the result',steps:[...part1,...part2]})
   });
 })();
