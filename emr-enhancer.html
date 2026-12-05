@@ -88,7 +88,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-appl
 .ban-more{display:inline}.ban-more summary{display:inline;cursor:pointer;text-decoration:underline}.ban-more[open] span{display:block;margin-top:4px}
 .planned{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;margin-left:6px;border:1px solid var(--a);color:var(--a);border-radius:8px;vertical-align:middle}
 header{padding:10px 16px;border-bottom:1px solid var(--bd);display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--cd)}
-header b{font-size:16px}.mu{color:var(--mu);font-size:12px}
+header h1{font-size:16px;margin:0}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.mu{color:var(--mu);font-size:12px}
 nav{display:flex;gap:4px;flex-wrap:wrap}
 nav button{background:none;border:0;padding:8px 14px;cursor:pointer;color:var(--mu);border-bottom:2px solid transparent;font:inherit}
 nav button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
@@ -170,7 +170,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
 <body>
 <div class="ban"><b>Synthetic data, prototype.</b> Not for clinical use. <details class="ban-more"><summary>Read more</summary><span>LLM fields and codes are drafts until verified. Internal model is the system of record; FHIR is export-only and omits unverified codes.</span></details></div>
 <header>
-  <b>EMR Enhancer</b>
+  <h1>EMR Enhancer</h1>
   <span class="mu" id="hdrSub">context-aware · pathways</span>
   <span style="flex:1"></span>
   <span id="who" class="mu"></span>
@@ -219,11 +219,11 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
     <label style="display:flex;align-items:center;gap:8px;font-weight:600">
       <input type="checkbox" id="aiOn" style="width:auto"> Enable AI on this server (off by default)
     </label>
-    <label>Model (optional; leave empty to use the server's AI_MODEL)</label>
+    <label for="aiModel">Model (optional; leave empty to use the server's AI_MODEL)</label>
     <input id="aiModel" maxlength="100">
-    <label>Requests per user per hour</label>
+    <label for="aiHourly">Requests per user per hour</label>
     <input id="aiHourly" type="number" min="1" max="500">
-    <label>Requests per day, all users</label>
+    <label for="aiDaily">Requests per day, all users</label>
     <input id="aiDaily" type="number" min="1" max="5000">
     <div class="note">Only an administrator sees these. The provider and its key are set on the server (AI_PROVIDER, AI_API_KEY), not here.</div>
   </div>
@@ -247,7 +247,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
     </div>
     <div>
       <div class="sec-title">Add context / question set</div>
-      <input class="search" id="searchEl" placeholder="Search…" data-act="renderLists" data-ev="input">
+      <input class="search" id="searchEl" aria-label="Search context or question sets" placeholder="Search…" data-act="renderLists" data-ev="input">
       <div id="elementList"></div>
     </div>
     <div style="margin-top:auto;padding-top:12px;border-top:1px solid var(--bd)">
@@ -257,16 +257,17 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
   </aside>
 
   <main class="main">
-    <div id="toast"></div>
+    <div id="toast" role="status"></div>
+    <h2 class="sr-only">Current screen</h2>
 
     <!-- CASE -->
     <div class="pane on" id="case">
       <div class="cd" id="encBox"><div id="encPanel"></div><div id="enc_err" class="gen-err" role="alert"></div></div>
       <div class="cd" id="legacyPt"><div class="mu" id="legacyHead"><b>Practice details, not a registered patient</b></div><div class="flex">
-        <input id="p_name" placeholder="Patient name (synthetic)" style="flex:2" data-act="savePatient" data-ev="change">
-        <input id="p_mrn" placeholder="MRN" style="flex:1" data-act="savePatient" data-ev="change">
-        <input id="p_age" placeholder="Age" style="width:80px" data-act="savePatient" data-ev="change">
-        <select id="p_sex" style="width:90px" data-act="savePatient" data-ev="change"><option value="">Sex</option><option value="M">M</option><option value="F">F</option><option value="O">Other</option></select>
+        <input id="p_name" aria-label="Patient name (synthetic)" placeholder="Patient name (synthetic)" style="flex:2" data-act="savePatient" data-ev="change">
+        <input id="p_mrn" aria-label="MRN" placeholder="MRN" style="flex:1" data-act="savePatient" data-ev="change">
+        <input id="p_age" aria-label="Age" placeholder="Age" style="width:80px" data-act="savePatient" data-ev="change">
+        <select id="p_sex" aria-label="Sex" style="width:90px" data-act="savePatient" data-ev="change"><option value="">Sex</option><option value="M">M</option><option value="F">F</option><option value="O">Other</option></select>
       </div></div>
       <div class="cd" id="srvCaseBox" style="display:none">
         <label>Case title and status (stored on the server)</label>
@@ -310,7 +311,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
         </div>
       </div>
       <div class="cd">
-        <label>Case narrative</label>
+        <label for="narrative">Case narrative</label>
         <textarea class="narrative" id="narrative" placeholder="e.g. 62M with T2DM, CKD 3b, new plantar ulcer…" data-act="saveCase" data-ev="input"></textarea>
         <div class="flex" style="margin-top:8px">
           <button class="b sec sm" data-act="suggest">Suggest</button>
@@ -438,14 +439,14 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
       <div class="cd">
         <b>A · Generate from diagnosis (LLM or demo)</b>
         <div class="note">The model proposes fields and <i>candidate</i> bindings, only in the code systems ticked above. Bindings are stored in the question set itself (not in FHIR) and stay <b>unverified</b> until looked up on a terminology server <i>and</i> the display matches. No doses or therapeutic thresholds are requested.</div>
-        <label>Primary diagnosis</label>
+        <label for="gen_dx">Primary diagnosis</label>
         <input id="gen_dx" maxlength="200" placeholder="e.g. Acute ischemic stroke">
         <div class="mu">Examples:
           <a href="#" data-act="fillDx">Snake envenomation (hemotoxic)</a> ·
           <a href="#" data-act="fillDx">Diabetic ketoacidosis</a> ·
           <a href="#" data-act="fillDx">Sepsis</a>
         </div>
-        <label>Instructions (optional — do not enter patient details)</label>
+        <label for="gen_ins">Instructions (optional — do not enter patient details)</label>
         <textarea id="gen_ins" maxlength="500" placeholder="e.g. focus on time-critical intervals"></textarea>
         <div class="flex" style="margin-top:10px">
           <button class="b" id="genBtn" data-ai data-act="generate">Generate question set</button>
@@ -468,11 +469,11 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
       <div class="cd">
         <b>B · Build by hand</b>
         <div class="note">Each field can carry one or more terminology bindings (system · code · display), or be skipped. Use <b>Verify</b> to check it against tx.fhir.org. Changing a code automatically drops its verified status.</div>
-        <label>ID</label><input id="c_id" placeholder="urine_io">
-        <label>Title</label><input id="c_title">
-        <label>Kind</label>
+        <label for="c_id">ID</label><input id="c_id" placeholder="urine_io">
+        <label for="c_title">Title</label><input id="c_title">
+        <label for="c_kind">Kind</label>
         <select id="c_kind"><option value="care">care</option><option value="disease">disease</option><option value="template">template</option><option value="custom">custom</option></select>
-        <label>Description</label><input id="c_desc">
+        <label for="c_desc">Description</label><input id="c_desc">
         <div style="margin-top:12px"><div class="sec-title">Fields</div><div id="c_fields"></div>
           <button class="b sec sm" data-act="addFieldRow">+ Add field</button></div>
         <div style="margin-top:14px">
@@ -483,11 +484,11 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
       <div class="cd">
         <b>C · Import a FHIR Questionnaire (SDC)</b>
         <div class="note">Standards-based or curated forms (e.g. a national or ABDM-aligned form pack) become ordinary question sets: they can be applied, mixed with proprietary sets, versioned, and exported back as a Questionnaire. Supported: groups, string/text/integer/decimal/quantity/boolean/date/dateTime, choice with inline options, item codes (SNOMED/LOINC). Not supported yet (flagged on import): conditional display, calculated expressions, value-set options, multi-answer, attachments.</div>
-        <label>Questionnaire JSON</label><textarea id="q_json" placeholder='{"resourceType":"Questionnaire", …}'></textarea>
-        <div class="flex" style="margin-top:6px"><input type="file" id="q_file" accept=".json,application/json" style="flex:1" data-act="loadQFile" data-ev="change">
-          <input id="q_url" placeholder="…or URL (needs CORS)" style="flex:1"><button class="b sec sm" data-act="loadQUrl">Fetch</button></div>
-        <div class="flex" style="margin-top:6px"><select id="q_kind" style="width:130px"><option value="template">template</option><option value="care">care</option><option value="disease">disease</option><option value="custom">custom</option></select>
-          <input id="q_label" placeholder="Curation label (optional, e.g. ABDM-aligned · informational only)" style="flex:1">
+        <label for="q_json">Questionnaire JSON</label><textarea id="q_json" placeholder='{"resourceType":"Questionnaire", …}'></textarea>
+        <div class="flex" style="margin-top:6px"><input type="file" id="q_file" aria-label="Questionnaire file" accept=".json,application/json" style="flex:1" data-act="loadQFile" data-ev="change">
+          <input id="q_url" aria-label="Questionnaire address" placeholder="…or URL (needs CORS)" style="flex:1"><button class="b sec sm" data-act="loadQUrl">Fetch</button></div>
+        <div class="flex" style="margin-top:6px"><select id="q_kind" aria-label="Questionnaire kind" style="width:130px"><option value="template">template</option><option value="care">care</option><option value="disease">disease</option><option value="custom">custom</option></select>
+          <input id="q_label" aria-label="Curation label (optional)" placeholder="Curation label (optional, e.g. ABDM-aligned · informational only)" style="flex:1">
           <button class="b" data-act="importQ">Import to library</button></div>
         <div id="qSummary" style="margin-top:8px"></div>
       </div>
@@ -502,15 +503,15 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
         <b>Sign in</b>
         <div class="mu">Registration needs the server (<code>npm start</code>). Synthetic data only.</div>
         <div class="flex" style="margin-top:6px">
-          <input id="lg_u" placeholder="Username" autocomplete="username" style="width:160px">
-          <input id="lg_p" type="password" placeholder="Password" autocomplete="current-password" style="width:160px" data-act="srvLogin" data-ev="enter">
+          <input id="lg_u" aria-label="Username" placeholder="Username" autocomplete="username" style="width:160px">
+          <input id="lg_p" aria-label="Password" type="password" placeholder="Password" autocomplete="current-password" style="width:160px" data-act="srvLogin" data-ev="enter">
           <button class="b" data-act="srvLogin">Sign in</button>
         </div>
         <div id="lg_err" class="gen-err" role="alert"></div>
       </div>
       <div id="ptMain" style="display:none">
         <div class="flex">
-          <input id="ptQ" placeholder="Search name or MRN…" style="flex:1" data-act="ptDebounce" data-ev="input">
+          <input id="ptQ" aria-label="Search patients by name or MRN" placeholder="Search name or MRN…" style="flex:1" data-act="ptDebounce" data-ev="input">
           <label style="display:flex;gap:4px;font-weight:400;margin:0"><input type="checkbox" id="ptArch" style="width:auto" data-act="ptLoad" data-ev="change"> show archived</label>
           <button class="b" id="ptRegBtn" data-act="ptToggleForm">+ Register patient</button>
         </div>
@@ -533,7 +534,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
     <!-- CASES -->
     <div class="pane" id="cases">
       <h3>Cases</h3>
-      <div class="flex"><input id="caseQ" placeholder="Search name, MRN, context…" style="flex:1" data-act="renderCases" data-ev="input">
+      <div class="flex"><input id="caseQ" aria-label="Search cases" placeholder="Search name, MRN, context…" style="flex:1" data-act="renderCases" data-ev="input">
         <label style="display:flex;gap:4px;font-weight:400;margin:0"><input type="checkbox" id="caseArch" style="width:auto" data-act="casesReload" data-ev="change"> show archived</label>
         <button class="b" data-act="newCase">+ New case</button>
         <button class="b sec" id="impBtn" style="display:none" data-act="importOpen">Import local demo cases</button></div>
@@ -547,9 +548,9 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
       <h3>Notes</h3>
       <div class="cd">
         <label>Signing as</label><div id="n_who" class="mu"></div>
-        <div id="n_titleRow"><label>Title</label><input id="n_title" placeholder="e.g. Progress note"></div>
+        <div id="n_titleRow"><label for="n_title">Title</label><input id="n_title" placeholder="e.g. Progress note"></div>
         <div id="n_typeRow"><label>Note type</label><select id="n_type" aria-label="Note type"><option value="general">General note</option><option value="progress">Progress note</option></select></div>
-        <label>Free text</label><textarea id="n_body"></textarea>
+        <label for="n_body">Free text</label><textarea id="n_body"></textarea>
         <div class="flex" style="margin-top:8px"><button class="b" data-act="addNote" data-arg="free">Save as draft</button>
           <button class="b sec" data-act="addNote" data-arg="structured">Draft from current values</button></div>
         <div class="mu" style="margin-top:6px">Signed notes cannot be edited; change them by amendment with a reason. Nothing is deleted. Signed in, notes are saved on the server and have no title; only the author edits, signs or discards a draft.</div>
@@ -573,9 +574,9 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
         </div>
         <div class="mu" style="margin-top:8px">Manually add a code you verified in a browser:</div>
         <div class="flex" style="margin-top:4px">
-          <select id="asys" style="width:110px"><option>snomed</option><option>loinc</option></select>
-          <input id="acode" placeholder="code" style="width:120px">
-          <input id="adisp" placeholder="display" style="flex:1">
+          <select id="asys" aria-label="Code system" style="width:110px"><option>snomed</option><option>loinc</option></select>
+          <input id="acode" aria-label="Code" placeholder="code" style="width:120px">
+          <input id="adisp" aria-label="Code display name" placeholder="display" style="flex:1">
           <button class="b sm" data-act="addCode">Add</button>
         </div>
       </div>
@@ -584,7 +585,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
         <b>FHIR R4 transaction Bundle</b>
         <span class="mu">Built from current form values. Unverified codes → text only.</span>
         <div class="flex" style="margin-top:6px"><span class="mu">QuestionnaireResponse:</span>
-          <select id="qrMode" style="width:auto"><option value="sdc">for SDC-sourced sets</option><option value="all">for all applied sets</option><option value="none">none</option></select></div>
+          <select id="qrMode" aria-label="QuestionnaireResponse form" style="width:auto"><option value="sdc">for SDC-sourced sets</option><option value="all">for all applied sets</option><option value="none">none</option></select></div>
         <div class="flex" style="margin-top:8px">
           <button class="b" data-act="buildBundle">Build bundle</button>
           <button class="b sec" data-act="copyBundle">Copy</button>
@@ -1670,9 +1671,9 @@ function polRefresh(blk){
 function addBindRow(blk,b){
   b=b||{};const pol=blkPolicy(blk);
   const r=document.createElement('div');r.className='field-row bind';
-  r.innerHTML=`<select class="f-sys" style="flex:.6" data-act="polSysChange" data-ev="change">${sysOptions(b.system)}</select>
-    <input class="f-code" placeholder="code" value="${escA(b.code)}" style="flex:.7">
-    <input class="f-disp" placeholder="display (official term)" value="${escA(b.display)}" style="flex:1.5">
+  r.innerHTML=`<select class="f-sys" aria-label="Code system" style="flex:.6" data-act="polSysChange" data-ev="change">${sysOptions(b.system)}</select>
+    <input class="f-code" aria-label="Code" placeholder="code" value="${escA(b.code)}" style="flex:.7">
+    <input class="f-disp" aria-label="Code display name" placeholder="display (official term)" value="${escA(b.display)}" style="flex:1.5">
     <button class="b sec sm f-tp" style="display:none" title="Pick a published local term" data-act="termPick">Pick term</button>
     <button class="b sec sm" data-act="verifyRow">Verify</button>
     <span class="mu f-stat" style="min-width:110px"></span><span class="gen-warn f-pw"></span>
@@ -1686,16 +1687,16 @@ function addFieldRow(data){
   const box=$('c_fields'),bs=bnds(data),pol=data?.codingPolicy||{mode:'global'};
   const b=document.createElement('div');b.className='fblock';b._orig=data?JSON.parse(JSON.stringify(data)):{};
   b.innerHTML=`<div class="field-row">
-    <input class="f-id" placeholder="id" value="${escA(data?.id)}" style="flex:.7">
-    <input class="f-label" placeholder="Label" value="${escA(data?.label)}" style="flex:1.2">
-    <select class="f-type" style="flex:.8"><option value="text">text</option><option value="number">number</option><option value="integer">integer</option>
+    <input class="f-id" aria-label="Field id" placeholder="id" value="${escA(data?.id)}" style="flex:.7">
+    <input class="f-label" aria-label="Field label" placeholder="Label" value="${escA(data?.label)}" style="flex:1.2">
+    <select class="f-type" aria-label="Field type" style="flex:.8"><option value="text">text</option><option value="number">number</option><option value="integer">integer</option>
       <option value="boolean">boolean</option><option value="datetime">datetime</option><option value="select">select</option></select>
-    <input class="f-extra" placeholder="unit / options" value="${escA(data?.unit||(data?.options?data.options.join(','):''))}" style="flex:1">
+    <input class="f-extra" aria-label="Unit or options" placeholder="unit / options" value="${escA(data?.unit||(data?.options?data.options.join(','):''))}" style="flex:1">
     <label style="display:flex;align-items:center;gap:4px;font-weight:400;white-space:nowrap"><input type="checkbox" class="f-rep" style="width:auto" ${data?.repeat?'checked':''}> repeat</label>
     <button class="b sec sm" data-act="rmField">×</button></div>
   <div class="field-row cpol" style="align-items:center;flex-wrap:wrap">
     <span class="mu" style="white-space:nowrap">Code systems:</span>
-    <select class="f-pol" style="flex:.9" data-act="polChange" data-ev="change"><option value="global">global picker</option><option value="custom">custom for this field</option><option value="skip">skip (no code)</option></select>
+    <select class="f-pol" aria-label="Code systems for this field" style="flex:.9" data-act="polChange" data-ev="change"><option value="global">global picker</option><option value="custom">custom for this field</option><option value="skip">skip (no code)</option></select>
     <span class="f-polsys pick" style="display:none">${pickSys().map(x=>`<label class="chk"><input type="checkbox" data-k="${x.key}" ${pol.mode==='custom'&&(pol.systems||[]).includes(x.key)?'checked':''} data-act="polChange" data-ev="change">${x.label}</label>`).join('')}</span>
     <span class="mu f-polnote"></span></div>
   <div class="f-binds"></div>
