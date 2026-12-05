@@ -1,0 +1,12 @@
+{
+  "form": "start-here-source/1",
+  "note": "Prototype. Synthetic data only. Not for clinical use. shared/start-here-model.js is a byte copy of the Studio master named below (plan row U4.1c; CCIS holds the same file). Never edit it here: change Studio, copy again, update the hash and run node scripts/sync-start-here.js.",
+  "source": "https://github.com/avi33tbtt/Vibe-Rounds---Clinical-Intelligence-Studio",
+  "studioHead": "e86f92a",
+  "files": {
+    "start-here-model.js": {
+      "from": "src/start-here-model.js",
+      "sha256": "2f8503eafe4682c096b87dc9380411e8519273b730a2ee1f20357fd72cc95e2e"
+    }
+  }
+}

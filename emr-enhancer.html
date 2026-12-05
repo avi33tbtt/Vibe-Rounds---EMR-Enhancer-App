@@ -66,6 +66,11 @@
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{.vr-tour{display:none}.vr-tour-target{outline:none}}
 /* END shared guided tour */
+/* Start here cards (row U4.1c) */
+.vr-start{max-width:60rem;margin:0 auto;padding:0 var(--vr-space-4)}
+.start-here{margin:var(--vr-space-3) 0}
+.start-here>summary{font-weight:700;font-size:var(--vr-text-lg)}
+.start-here-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:var(--vr-space-3);margin:var(--vr-space-2) 0}
 #vrShell{max-width:none;margin:0;padding:6px 16px;background:var(--cd)}
 :root{--bg:var(--vr-bg);--fg:var(--vr-fg);--mu:var(--vr-muted);--cd:var(--vr-surface);--bd:var(--vr-border);
   --ac:var(--vr-accent);--r:var(--vr-danger);--a:var(--vr-warn);--g:var(--vr-ok);--side:var(--vr-side);--chip:var(--vr-chip);--hover:var(--vr-hover)}
@@ -186,6 +191,7 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
   </nav>
 </header>
 <div class="vr-shell" id="vrShell"><div class="vr-steps" id="vrSteps" role="navigation" aria-label="Where you are"></div><div class="vr-help" id="vrHelp"></div></div>
+<div id="vrStart" class="vr-start"></div>
 <div id="pbanner" class="pb"></div>
 <div id="pbAlerts" class="pbA" style="display:none" role="status"></div>
 <div id="conflictBox" class="cd" style="display:none" role="alert"></div>
@@ -627,8 +633,11 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
 <script src="modules/93-glossary.js"></script>
 <script src="modules/94-plain-errors.js"></script>
 <script src="modules/95-shell-model.js"></script>
+<script src="modules/95-start-here-model.js"></script>
 <script src="modules/95-tour.js"></script>
+<script src="modules/96-tours.js"></script>
 <script src="modules/96-shell.js"></script>
+<script src="modules/96-start-here.js"></script>
 <script src="modules/97-sample-load.js"></script>
 <script src="modules/98-first-run.js"></script>
 <script src="modules/99-roles.js"></script>

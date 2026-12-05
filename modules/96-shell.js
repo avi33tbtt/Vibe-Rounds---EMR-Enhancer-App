@@ -16,7 +16,7 @@ const EMR_SHELL={
     lines:[
       'Pick a patient, open the case, then read what the checks say. The tabs below stay as they are.',
       'This is a prototype with synthetic data only. Nothing here is for clinical use.',
-      'Guided tours are planned and will start from this button.',
+      'Start here, under the steps, has a short guided tour for each kind of user.',
     ],
     target:null,
   },
