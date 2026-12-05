@@ -1,15 +1,5 @@
-U4.1c and U4.4a, U4.4b (EMR)
-new: shared/start-here-model.js
-new: shared/START-HERE-SOURCE.json
-new: scripts/sync-start-here.js
-new: modules/95-start-here-model.js
-new: modules/96-start-here.js
-new: modules/96-tours.js
-new: test/start-here.test.js
-new: test/clinician-tour.test.js
-changed: emr-enhancer.html
-changed: modules/96-shell.js
-changed: test/modules-wire.test.js
-changed: test/first-run-case.test.js
-changed: test/demo-fields-heading.test.js
+U4.6a, U4.6b (EMR; apply after the earlier EMR zip)
+new: test/reviewer-tour.test.js
+changed: modules/96-tours.js
+changed: test/start-here.test.js
 changed: EMR_TASK_TRACKER.md
