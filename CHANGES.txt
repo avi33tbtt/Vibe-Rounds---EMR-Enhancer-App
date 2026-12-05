@@ -1,6 +1,5 @@
-U3.8c (apply after the earlier zips)
+U3.9a (EMR repo only)
 changed: EMR_TASK_TRACKER.md
 changed: emr-enhancer.html
-changed: modules/90-wire.js
-new: test/a11y.test.js
+new: test/narrow-layout.test.js
 changed: CHANGES.txt

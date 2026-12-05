@@ -383,3 +383,4 @@ Reorder done 2026-11-22: B0 to B2b now come before 8b to 8d, so B2r is merged in
 | ECO-U4.6 | (Studio INTEGRATION_UX_PLAN U4.6a, U4.6b) | Reviewer tour "Review a package", seven steps as data in `modules/96-tours.js`, started from the reviewer card. Tests: `test/reviewer-tour.test.js`. | done 2026-12-05 |
 | ECO-U4.8c | (Studio INTEGRATION_UX_PLAN U4.8c) | "?" term help on headings: shared copies, `scripts/sync-term-help.js`, `modules/95-term-help.js`, `modules/96-glossary-help.js`. Test `test/term-help.test.js`. | done 2026-12-05 |
 | ECO-U3.8c | (Studio INTEGRATION_UX_PLAN U3.8c) | Accessibility test `test/a11y.test.js`; field labels, keyboard rows, h1 and announced toast fixed. | done 2026-12-05 |
+| ECO-U3.9a | (Studio INTEGRATION_UX_PLAN U3.9a) | Layout rules for tablet and phone widths. Test `test/narrow-layout.test.js`. | done 2026-12-05 |
