@@ -165,6 +165,21 @@ nav button.sep{margin-left:10px;border-left:1px solid var(--bd)}
 .sumGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:8px 0}
 .sumGrid .cd{margin:0}.sumGrid h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
 .sumGrid ul{margin:0;padding-left:18px}.sumGrid li{margin:3px 0}
+/* Row U3.9a: tablet and phone widths (48rem = 768px and below). Layout only. The page scrolls as a whole, the side panel sits above the case, tabs and wide tables scroll inside their own box. */
+@media screen and (max-width:48rem){
+body{height:auto;min-height:100vh}
+.layout{flex-direction:column;flex:none;overflow:visible}
+.side{width:auto;min-width:0;max-height:45vh;border-right:0;border-bottom:1px solid var(--bd)}
+.main{flex:none;min-width:0;max-width:none;overflow:visible;padding:12px}
+header nav{width:100%;min-width:0;flex-wrap:nowrap;overflow-x:auto}
+header nav button{flex:none;white-space:nowrap}
+.main table{display:block;max-width:100%;overflow-x:auto;overflow-wrap:normal}
+.main table th,.main table td{min-width:4.5rem}
+.main .flex{flex-wrap:wrap}
+.main .flex>*{max-width:100%}
+.main pre{max-width:100%;overflow-x:auto}
+.main{overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
