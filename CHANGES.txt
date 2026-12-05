@@ -1,4 +1,10 @@
-U3.6c3
+U4.3c
+new: shared/design-tour.css
+new: shared/tour-model.js
+new: shared/tour-panel.js
+new: shared/TOUR-SOURCE.json
+new: scripts/sync-tour.js
+new: modules/95-tour.js
+new: test/tour.test.js
 changed: emr-enhancer.html
-changed: test/demo-banner.test.js
-new: test/banner.test.js
+changed: test/modules-wire.test.js

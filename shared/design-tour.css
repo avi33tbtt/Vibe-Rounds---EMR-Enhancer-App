@@ -1,0 +1,14 @@
+/* Vibe Rounds shared guided-tour panel (plan row U4.3b). Prototype. Synthetic data only. Not for clinical use.
+   MASTER FILE: it lives in the Studio repo (design/tour.css). CCIS and the EMR take byte copies (U4.3c); do not edit a copy.
+   Uses only the variables of design/tokens.css. No @import, no url(), no external reference (strict CSP). No motion of its own. */
+.vr-tour{position:fixed;right:var(--vr-space-4);bottom:var(--vr-space-4);z-index:50;box-sizing:border-box;width:min(24rem,calc(100vw - 2 * var(--vr-space-4)));padding:var(--vr-space-4);background:var(--vr-surface);color:var(--vr-fg);border:2px solid var(--vr-accent);border-radius:var(--vr-radius-lg);font-size:var(--vr-text-sm)}
+.vr-tour:focus{outline:3px solid var(--vr-focus);outline-offset:2px}
+.vr-tour p{margin:var(--vr-space-2) 0}
+.vr-tour .vr-tour-title{margin:0;font-size:var(--vr-text-md)}
+.vr-tour .vr-tour-step{color:var(--vr-muted);font-weight:700}
+.vr-tour .vr-tour-note{min-height:1.2em;color:var(--vr-ok);font-weight:600}
+.vr-tour-actions{display:flex;flex-wrap:wrap;gap:var(--vr-space-2);margin-top:var(--vr-space-3)}
+.vr-tour-target{outline:3px solid var(--vr-focus);outline-offset:3px;border-radius:var(--vr-radius)}
+@media (max-width:30rem){.vr-tour{right:var(--vr-space-2);bottom:var(--vr-space-2);width:calc(100vw - 2 * var(--vr-space-2))}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.vr-tour{display:none}.vr-tour-target{outline:none}}
