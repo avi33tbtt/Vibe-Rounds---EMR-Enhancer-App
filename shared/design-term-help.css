@@ -1,0 +1,7 @@
+/* Vibe Rounds shared term-help popover (plan row U4.8a). Prototype. Synthetic data only. Not for clinical use.
+   MASTER FILE: it lives in the Studio repo (design/term-help.css). CCIS and the EMR take byte copies (U4.8b, U4.8c); do not edit a copy.
+   Uses only the variables of design/tokens.css. No @import, no url(), no external reference (strict CSP). No motion. */
+.vr-term-btn{margin-left:var(--vr-space-2);min-width:1.75rem;padding:0 var(--vr-space-2);border-radius:999px;font-weight:700;line-height:1.5}
+.vr-term-help{box-sizing:border-box;max-width:32rem;margin:var(--vr-space-2) 0;padding:var(--vr-space-3);background:var(--vr-surface);color:var(--vr-fg);border:2px solid var(--vr-accent);border-radius:var(--vr-radius-lg);font-size:var(--vr-text-sm)}
+.vr-term-help p{margin:var(--vr-space-2) 0}
+@media print{.vr-term-btn,.vr-term-help{display:none}}

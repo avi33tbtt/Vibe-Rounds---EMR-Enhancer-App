@@ -1,0 +1,20 @@
+{
+  "form": "term-help-source/1",
+  "note": "Prototype. Synthetic data only. Not for clinical use. These three files in shared/ are byte copies of the Studio master files named below (plan row U4.8c). Never edit them here: change Studio, copy again, update the hashes and run node scripts/sync-term-help.js.",
+  "source": "https://github.com/avi33tbtt/Vibe-Rounds---Clinical-Intelligence-Studio",
+  "studioHead": "f3fa7a9",
+  "files": {
+    "design-term-help.css": {
+      "from": "design/term-help.css",
+      "sha256": "554144356192e9924bf55b05000c8f5ef3d34fb12275bf42ff61ad9b01e0a841"
+    },
+    "term-help-model.js": {
+      "from": "src/term-help-model.js",
+      "sha256": "abbe7eb274f0958393b4c418c485b1a3c98300bab79baa19a781a50f24ff2944"
+    },
+    "term-help-panel.js": {
+      "from": "src/term-help-panel.js",
+      "sha256": "1966279a5f2e16f0e9f4b8d4780931f5bf772f3dfc402796e351a007660b3a49"
+    }
+  }
+}
