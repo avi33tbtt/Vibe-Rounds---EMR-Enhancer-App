@@ -3,7 +3,7 @@
 Prototype. **Synthetic data only, not for clinical use.**
 
 - `emr-enhancer.html` is the app (Case, Patients, Cases, Library, Create, Notes, Codes tabs).
-- Server: Node.js + PostgreSQL, flat repo root (`server.js`, `app.js`, `auth.js`, `audit.js`, `permissions.js`, `ai.js`, `deid.js`, `migrations/`).
+- Server: Node.js + PostgreSQL, flat repo root (`server.js`, `app.js`, `auth.js`, `audit.js`, `permissions.js`, `deid.js`, `migrations/`). The browser AI call is `modules/91-llm.js`; `deid.js` is shared by the server and the browser.
 
 ## Run
 
@@ -84,26 +84,25 @@ Without `MIGRATE_DATABASE_URL` the server migrates and runs on `DATABASE_URL` an
 
 ## Roles (enforced on the server, see `permissions.js`)
 
-| Role | Read patients | Register | Archive/restore | Open/close encounters | Audit log | Use AI | AI switch and limits |
-|------|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| admin | yes | yes | yes | yes | yes | yes | yes |
-| doctor | yes | yes | yes | yes | | yes | |
-| nurse | yes | yes | | yes | | | |
-| viewer | yes | | | | | | |
+| Role | Read patients | Register | Archive/restore | Open/close encounters | Audit log |
+|------|:-:|:-:|:-:|:-:|:-:|
+| admin | yes | yes | yes | yes | yes |
+| doctor | yes | yes | yes | yes | |
+| nurse | yes | yes | | yes | |
+| viewer | yes | | | | |
 
-## AI (server-side, off by default)
+AI is not a role permission: it needs no sign-in and no role (see the AI section).
 
-The browser never talks to an AI provider and never holds a key. The server does (`ai.js`, `deid.js`).
+## AI (runs in the browser, off until you save a key)
 
-1. Put the key in the **server environment** (local `.env`, or Render's Environment tab). It is never stored in the database or in git:
-   ```
-   AI_PROVIDER=openrouter        # or anthropic
-   AI_API_KEY=...
-   AI_MODEL=...                  # optional; an admin can override it in Settings
-   ```
-2. Sign in as an admin, open Settings, tick **Enable AI**, set the model and the request limits, Save. Until then every AI call is refused and the AI buttons are disabled.
-3. A doctor or admin clicks an AI button. The server removes identifying details (registered names and MRNs, dates, phones, emails, ages, bed numbers), builds the exact provider request and shows it. Only after **Send** does the server send that stored request, once.
-4. Every call is audited (`ai.request`, `ai.result`; refusals as `ai.refused`; switch changes as `ai.settings`). The audit stores counts, a hash and the outcome, not the text and never the key.
+The AI call is made **from the browser** (`modules/91-llm.js`), straight to the provider (OpenRouter or Anthropic). The server has no AI code, no AI settings table and no AI key.
+
+> **Warning: the API key is stored in this browser.** Settings > AI settings saves the provider, model and key in `localStorage`. Anyone who can use this browser profile, or any script running on this page, can read it. Use a key with a spend limit, never a key that is shared or used for anything else, and use **Clear key** on a shared computer. Do not use this on a real deployment with real patient data.
+
+1. Open **Settings > AI settings (OpenRouter)**, choose the provider, type the model (for example `anthropic/claude-sonnet-4.5` on OpenRouter) and paste the key, then Save. With no key saved every AI button is disabled (Demo mode, snake and DKA only, still works).
+2. Click an AI button (Rank, Generate). The page removes identifying details (names and MRNs of loaded patients and cases, dates, phones, emails, ages, bed numbers), builds the exact provider request and shows it. The key is never in that preview. Only after **Send** is the request sent from the browser, once.
+3. The request holds only the primary diagnosis, titles and ids of library items, and your optional instructions. Never patient name, MRN, age, sex, dates, entered values, narrative or notes.
+4. Because the call no longer goes through the server, there are **no server audit rows for AI calls and no server-enforced limits**. Set the spending limit on the provider's side. The page allows calls to `openrouter.ai` and `api.anthropic.com` only (the server's Content-Security-Policy).
 
 The de-identification is a safety net, not a guarantee. Enter the diagnosis only. Synthetic data only.
 

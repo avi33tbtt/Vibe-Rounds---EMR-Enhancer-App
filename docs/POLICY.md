@@ -43,7 +43,7 @@ Nothing here is legal or regulatory advice, and no statement claims compliance w
   2. **DECISION (adviser):** Whether this software counts as a regulated medical device, and which health-data rules apply where it is used.
   3. **DECISION (adviser):** Terminology licence checks for any code system used (also a go-live gate item in the tracker).
   4. **DECISION (you):** Where consent or notice status would be recorded, and who may change it.
-  5. **DECISION (you):** Whether AI use needs separate patient information. AI is off by default; its request is de-identified by a safety net that is not a guarantee.
+  5. **DECISION (you):** Whether AI use needs separate patient information. AI is off until a key is saved in the browser, and the call is made from the browser (the key is stored there); its request is de-identified by a safety net that is not a guarantee.
   6. **DECISION (you):** Who owns the go-live decision and signs it off.
 - **PLACEHOLDER:** Patient notice text: `[to be written by the adviser]`.
 

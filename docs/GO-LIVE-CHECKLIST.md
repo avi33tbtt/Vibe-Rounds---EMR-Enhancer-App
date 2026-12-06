@@ -40,11 +40,12 @@ A passing test is evidence, not sign-off. Claude does not tick boxes here; a nam
 - **Owner:** `[name to be set]`
 - Sign-off: ____________________  Date: ____________
 
-## 5. AI server-side and off by default
+## 5. AI runs in the browser and is off until a key is saved
 
-- [ ] AI is off on the deployed system, the key exists only on the server, and the admin has chosen deliberately whether to turn it on.
-- **Evidence:** `ai.js`; `test/ai.test.js` (setting is off by default, only admin can change it, payload whitelist); `test/ai-ui.test.js` (no key, provider or model fields in the page).
-- **Open:** only the mock provider was tested; one real provider call (`AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`) has not been tried. `docs/POLICY.md` section 3 item 5: whether AI use needs separate patient information.
+- [ ] On the deployed system no AI key is in the server environment or in git, and anyone who saves a key in a browser knows it is stored there (`localStorage`) and uses a key with a spend limit.
+- **Evidence:** `modules/91-llm.js`; `test/llm.test.js` (payload whitelist, de-identification, request preview never holds the key); `test/llm-ui.test.js` (off with no key, Cancel sends nothing, the key is not shown, no server AI calls in the page); `test/safety-csp.test.js` (the page may call only the terminology host and the two AI providers).
+- **Changed (L3):** the server no longer has AI routes, permissions, settings or audit rows for AI calls, and no server-enforced hourly or daily limits. Old `ai.*` audit rows stay in the log.
+- **Open:** only a fake provider was tested; one real call with a real key and model, from a real browser, has not been tried. Whether the provider allows direct browser calls for the chosen model is unconfirmed. `docs/POLICY.md` section 3 item 5: whether AI use needs separate patient information.
 - **Owner:** project owner
 - Sign-off: ____________________  Date: ____________
 
