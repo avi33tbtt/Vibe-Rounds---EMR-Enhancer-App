@@ -55,8 +55,9 @@ Order matters: the browser LLM is added and wired **before** the server one is r
   - File: `emr-enhancer.html` (`BUILTIN`: vitals, urine_io, glucose_ss, hba1c_mon).
   - Add candidate LOINC bindings (heart rate, systolic and diastolic BP, respiratory rate, temperature, SpO2, capillary glucose, HbA1c, 24 h urine volume). They stay "unverified" until the live check passes.
   - Owner decision 2026-12-07: each field carries a LOINC binding and a local binding (`vr.*` codes); a new selector on the Codes tab ("SNOMED CT + LOINC" or "Local codes", saved as `codeMode` in `vr_cfg`) decides which are shown, checked and exported. This reverses R2f-4c for the page built-ins.
-- [ ] **C2: bindings for disease sets**
+- [x] **C2: bindings for disease sets**
   - Same pattern as C1: every field gets a standard binding and a `vr.*` local binding.
+  - Done for 9 fields (dm_type, dm_hypo, ckd_stage, egfr, creat, dka_glu, dka_ph, dka_hco3, dka_k). Left uncoded on purpose, because I was not sure of the concept: duration, regimen, complications, aetiology, diet, all foot-ulcer fields, DKA times, all snake fields. Add codes later only if you give or confirm them.
   - Same file: dm_ctx, ckd_ctx, foot_ulcer, dka_ctx, snake_ctx (LOINC for labs such as creatinine, eGFR, pH, bicarbonate, potassium; SNOMED CT only where I am sure of the concept).
 - [ ] **C3: text-only fields and a clearer Codes table**
   - Mark free-text fields (history, plan, notes) as "text only, no code expected" so they stop counting as missing.
@@ -104,3 +105,4 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 
 - 2026-12-06: Q1 done. `modules/96-start-here.js` (removed the line that opened the block). Ran `test/start-here.test.js`: 7 pass, 1 skipped, 0 fail.
 - 2026-12-07: C1 done (with code-mode switch). `emr-enhancer.html`, `modules/90-wire.js`, `test/codes.test.js`, `DECISIONS.md`. Ran `test/codes.test.js` (11 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass). Not run: `test/bind-demo-codes.test.js` (needs a database).
+- 2026-12-07: C2 done. `emr-enhancer.html`, `test/codes.test.js`. Ran `test/codes.test.js` (12 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass).

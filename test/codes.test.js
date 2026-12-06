@@ -67,6 +67,20 @@ test('built-in sets carry LOINC and local codes (owner reversal of R2f-4c, chunk
   assert.deepEqual(p.errors, []);
 });
 
+test('disease sets carry a standard and a local binding on the fields with a sure concept (chunk C2)', () => {
+  const p = page();
+  const want = { dm_type: ['snomed', '73211009'], dm_hypo: ['snomed', '302866003'], ckd_stage: ['snomed', '709044004'], egfr: ['loinc', '98979-8'],
+    creat: ['loinc', '2160-0'], dka_glu: ['loinc', '2339-0'], dka_ph: ['loinc', '2746-6'], dka_hco3: ['loinc', '1963-8'], dka_k: ['loinc', '2823-3'] };
+  const fields = JSON.parse(p.ev("JSON.stringify(BUILTIN.filter(s=>s.kind==='disease').flatMap(s=>s.fields))"));
+  for (const [id, [sys, code]] of Object.entries(want)) {
+    const f = fields.find(x => x.id === id); assert.ok(f, id);
+    assert.ok(f.bindings.some(b => b.system === sys && b.code === code), id + ' ' + sys);
+    assert.ok(f.bindings.some(b => b.system === 'local' && /^vr\./.test(b.code)), id + ' local');
+  }
+  assert.ok(!fields.find(x => x.id === 'ulcer_grade').bindings, 'no guessed code on the Wagner grade');
+  assert.deepEqual(p.errors, []);
+});
+
 test('migration of stored data: single coding becomes a one-item list; nothing is lost; idempotent; original backed up', () => {
   const old = {
     cases: [], customs: [{

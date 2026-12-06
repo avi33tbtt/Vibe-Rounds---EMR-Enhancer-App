@@ -823,17 +823,17 @@ const BUILTIN=[
    ]},
   {id:'dm_ctx',kind:'disease',title:'Diabetes Mellitus context',desc:'DM disease fields',
    fields:[
-     {id:'dm_type',label:'Type',type:'select',options:['T1DM','T2DM','Other']},
+     {id:'dm_type',label:'Type',type:'select',options:['T1DM','T2DM','Other'],bindings:[{system:'snomed',code:'73211009',display:'Diabetes mellitus'},{system:'local',code:'vr.diabetes-type',display:'Diabetes type'}]},
      {id:'dm_duration',label:'Duration (years)',type:'number'},
      {id:'dm_meds',label:'Current anti-diabetic regimen',type:'text'},
      {id:'dm_comp',label:'Known complications',type:'text'},
-     {id:'dm_hypo',label:'Recent hypoglycaemia',type:'boolean'}
+     {id:'dm_hypo',label:'Recent hypoglycaemia',type:'boolean',bindings:[{system:'snomed',code:'302866003',display:'Hypoglycemia'},{system:'local',code:'vr.recent-hypoglycaemia',display:'Recent hypoglycaemia'}]}
    ]},
   {id:'ckd_ctx',kind:'disease',title:'CKD context',desc:'Chronic kidney disease',
    fields:[
-     {id:'ckd_stage',label:'CKD stage',type:'select',options:['1','2','3a','3b','4','5']},
-     {id:'egfr',label:'eGFR',type:'number',unit:'mL/min/1.73m²'},
-     {id:'creat',label:'Creatinine',type:'number',unit:'mg/dL'},
+     {id:'ckd_stage',label:'CKD stage',type:'select',options:['1','2','3a','3b','4','5'],bindings:[{system:'snomed',code:'709044004',display:'Chronic kidney disease'},{system:'local',code:'vr.ckd-stage',display:'CKD stage'}]},
+     {id:'egfr',label:'eGFR',type:'number',unit:'mL/min/1.73m²',bindings:[{system:'loinc',code:'98979-8',display:'Glomerular filtration rate/1.73 sq M.predicted [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI 2021)'},{system:'local',code:'vr.egfr',display:'eGFR'}]},
+     {id:'creat',label:'Creatinine',type:'number',unit:'mg/dL',bindings:[{system:'loinc',code:'2160-0',display:'Creatinine [Mass/volume] in Serum or Plasma'},{system:'local',code:'vr.creatinine',display:'Creatinine'}]},
      {id:'ckd_cause',label:'Aetiology',type:'text'},
      {id:'renal_diet',label:'Renal diet / restrictions',type:'text'}
    ]},
@@ -850,10 +850,10 @@ const BUILTIN=[
    fields:[
      {id:'dka_arr',label:'ED arrival',type:'datetime'},
      {id:'dka_ins',label:'Insulin start',type:'datetime'},
-     {id:'dka_glu',label:'Glucose at presentation',type:'number',unit:'mg/dL'},
-     {id:'dka_ph',label:'Venous pH',type:'number'},
-     {id:'dka_hco3',label:'Bicarbonate',type:'number',unit:'mmol/L'},
-     {id:'dka_k',label:'K⁺ before insulin',type:'number',unit:'mmol/L'}
+     {id:'dka_glu',label:'Glucose at presentation',type:'number',unit:'mg/dL',bindings:[{system:'loinc',code:'2339-0',display:'Glucose [Mass/volume] in Blood'},{system:'local',code:'vr.glucose-presentation',display:'Glucose at presentation'}]},
+     {id:'dka_ph',label:'Venous pH',type:'number',bindings:[{system:'loinc',code:'2746-6',display:'pH of Venous blood'},{system:'local',code:'vr.venous-ph',display:'Venous pH'}]},
+     {id:'dka_hco3',label:'Bicarbonate',type:'number',unit:'mmol/L',bindings:[{system:'loinc',code:'1963-8',display:'Bicarbonate [Moles/volume] in Serum or Plasma'},{system:'local',code:'vr.bicarbonate',display:'Bicarbonate'}]},
+     {id:'dka_k',label:'K⁺ before insulin',type:'number',unit:'mmol/L',bindings:[{system:'loinc',code:'2823-3',display:'Potassium [Moles/volume] in Serum or Plasma'},{system:'local',code:'vr.potassium',display:'Potassium'}]}
    ]},
   {id:'snake_ctx',kind:'disease',title:'Snake Envenomation',desc:'Time-critical + severity',
    fields:[
