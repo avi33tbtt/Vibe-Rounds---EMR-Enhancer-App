@@ -2,6 +2,8 @@
 
 **Synthetic data only. Prototype. Not for clinical use.** Story and talking points: `docs/DEMO-SCRIPT.md` (step numbers below match it).
 
+**Which story:** `docs/DEMO-SCRIPT.md` now tells the diabetes and kidney (DM/CKD) story, to match the tutorials and sample data (row U4.15). The click path below is the **snake variant** described there. The step numbers and the meaning of each step are the same; only the case differs. For DM/CKD, run `node scripts/e2e.js --pathway dm-ckd` from the Studio checkout instead of sections 2 to 4's `demo:seed` and `demo:run`.
+
 Status of this file: written from the repo, **not yet followed on a clean machine**. The "Done when" test for this row is yours: follow it once from scratch and fix what it gets wrong (section 7).
 
 ## 1. What you need
