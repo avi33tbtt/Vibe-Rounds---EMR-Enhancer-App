@@ -41,6 +41,7 @@ const ACT={
   newCase:()=>newCase(),
   liveCheck:()=>liveCheck(),
   codesUI:()=>codesUI(),
+  setCodeMode:(el)=>setCodeMode(el.value),
   addCode:()=>addCode(),
   buildBundle:()=>buildBundle(),
   copyBundle:()=>copyBundle(),

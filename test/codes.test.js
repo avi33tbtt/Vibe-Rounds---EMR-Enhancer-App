@@ -49,16 +49,22 @@ test('registry: required systems, shape, CPT present but off, no verifier => sta
   assert.equal(p.ev('CFG.txHost'), 'https://tx.fhir.org/r4');
 });
 
-test('built-in and demo sets ship with no licensed codes (R2f-4c): no coding, no binding in a licensed system', () => {
+test('built-in sets carry LOINC and local codes (owner reversal of R2f-4c, chunk C1); the code mode picks which are shown', () => {
   const p = page();
   assert.equal(p.ev('BUILTIN.every(s=>s.fields.every(f=>!("coding" in f)))'), true);
-  const fields = JSON.parse(p.ev('JSON.stringify([...BUILTIN,DEMO_SNAKE,DEMO_DKA].flatMap(s=>s.fields||[]))'));
-  assert.ok(fields.length > 50, 'the shipped sets were found');
-  const LICENSED = ['snomed', 'loinc', 'icd10', 'icd11', 'rxnorm', 'atc', 'cpt'];
-  for (const f of fields) for (const b of (f.bindings || [])) assert.ok(!LICENSED.includes(b.system), `${f.id} carries a ${b.system} code`);
-  const hr = fields.find(f => f.id === 'hr');
-  assert.ok(hr && !hr.bindings, 'vitals heart rate is uncoded in the page');
-  assert.ok(!/coding:\{system:'(?:loinc|snomed)'/.test(HTML), 'no licensed coding literal left in the page source');
+  const want = { hr: '8867-4', bp_sys: '8480-6', bp_dia: '8462-4', rr: '9279-1', temp: '8310-5', spo2: '59408-5', output: '3167-4', glu: '41653-7', hba1c: '4548-4' };
+  const fields = JSON.parse(p.ev('JSON.stringify(BUILTIN.flatMap(s=>s.fields||[]))'));
+  for (const [id, code] of Object.entries(want)) {
+    const f = fields.find(x => x.id === id); assert.ok(f, id);
+    assert.ok(f.bindings.some(b => b.system === 'loinc' && b.code === code), id + ' loinc');
+    assert.ok(f.bindings.some(b => b.system === 'local' && /^vr\./.test(b.code)), id + ' local');
+  }
+  assert.equal(p.ev('CFG.codeMode'), 'standard');
+  assert.deepEqual(p.ev("shownB(BUILTIN.find(s=>s.id==='vitals').fields[0]).map(b=>b.system)"), ['loinc']);
+  p.ev("setCodeMode('local')");
+  assert.deepEqual(p.ev("shownB(BUILTIN.find(s=>s.id==='vitals').fields[0]).map(b=>b.system)"), ['local']);
+  assert.equal(JSON.parse(p.w.localStorage.getItem('vr_cfg')).codeMode, 'local');
+  assert.deepEqual(p.errors, []);
 });
 
 test('migration of stored data: single coding becomes a one-item list; nothing is lost; idempotent; original backed up', () => {
