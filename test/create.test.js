@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { JSDOM, VirtualConsole } = require('jsdom');
 const { pageHtml } = require('./html');
 const Sdc = require('../sdc');
-const { genPrompt } = require('../ai');
+const { genPrompt } = require('../modules/91-llm.js');
 
 const HTML = pageHtml();
 const J = x => JSON.parse(JSON.stringify(x));   // values from the jsdom window have a different Object prototype
@@ -77,7 +77,7 @@ test('one copy: the page and Node (the server) build the identical Questionnaire
 
 test('AI prompt names only the ticked systems; with None it asks for no codes at all', () => {
   const p = page();
-  // the browser sends only the whitelisted payload; the system prompt is built from it on the server (ai.js)
+  // the browser sends only the whitelisted payload; the system prompt is built from it in the browser (modules/91-llm.js)
   const sysText = () => genPrompt(J(p.w.aiPayload('gen', 'Sepsis', '')).systems);
   assert.deepEqual(J(p.w.aiPayload('gen', 'Sepsis', '').systems), ['snomed', 'loinc']);
   tick(p, 'snomed', false); tick(p, 'loinc', false); tick(p, 'icd10', true);

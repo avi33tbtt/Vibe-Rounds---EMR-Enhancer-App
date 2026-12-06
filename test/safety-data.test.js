@@ -18,7 +18,7 @@ test.after(async () => { await env.close(); });
 // ---------- database ----------
 // Every table must be listed here. A new table fails this test until someone decides which kind it is.
 const CLINICAL = ['patients', 'encounters', 'audit_log', 'clinical_cases', 'case_encounters', 'case_narrative_entries', 'element_sets', 'element_set_versions', 'element_set_reviews', 'case_applied_sets', 'observations', 'clinical_events', 'case_notes', 'case_note_amendments', 'pathways', 'pathway_versions', 'pathway_version_steps', 'case_applied_pathways', 'context_exports', 'rule_fires', 'rule_dismissals', 'ccis_runs', 'ccis_run_acks', 'local_terms', 'local_term_reviews', 'patient_problems', 'patient_problem_events', 'patient_allergies', 'patient_allergy_events', 'patient_medications', 'patient_medication_events', 'medication_orders', 'medication_order_events', 'medication_reconciliations', 'investigation_orders', 'investigation_order_events', 'investigation_specimens', 'investigation_results', 'investigation_result_acks', 'patient_referrals', 'patient_referral_events', 'patient_procedures', 'patient_procedure_events', 'patient_admissions', 'patient_admission_events', 'admission_discharges', 'patient_followups', 'patient_followup_events', 'medication_administrations', 'medication_administration_events', 'import_bundles', 'package_imports', 'package_proposals', 'rule_pack_imports', 'rule_pack_proposals', 'rule_packs', 'rule_pack_pins', 'rule_pack_pin_reviews', 'import_proposals'];        // never deleted: rows are archived, closed, appended or retired
-const NOT_CLINICAL = ['users', 'sessions', 'schema_migrations', 'ai_settings'];   // accounts, logins, bookkeeping, settings
+const NOT_CLINICAL = ['users', 'sessions', 'schema_migrations'];   // accounts, logins, bookkeeping
 
 test('every table is classified, and every clinical table refuses DELETE', async () => {
   const tables = (await env.pool.query(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`)).rows.map(r => r.table_name).sort();
@@ -306,7 +306,6 @@ test('sign-in through /api/me fills the signer; an old stored name is purged on 
       const json = (o) => new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json' } });
       // never 401 after sign-in: a 401 means "session expired" and clears the user
       w.fetch = async (u) => String(u).endsWith('/api/me') ? json({ user: { username: 'nurse1', role: 'nurse', perms: [] } })
-        : String(u).endsWith('/api/ai/status') ? json({ ai: { enabled: false, configured: false, canUse: false, model: '', provider: '', hourlyLimit: 0, usedThisHour: 0 } })
         : json({});
     } });
   const w = dom.window;

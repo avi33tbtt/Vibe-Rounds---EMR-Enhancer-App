@@ -4,31 +4,13 @@
 // Each scenario is repeated several times: a race that passes once proves little.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const http = require('node:http');
 const { setup, client } = require('./helpers');
 
 const ROUNDS = 6;
-let env, prov, provCalls = 0;
+let env;
 
-function startProvider() {
-  return new Promise(resolve => {
-    const srv = http.createServer((req, res) => {
-      req.resume();
-      req.on('end', () => {
-        provCalls++;
-        setTimeout(() => { res.writeHead(200, { 'content-type': 'application/json' });
-          res.end(JSON.stringify({ choices: [{ message: { content: '{"title":"x","fields":[]}' } }] })); }, 150);
-      });
-    });
-    srv.listen(0, '127.0.0.1', () => resolve(srv));
-  });
-}
-
-test.before(async () => {
-  prov = await startProvider();
-  env = await setup({ ai: { provider: 'openrouter', key: 'k-test', model: 'test/m', baseUrl: `http://127.0.0.1:${prov.address().port}`, timeoutMs: 5000 } });
-});
-test.after(async () => { await env.close(); await new Promise(r => prov.close(r)); });
+test.before(async () => { env = await setup(); });
+test.after(async () => { await env.close(); });
 
 const as = async user => { const c = client(env.base); assert.equal((await c.login(user)).status, 200); return c; };
 const count = async (sql, args = []) => Number((await env.pool.query(sql, args)).rows[0].n);
@@ -91,24 +73,6 @@ test('archive and open-encounter at once: never an archived patient with an open
     seen.add(rs.map(r => r.body && r.body.error || 'ok').join('+'));
     assert.equal(await count(`SELECT count(*) n FROM patients p JOIN encounters e ON e.patient_id = p.id AND e.status = 'open' WHERE p.id = $1 AND p.archived`, [pid]), 0,
       `round ${i}: archived patient has an open encounter`);
-  }
-});
-
-test('AI limit: two quick sends from one user with one request left, exactly one reaches the provider', async () => {
-  const admin = await as('admin1'), doc = await as('doctor1');
-  assert.equal((await admin.raw('PUT', '/api/ai/settings', { enabled: true, model: 'test/m', hourlyLimitPerUser: 1, dailyLimitTotal: 200 })).status, 200);
-  const GEN = { kind: 'gen', payload: { diagnosis: 'Sepsis', systems: ['snomed', 'loinc'] } };
-  for (let i = 0; i < 3; i++) {
-    const p1 = (await doc.post('/api/ai/preview', GEN)).body.previewId, p2 = (await doc.post('/api/ai/preview', GEN)).body.previewId;
-    assert.ok(p1 && p2);
-    provCalls = 0;
-    const used = await count(`SELECT count(*) n FROM audit_log WHERE action = 'ai.request' AND at > now() - interval '1 hour'`);
-    // raise the limit by exactly what is already used, leaving ONE call free
-    assert.equal((await admin.raw('PUT', '/api/ai/settings', { hourlyLimitPerUser: Math.min(500, used + 1) })).status, 200);
-    const rs = await Promise.all([doc.post('/api/ai/run', { previewId: p1 }), doc.post('/api/ai/run', { previewId: p2 })]);
-    assert.deepEqual(statuses(rs), [200, 429], `round ${i}: ${JSON.stringify(rs.map(r => [r.status, r.body && r.body.error]))}`);
-    assert.equal(rs.find(r => r.status === 429).body.error, 'rate_limited');
-    assert.equal(provCalls, 1, `round ${i}: the provider was called ${provCalls} times`);
   }
 });
 

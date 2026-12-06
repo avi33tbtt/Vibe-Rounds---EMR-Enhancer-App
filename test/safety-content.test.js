@@ -87,9 +87,9 @@ test('seed.js creates users only: no patients, encounters, rules or content, AI 
     const tables = (await pool.query(`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`)).rows.map(r => r.table_name);
     const filled = {};
     for (const t of tables) filled[t] = Number((await pool.query(`SELECT count(*) n FROM ${t}`)).rows[0].n);
-    const expected = { users: 6, schema_migrations: filled.schema_migrations, ai_settings: 1 };
+    const expected = { users: 6, schema_migrations: filled.schema_migrations };
     for (const t of tables) assert.equal(filled[t], expected[t] ?? 0, `seed left ${filled[t]} row(s) in ${t}`);
-    assert.equal((await pool.query('SELECT enabled FROM ai_settings')).rows[0].enabled, false, 'AI is off after seeding');
+    assert.ok(!tables.includes('ai_settings'), 'the server keeps no AI settings (chunk L3)');
     assert.ok(!tables.some(t => /rule|band|alert|threshold/i.test(t)), 'no rules/bands tables exist');
   } finally { await pool.end(); }
 });

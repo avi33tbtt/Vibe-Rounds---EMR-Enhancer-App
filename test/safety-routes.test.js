@@ -6,7 +6,6 @@
 // The route list is read from the running app, so a new route that is not in the tables below FAILS here.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const http = require('node:http');
 const { setup, client, PW } = require('./helpers');
 const { PERMS } = require('../permissions');
 const { ROLES, listRoutes, isWrite, fill } = require('./safety-helpers');
@@ -23,7 +22,6 @@ const MATRIX = {
   'POST /api/login':                { guard: 'public' },
   'POST /api/logout':               { guard: 'login' },
   'GET /api/me':                    { guard: 'login' },
-  'GET /api/ai/status':             { guard: 'login' },
   'GET /api/patients':              { guard: 'patients:read' },
   'GET /api/patients/:id':          { guard: 'patients:read' },
   'POST /api/patients':             { guard: 'patients:register' },
@@ -174,9 +172,6 @@ const MATRIX = {
   'POST /api/pathways/:id/versions': { guard: 'sets:write' },
   'POST /api/pathways/:id/versions/:version/publish': { guard: 'sets:publish' },
   'GET /api/audit':                 { guard: 'audit:read' },
-  'PUT /api/ai/settings':           { guard: 'ai:admin' },
-  'POST /api/ai/preview':           { guard: 'ai:use' },
-  'POST /api/ai/run':               { guard: 'ai:use' },
 };
 
 // Who may hold each permission. Independent copy: widening permissions.js must break this test on purpose.
@@ -217,8 +212,6 @@ const EXPECTED_ROLES = {
   'ccis:import':       ['admin', 'doctor'],
   'ccis:read':         ['admin', 'doctor', 'nurse', 'viewer'],
   'ccis:ack':          ['admin', 'doctor'],
-  'ai:use':            ['admin', 'doctor'],
-  'ai:admin':          ['admin'],
 };
 
 let env, routes;
@@ -323,24 +316,8 @@ test('every write route refuses a request without the X-EMR header, and writes n
 
 // ---------- 3. audit coverage ----------
 // One real, successful write per write route, in dependency order. Each lists the audit actions it must leave.
-// POST /api/ai/preview stores nothing (the request lives in memory until it is sent); its refusal is audited
-// at once and the call itself is audited when it is sent (ai.request / ai.result via POST /api/ai/run).
-let prov, provUrl;
-function startProvider() {
-  return new Promise(resolve => {
-    const srv = http.createServer((req, res) => {
-      req.resume();
-      req.on('end', () => { res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ choices: [{ message: { content: '{"title":"x","fields":[]}' } }] })); });
-    });
-    srv.listen(0, '127.0.0.1', () => resolve(srv));
-  });
-}
-
 test('audit coverage: every write route leaves an audit row, written from the session, never from the body', async () => {
-  prov = await startProvider();
-  provUrl = `http://127.0.0.1:${prov.address().port}`;
-  const aenv = await setup({ contextSecret: SECRET, ai: { provider: 'openrouter', key: 'k-test', model: 'test/m', baseUrl: provUrl, timeoutMs: 5000 } });
+  const aenv = await setup({ contextSecret: SECRET });
   try {
     const aroutes = listRoutes(aenv.pool);
     const writeRoutes = aroutes.filter(isWrite);
@@ -911,23 +888,6 @@ test('audit coverage: every write route leaves an audit row, written from the se
         assert.equal((await doctor.c.patch(`/api/patients/${S.pid}/archive`, { archived: false, ...fake })).status, 200);
         return ['patient.archive', 'patient.restore'];
       }],
-      ['PUT /api/ai/settings', admin, async () => {
-        const r = await admin.c.raw('PUT', '/api/ai/settings', { enabled: true, model: 'test/m' });
-        assert.equal(r.status, 200); return ['ai.settings'];
-      }],
-      ['POST /api/ai/preview', doctor, async () => {                  // success writes nothing by design; refusal is audited
-        assert.equal((await admin.c.raw('PUT', '/api/ai/settings', { enabled: false })).status, 200);
-        const off = await doctor.c.post('/api/ai/preview', { kind: 'gen', payload: { diagnosis: 'Sepsis', systems: ['snomed', 'loinc'] } });
-        assert.equal(off.status, 409);
-        assert.equal((await admin.c.raw('PUT', '/api/ai/settings', { enabled: true })).status, 200);
-        const on = await doctor.c.post('/api/ai/preview', { kind: 'gen', payload: { diagnosis: 'Sepsis', systems: ['snomed', 'loinc'] } });
-        assert.equal(on.status, 200); S.preview = on.body.previewId;
-        return ['ai.refused'];
-      }],
-      ['POST /api/ai/run', doctor, async () => {
-        const r = await doctor.c.post('/api/ai/run', { previewId: S.preview });
-        assert.equal(r.status, 200, JSON.stringify(r.body)); return ['ai.request', 'ai.result'];
-      }],
       ['POST /api/logout', nurse, async () => {
         assert.equal((await nurse.c.post('/api/logout', {})).status, 200); return ['logout'];
       }],
@@ -955,7 +915,7 @@ test('audit coverage: every write route leaves an audit row, written from the se
       (await aenv.pool.query(`SELECT id FROM users WHERE username = 'nurse1'`)).rows[0].id, 'createdBy comes from the session');
     // the AI key never lands in an audit row
     assert.ok(!JSON.stringify(all).includes('k-test'));
-  } finally { await aenv.close(); await new Promise(r => prov.close(r)); }
+  } finally { await aenv.close(); }
 });
 
 // ---------- 7. no hard-delete route ----------

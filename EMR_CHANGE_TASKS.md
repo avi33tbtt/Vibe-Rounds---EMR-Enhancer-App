@@ -108,9 +108,10 @@ Order matters: the browser LLM is added and wired **before** the server one is r
   - `env.txt`: remove the `AI_*` block. `docker-compose.yml`: fix the `AI_*` comment.
   - `deid.js`: remove `loadKnown(db)`.
   - Done. Also removed the now-unused `opts` AI hooks with `mountAi`. `test/create.test.js` still requires `../ai` for `genPrompt` and the safety tests still expect the AI routes and table: both are fixed in L4, so those files fail until then.
-- [ ] **L4: update the server tests**
+- [x] **L4: update the server tests**
   - `test/safety-routes.test.js`, `safety-concurrency.test.js`, `safety-content.test.js`, `safety-migrations.test.js`, `safety-data.test.js`, `create.test.js`.
   - Run only these files.
+  - Done by hand. `create.test.js` now takes `genPrompt` from `modules/91-llm.js` (11 pass). In `safety-routes` the three AI routes, the two AI permissions and the AI audit steps are gone. In `safety-concurrency` the AI-limit test and its mock provider are gone. `safety-content`, `safety-migrations` and `safety-data` now expect no `ai_settings` table (migrations checks it is dropped). All six pass a syntax check. The five `safety-*` files need PostgreSQL and were **not run**; run them once on your machine (`npm test` or `node --test test/safety-*.test.js`) and tell me any failure.
 - [ ] **L5: docs**
   - `README.md` (AI section, roles table columns, file list), `docs/GO-LIVE-CHECKLIST.md`, and the new browser-key warning.
 
@@ -129,3 +130,4 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 - 2026-12-07: L1 and Q3 done (this zip also contains V2, in case the V2 zip was not pushed). New `modules/91-llm.js`, `test/llm.test.js`; changed `deid.js`, `app.js`, `emr-enhancer.html`, `test/html.js`, `test/modules-wire.test.js`, `test/safety-csp.test.js`, `test/shell.test.js`, `test/tx-host.test.js`, plus the V2 files. Ran llm (10 pass), tx-host (2), modules-wire (3), shell (8), start-here (7), tour (5), a11y (8), banner (3), lint (27), codes (16). Not run: `safety-csp.test.js` (needs a database; its two connect-src expectations were updated by hand).
 - 2026-12-07: L2 done. `emr-enhancer.html`, `modules/90-wire.js` (new `clearAiKey` action), `modules/40-patients.js`, new `test/llm-ui.test.js`. Ran llm-ui (8 pass), llm (10), modules-wire (3), a11y (8), shell (8), start-here (7), codes (16), create (11), tx-host (2), banner (3), tour (5). Not run: `ai-ui.test.js` and `ai.test.js` (need a database and the server AI; both are deleted in L3).
 - 2026-12-07: L3 done. Deleted `ai.js`, `test/ai.test.js`, `test/ai-ui.test.js`. Changed `app.js`, `permissions.js`, `deid.js`, `env.txt`, `docker-compose.yml`; new `migrations/043_drop_ai_settings.sql`. Ran llm (10 pass), llm-ui (8), lint (27), modules-wire (3), a11y (8); `app.js` loads. Not run: anything needing a database (migration 043 untested against PostgreSQL).
+- 2026-12-07: L4 done. `test/create.test.js`, `test/safety-routes.test.js`, `test/safety-concurrency.test.js`, `test/safety-content.test.js`, `test/safety-migrations.test.js`, `test/safety-data.test.js`. Ran `create` (11 pass). Not run: the five safety files (need a database; syntax-checked only).

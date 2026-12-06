@@ -44,10 +44,8 @@ test('from an empty database: every migration applies once, in order, and a seco
   assert.deepEqual(await migrate(pool), []);
   const sums = Object.fromEntries((await pool.query('SELECT name, checksum FROM schema_migrations')).rows.map(r => [r.name, r.checksum]));
   for (const f of FILES) assert.equal(sums[f], sha(fs.readFileSync(path.join(REAL, f), 'utf8')), 'checksum of ' + f);
-  for (const t of ['users', 'sessions', 'audit_log', 'patients', 'encounters', 'ai_settings']) assert.ok(await exists(t), t);
-  // safe defaults after a fresh install
-  const ai = (await pool.query('SELECT * FROM ai_settings')).rows;
-  assert.equal(ai.length, 1); assert.equal(ai[0].enabled, false);
+  for (const t of ['users', 'sessions', 'audit_log', 'patients', 'encounters']) assert.ok(await exists(t), t);
+  assert.ok(!await exists('ai_settings'), 'ai_settings is dropped by 043 (the AI call is made from the browser)');
   assert.equal((await pool.query('SELECT count(*) n FROM users')).rows[0].n, '0', 'migrations create no users');
 });
 
