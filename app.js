@@ -91,6 +91,15 @@ function txOrigin(v) {
   try { const u = new URL(String(v || DEFAULT_TX_HOST)); return /^https?:$/.test(u.protocol) ? u.origin : new URL(DEFAULT_TX_HOST).origin; }
   catch (_) { return DEFAULT_TX_HOST; }
 }
+// The page's terminology base URL comes from the same TX_HOST setting: a bare host gets the FHIR R4 path (/r4), a host with a path keeps it.
+function txBase(v) {
+  try {
+    const u = new URL(String(v || DEFAULT_TX_HOST));
+    if (!/^https?:$/.test(u.protocol)) throw new Error('scheme');
+    return u.origin + (u.pathname.replace(/\/+$/, '') || '/r4');
+  } catch (_) { return DEFAULT_TX_HOST + '/r4'; }
+}
+const escAttr = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function cspHeader(nonce, tx) {
   return [
     "default-src 'self'",
@@ -110,7 +119,8 @@ function createApp(pool, opts = {}) {
   const lim = Object.fromEntries(Object.entries(LIM).map(([k, v]) => [k, createLimiter(v)]));
   app.disable('x-powered-by');
   app.set('trust proxy', opts.trustProxy ?? proxyHops(process.env.TRUST_PROXY));
-  const txConnect = txOrigin(opts.txHost ?? process.env.TX_HOST);
+  const txSetting = opts.txHost ?? process.env.TX_HOST;
+  const txConnect = txOrigin(txSetting), txPage = txBase(txSetting);
   const json50 = express.json({ limit: '50kb' });
   app.use((req, res, next) => (req.method === 'POST' && (isRunImportPath(req.path) || isBundleStagePath(req.path) || isPackageStagePath(req.path) || isRulePackStagePath(req.path)) ? next() : json50(req, res, next)));   // run-record import and bundle staging have their own, larger limits (ccis-runs.js, bundle-staging.js)
   app.use((req, res, next) => {
@@ -149,7 +159,7 @@ function createApp(pool, opts = {}) {
   app.get(['/', '/emr-enhancer.html'], (_req, res, next) => {
     fs.readFile(html, 'utf8', (err, src) => {
       if (err) return next(err);
-      res.type('html').send(src.replace(/<script(?=[\s>])/g, `<script nonce="${res.locals.cspNonce}"`));
+      res.type('html').send(src.replace(/<script(?=[\s>])/g, `<script nonce="${res.locals.cspNonce}"`).replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta name="tx-host" content="${escAttr(txPage)}">`));
     });
   });
   const sdc = path.join(__dirname, 'sdc.js');   // the one shared copy of the SDC code
@@ -425,4 +435,4 @@ function createApp(pool, opts = {}) {
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, txBase, txOrigin };

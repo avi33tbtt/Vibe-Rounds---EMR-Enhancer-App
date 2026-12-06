@@ -76,10 +76,11 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 
 - [x] **V1: honest feedback**
   - `liveCheck`, `verifyBinding`, `lookupCode`: message when no set is applied or nothing has a code; send `Accept: application/fhir+json`; record the real reason per code (HTTP status, network/CORS, not found, display mismatch) and show it in the Codes table.
-- [ ] **V2: "Test terminology server" button and one host setting**
+- [x] **V2: "Test terminology server" button and one host setting**
   - Button calls `{txHost}/metadata` and reports reachable or not.
   - Make the page's `CFG.txHost` and the server CSP host come from the same setting (`TX_HOST`).
-  - You then try Verify live in a real browser against `https://tx.fhir.org/r4` and tell me what it says.
+  - Done: `TX_HOST` is now the base URL (default `https://tx.fhir.org/r4`; a bare host gets `/r4`). The server puts it in the page as `<meta name="tx-host">` and uses its origin for the CSP. The button calls `{txHost}/metadata?_summary=true` and shows the result under the Codes buttons. A `vr_cfg` override in the browser still works but the CSP blocks any other host.
+  - **Your turn:** try "Test terminology server" and "Verify live" in a real browser against `https://tx.fhir.org/r4` and tell me what the messages say. That part is still untested.
 
 ### Browser LLM (task 2)
 
@@ -116,3 +117,4 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 - 2026-12-07: C2 done. `emr-enhancer.html`, `test/codes.test.js`. Ran `test/codes.test.js` (12 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass).
 - 2026-12-07: C3 done. `emr-enhancer.html`, `test/codes.test.js`. Ran `test/codes.test.js` (13 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass).
 - 2026-12-07: V1 and Q2 done. `emr-enhancer.html`, `modules/96-shell.js`, `modules/96-start-here.js`, `test/codes.test.js`, `test/shell.test.js`. Ran codes (14 pass), create (11), a11y (8), shell (8), start-here (7), tour (5), modules-wire (3), banner (3).
+- 2026-12-07: V2 done. `app.js`, `env.txt`, `emr-enhancer.html`, `modules/90-wire.js`, `test/codes.test.js`, new `test/tx-host.test.js`. Ran codes (16 pass), tx-host (2), a11y, create, modules-wire, shell. Not run: `test/safety-csp.test.js` (needs a database).

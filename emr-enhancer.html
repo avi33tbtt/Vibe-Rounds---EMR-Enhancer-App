@@ -590,7 +590,9 @@ header nav button{flex:none;white-space:nowrap}
         <div class="flex" style="margin-top:10px">
           <button class="b" data-act="liveCheck">Verify live (tx.fhir.org)</button><span class="planned" title="Demo only: a public test server, not the planned hospital terminology service.">server verification: planned</span>
           <button class="b sec" data-act="codesUI">Refresh</button>
+          <button class="b sec" data-act="testTx">Test terminology server</button>
         </div>
+        <div class="mu" id="txTest" role="status" style="margin-top:6px"></div>
         <div class="mu" style="margin-top:8px">Manually add a code you verified in a browser:</div>
         <div class="flex" style="margin-top:4px">
           <select id="asys" aria-label="Code system" style="width:110px"><option>snomed</option><option>loinc</option></select>
@@ -693,7 +695,9 @@ async function saveSet(){
 /* Systems */
 /* Code-system registry (chunk 02). A field carries bindings[]; each binding is {system:<registry key>, code, display, source?}.
    A system is verifiable only if it has a verifier. Systems without one stay unverified and are never exported as FHIR Coding. */
-const CFG={txHost:'https://tx.fhir.org/r4',codeMode:'standard'};   // terminology host; override with localStorage 'vr_cfg' = {"txHost":"https://…/r4"}
+const CFG={txHost:'https://tx.fhir.org/r4',codeMode:'standard'};   // terminology host. One setting, TX_HOST on the server: it is put in the page as <meta name="tx-host"> and in the CSP connect-src.
+try{const m=document.querySelector('meta[name="tx-host"]');if(m&&m.content)CFG.txHost=m.content}catch(e){}
+// localStorage 'vr_cfg' = {"txHost":"https://…/r4"} still overrides, for tests; the server's CSP blocks any host other than TX_HOST
 try{Object.assign(CFG,JSON.parse(localStorage.getItem('vr_cfg')||'{}'))}catch(e){}
 const FKIND={number:'numeric',integer:'numeric',select:'choice',boolean:'boolean',text:'text',datetime:'datetime'};
 const ALLK=['numeric','choice','boolean','text','datetime'];
@@ -1507,6 +1511,21 @@ function addCode(){
   if(!c.code||!d)return toast('Code and display needed');
   const sys=csBy(c.system);if(!sys||!sys.verifier||sys.enabled===false)return toast('That system has no verifier, so a code in it cannot be marked verified');
   const t=codes();t[ck(c)]=d;saveCodes(t);delete MM[ck(c)];saveMM();toast('Added');codesUI();renderForms();
+}
+/* Test terminology server: asks the host for its capability statement and says in words what happened. */
+async function testTx(){
+  const out=$('txTest');if(!out)return;
+  out.textContent=`Checking ${CFG.txHost} …`;
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),10000);
+  try{
+    const r=await fetch(`${CFG.txHost}/metadata?_summary=true`,{headers:{Accept:'application/fhir+json'},signal:ctl.signal});
+    let j=null;try{j=await r.json()}catch(e){}
+    if(r.ok&&j&&j.resourceType==='CapabilityStatement')out.textContent=`Reachable: ${CFG.txHost} answered (FHIR ${j.fhirVersion||'version not stated'}${j.software&&j.software.name?', '+j.software.name:''}).`;
+    else if(r.ok)out.textContent=`${CFG.txHost} answered HTTP ${r.status}, but not with a FHIR capability statement. Check that the address ends at the FHIR base (for example …/r4).`;
+    else out.textContent=`Not usable: ${CFG.txHost} answered HTTP ${r.status}.`;
+  }catch(e){
+    out.textContent=e&&e.name==='AbortError'?`No answer from ${CFG.txHost} within 10 seconds.`:`No answer from ${CFG.txHost}: the network is down, the host is wrong, or the browser blocked the request (CORS or the page's security policy).`;
+  }finally{clearTimeout(timer)}
 }
 async function liveCheck(){
   if(!CASE.applied.length)return toast('Nothing to check: apply a question set to the case first');

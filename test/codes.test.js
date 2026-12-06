@@ -21,6 +21,7 @@ function page({ store = {}, tx = {} } = {}) {
         if (url.startsWith('/api/')) return new Response('{}', { status: 401 });
         calls.push(url);
         if (tx.down) throw new TypeError('network down');
+        if (url.includes('/metadata')) return tx.metaStatus ? new Response('{}', { status: tx.metaStatus }) : new Response(JSON.stringify({ resourceType: 'CapabilityStatement', fhirVersion: '4.0.1', software: { name: 'Test TX' } }), { status: 200 });
         const u = new URL(url);
         const d = (tx.codes || {})[u.searchParams.get('system') + '|' + u.searchParams.get('code')];
         if (!d) return new Response(JSON.stringify({ resourceType: 'OperationOutcome' }), { status: 404 });
@@ -124,6 +125,25 @@ test('Verify live explains itself (chunk V1): no set, no code in this view, the 
   await down.w.liveCheck();
   assert.match(T(down), /Local codes have no verifier/);
   assert.deepEqual(p.errors.concat(down.errors), []);
+});
+
+test('Test terminology server button reports reachable, HTTP error, wrong address, and no answer (chunk V2)', async () => {
+  const T = x => x.w.document.getElementById('txTest').textContent;
+  const ok = page(); await ok.w.testTx();
+  assert.match(T(ok), /Reachable: https:\/\/tx\.fhir\.org\/r4 answered \(FHIR 4\.0\.1, Test TX\)/);
+  assert.ok(ok.calls.some(u => u === 'https://tx.fhir.org/r4/metadata?_summary=true'));
+  const bad = page({ tx: { metaStatus: 503 } }); await bad.w.testTx();
+  assert.match(T(bad), /Not usable: .* HTTP 503/);
+  const down = page({ tx: { down: true } }); await down.w.testTx();
+  assert.match(T(down), /No answer from .*CORS/);
+  assert.equal(ok.w.document.querySelector('[data-act="testTx"]').textContent, 'Test terminology server');
+  assert.deepEqual(ok.errors.concat(bad.errors, down.errors), []);
+});
+
+test('the page takes its terminology host from the server\'s <meta name="tx-host">', () => {
+  const html = HTML.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="tx-host" content="https://tx.example.test/fhir">');
+  const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/', pretendToBeVisual: true, beforeParse(w) { w.fetch = async () => new Response('{}', { status: 401 }); } });
+  assert.equal(dom.window.eval('CFG.txHost'), 'https://tx.example.test/fhir');
 });
 
 test('migration of stored data: single coding becomes a one-item list; nothing is lost; idempotent; original backed up', () => {

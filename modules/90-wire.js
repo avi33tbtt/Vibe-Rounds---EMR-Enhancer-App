@@ -40,6 +40,7 @@ const ACT={
   renderCases:()=>renderCases(),
   newCase:()=>newCase(),
   liveCheck:()=>liveCheck(),
+  testTx:()=>testTx(),
   codesUI:()=>codesUI(),
   setCodeMode:(el)=>setCodeMode(el.value),
   addCode:()=>addCode(),
