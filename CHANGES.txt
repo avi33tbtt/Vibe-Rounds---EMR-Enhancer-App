@@ -1,5 +1,2 @@
-U4.15 (EMR repo)
-changed: docs/DEMO-SCRIPT.md
-changed: docs/DEMO-RUNBOOK.md
-new: test/demo-script.test.js
-changed: CHANGES.txt
+U4.13c (EMR)
+new: test/tour-targets.test.js
