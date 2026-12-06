@@ -192,6 +192,7 @@ header nav button{flex:none;white-space:nowrap}
   <button class="b sec sm" data-act="tg" data-arg="setPanel">Settings</button>
   <button class="b sec sm" id="advBtn" data-act="setAdvanced" aria-pressed="false" title="Shows technical items for developers">Advanced</button>
   <nav>
+    <button data-t="start">Start here</button>
     <button data-t="patients">Patients</button>
     <button data-t="summary" id="navSummary" style="display:none">Summary</button>
     <button class="on" data-t="case">Case</button>
@@ -211,8 +212,7 @@ header nav button{flex:none;white-space:nowrap}
     <button data-t="codes" id="navCodes" style="display:none">Codes &amp; FHIR<span class="planned" title="Server-side terminology verification is planned. Verification here calls a public test server.">verify: planned</span></button>
   </nav>
 </header>
-<div class="vr-shell" id="vrShell"><div class="vr-steps" id="vrSteps" role="navigation" aria-label="Where you are"></div><div class="vr-help" id="vrHelp"></div></div>
-<div id="vrStart" class="vr-start"></div>
+<div class="vr-shell" id="vrShell"><div class="vr-help" id="vrHelp"></div></div>
 <div id="pbanner" class="pb"></div>
 <div id="pbAlerts" class="pbA" style="display:none" role="status"></div>
 <div id="conflictBox" class="cd" style="display:none" role="alert"></div>
@@ -274,6 +274,9 @@ header nav button{flex:none;white-space:nowrap}
   <main class="main">
     <div id="toast" role="status"></div>
     <h2 class="sr-only">Current screen</h2>
+
+    <!-- START HERE -->
+    <div class="pane" id="start"><div id="vrStart" class="vr-start"></div></div>
 
     <!-- CASE -->
     <div class="pane on" id="case">
@@ -760,28 +763,35 @@ async function lookupCode(c){
   const sys=csBy(c.system);
   if(!sys||sys.enabled===false||!sys.verifier)return{found:false,nosystem:true};
   try{
-    const r=await fetch(`${CFG.txHost}/CodeSystem/$lookup?system=${encodeURIComponent(sys.uri)}&code=${encodeURIComponent(c.code)}&_format=json`);
-    const j=await r.json();
-    const d=(j.parameter||[]).find(p=>p.name==='display')?.valueString;
-    return r.ok&&d?{found:true,display:d}:{found:false};
-  }catch(e){return{found:false,error:true}}
+    const r=await fetch(`${CFG.txHost}/CodeSystem/$lookup?system=${encodeURIComponent(sys.uri)}&code=${encodeURIComponent(c.code)}&_format=json`,{headers:{Accept:'application/fhir+json'}});
+    let j=null;try{j=await r.json()}catch(e){}
+    const d=j&&(j.parameter||[]).find(p=>p.name==='display')?.valueString;
+    if(r.ok&&d)return{found:true,display:d};
+    if(r.status===404)return{found:false,reason:'Code not found on the server (HTTP 404)'};
+    if(!r.ok)return{found:false,error:true,reason:`The server answered HTTP ${r.status}`};
+    return{found:false,reason:'The server answered without a display for this code'};
+  }catch(e){return{found:false,error:true,reason:'No answer: the network is down, the host is wrong, or the browser blocked the request (CORS)'}}
 }
+/* Why a code is not verified, per code, for the Codes table (kept for this page load only). */
+const VWHY={};
+const setWhy=(c,t)=>{if(t==='verified')delete VWHY[ck(c)];else if(t)VWHY[ck(c)]=t;return t};
 async function verifyBinding(c){
   if(!c||!c.code)return'missing';
-  const sys=csBy(c.system);if(!sys||sys.enabled===false||!sys.verifier)return'nosystem';
+  const sys=csBy(c.system);if(!sys||sys.enabled===false||!sys.verifier){setWhy(c,'This code system has no verifier, so the code stays unverified');return'nosystem'}
   const t=codes();
   if(t[ck(c)]){
-    if(!c.display||displayMatch(c.display,t[ck(c)]))return'verified';
-    MM[ck(c)]=t[ck(c)];saveMM();return'mismatch';
+    if(!c.display||displayMatch(c.display,t[ck(c)])){setWhy(c,'verified');return'verified'}
+    MM[ck(c)]=t[ck(c)];saveMM();setWhy(c,'The display differs from the one on the server');return'mismatch';
   }
   const r=await lookupCode(c);
-  if(r.nosystem)return'nosystem';
-  if(!r.found)return r.error?'unreachable':'notfound';
-  if(c.display&&!displayMatch(c.display,r.display)){MM[ck(c)]=r.display;saveMM();return'mismatch'}
+  if(r.nosystem){setWhy(c,'This code system has no verifier, so the code stays unverified');return'nosystem'}
+  if(!r.found){setWhy(c,r.reason||'Not found');LASTWHY=r.reason||LASTWHY;return r.error?'unreachable':'notfound'}
+  if(c.display&&!displayMatch(c.display,r.display)){MM[ck(c)]=r.display;saveMM();setWhy(c,'The display differs from the one on the server');return'mismatch'}
   t[ck(c)]=r.display;saveCodes(t);delete MM[ck(c)];saveMM();
   if(!c.display)c.display=r.display;
-  return'verified';
+  setWhy(c,'verified');return'verified';
 }
+let LASTWHY='';
 
 /* Built-in sets — several with coding + repeat */
 const BUILTIN=[
@@ -1483,7 +1493,7 @@ function codesUI(){
       (bs.length?bs:[null]).forEach((c,i)=>{
         const t=c?bst(c):(isTextOnly(f)?'text only':'missing');n[t]++;
         const sys=c&&csBy(c.system),rw=c?roleWarn(f,c):'';
-        rows+=`<tr><td>${i?'':escA(s.title)}</td><td>${i?'':escA(f.label)}</td><td>${c?escA((sys?sys.label:c.system)+' '+c.code):(t==='text only'?'<span class="mu">text only, no code expected</span>':'<span class="mu">no code yet</span>')}</td><td>${escA(c?.display||'')}${c&&MM[ck(c)]?` <span style="color:var(--a)">⚠ server: ${escA(MM[ck(c)])}</span>`:''}${rw?` <span class="gen-warn">${escA(rw)}</span>`:''}${c&&sys&&!sys.verifier&&sys.enabled!==false?' <span class="mu">(no verifier)</span>':''}</td>
+        rows+=`<tr><td>${i?'':escA(s.title)}</td><td>${i?'':escA(f.label)}</td><td>${c?escA((sys?sys.label:c.system)+' '+c.code):(t==='text only'?'<span class="mu">text only, no code expected</span>':'<span class="mu">no code yet</span>')}</td><td>${escA(c?.display||'')}${c&&MM[ck(c)]?` <span style="color:var(--a)">⚠ server: ${escA(MM[ck(c)])}</span>`:''}${rw?` <span class="gen-warn">${escA(rw)}</span>`:''}${c&&sys&&!sys.verifier&&sys.enabled!==false?' <span class="mu">(no verifier)</span>':''}${c&&t!=='verified'&&VWHY[ck(c)]?` <span class="mu">Last check: ${escA(VWHY[ck(c)])}</span>`:''}</td>
         <td><span class="bd" style="background:var(${COL[t]})">${t}</span></td></tr>`;
       });
     });
@@ -1499,16 +1509,19 @@ function addCode(){
   const t=codes();t[ck(c)]=d;saveCodes(t);delete MM[ck(c)];saveMM();toast('Added');codesUI();renderForms();
 }
 async function liveCheck(){
-  if(!CASE.applied.length)return;
+  if(!CASE.applied.length)return toast('Nothing to check: apply a question set to the case first');
+  const view=CFG.codeMode==='local'?'Local codes':'SNOMED CT + LOINC';
+  if(!CASE.applied.some(a=>{const s=resolve(a);return s&&s.fields&&s.fields.some(f=>shownB(f).length)}))return toast(`Nothing to check: no field of the applied sets has a code in the "${view}" view`);
+  LASTWHY='';
   const n={verified:0,mismatch:0,notfound:0,unreachable:0,nosystem:0};
   for(const a of CASE.applied){
     const s=resolve(a);if(!s||!s.fields)continue;
     for(const f of s.fields){
-      for(const c of shownB(f)){if(bst(c)==='verified')continue;n[await verifyBinding(c)]++}
+      for(const c of shownB(f)){if(bst(c)==='verified'){n.verified++;continue}n[await verifyBinding(c)]++}
     }
   }
   save();
-  toast(`Live check: ${n.verified} verified · ${n.mismatch} display mismatch · ${n.notfound} not found · ${n.unreachable} unreachable · ${n.nosystem} no verifier`);
+  toast(`Live check: ${n.verified} verified · ${n.mismatch} display mismatch · ${n.notfound} not found · ${n.unreachable} unreachable · ${n.nosystem} no verifier`+(LASTWHY?`. ${LASTWHY}.`:'')+(n.nosystem&&!n.verified&&CFG.codeMode==='local'?' Local codes have no verifier.':''));
   codesUI();renderForms();
 }
 

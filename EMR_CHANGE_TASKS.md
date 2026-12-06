@@ -65,9 +65,16 @@ Order matters: the browser LLM is added and wired **before** the server one is r
   - Also check the OPD, IPD, complaint, exam and assessment sets (`modules/52-complaints.js`, `56-exam.js`, `58-assessment.js`).
   - Done as a rule, not a data edit: a field is "text only" when its type is text (or it is marked skip) and it has no code. That covers all the sets above. Their select, number, boolean and datetime fields have no codes and now show "no code yet"; coding them is not in the plan.
 
+### Menu change (asked by the owner on 2026-12-07, done together with V1)
+
+- [x] **Q2: "Start here" is the first item of the top menu; the second menu row is removed**
+  - `emr-enhancer.html`: new first tab button and `#start` pane holding the cards; the steps row `#vrSteps` and the old `#vrStart` strip are gone. The Help button stays.
+  - `modules/96-shell.js` draws Help only (the steps row is optional in the code). `modules/96-start-here.js`: the block is open inside its own tab (this undoes Q1, which only made sense while it sat on every page).
+  - `test/shell.test.js` tests 6 and 7 rewritten for the new layout.
+
 ### Verify live (fix 3b)
 
-- [ ] **V1: honest feedback**
+- [x] **V1: honest feedback**
   - `liveCheck`, `verifyBinding`, `lookupCode`: message when no set is applied or nothing has a code; send `Accept: application/fhir+json`; record the real reason per code (HTTP status, network/CORS, not found, display mismatch) and show it in the Codes table.
 - [ ] **V2: "Test terminology server" button and one host setting**
   - Button calls `{txHost}/metadata` and reports reachable or not.
@@ -108,3 +115,4 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 - 2026-12-07: C1 done (with code-mode switch). `emr-enhancer.html`, `modules/90-wire.js`, `test/codes.test.js`, `DECISIONS.md`. Ran `test/codes.test.js` (11 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass). Not run: `test/bind-demo-codes.test.js` (needs a database).
 - 2026-12-07: C2 done. `emr-enhancer.html`, `test/codes.test.js`. Ran `test/codes.test.js` (12 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass).
 - 2026-12-07: C3 done. `emr-enhancer.html`, `test/codes.test.js`. Ran `test/codes.test.js` (13 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass).
+- 2026-12-07: V1 and Q2 done. `emr-enhancer.html`, `modules/96-shell.js`, `modules/96-start-here.js`, `test/codes.test.js`, `test/shell.test.js`. Ran codes (14 pass), create (11), a11y (8), shell (8), start-here (7), tour (5), modules-wire (3), banner (3).

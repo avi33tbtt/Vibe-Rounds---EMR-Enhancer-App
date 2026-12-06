@@ -12,7 +12,7 @@ function mountStartHere(root,config,ready,onTour){
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
   const m=EMR_START_HERE_MODEL.startCards(config,ready);
   if(!m.ok){root.replaceChildren(el('p',m.sentence,'mu'));return{ok:false,sentence:m.sentence}}
-  const details=el('details',undefined,'start-here');
+  const details=el('details',undefined,'start-here');details.setAttribute('open','');   // it lives in its own top-menu tab now, so it is shown open there
   details.append(el('summary','Start here'));
   const grid=el('div',undefined,'start-here-cards');
   for(const c of m.cards){

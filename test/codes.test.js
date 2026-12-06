@@ -96,6 +96,36 @@ test('free-text fields are "text only", not missing; empty cells say "no code ye
   assert.deepEqual(p.errors, []);
 });
 
+test('Verify live explains itself (chunk V1): no set, no code in this view, the real reason per code, Accept header sent', async () => {
+  const T = x => x.w.document.getElementById('toast').textContent;
+  const p = page({ tx: { codes: { [LOINC + '|8867-4']: 'Heart rate' } } });
+  await p.w.liveCheck();
+  assert.match(T(p), /apply a question set/i);
+  p.ev("applySet('basic_emr')");
+  await p.w.liveCheck();
+  assert.match(T(p), /no field of the applied sets has a code/i);
+  p.ev("applySet('vitals')");
+  const seen = [];
+  const f0 = p.w.fetch; p.w.fetch = async (u, o) => { seen.push(o && o.headers && o.headers.Accept); return f0(u, o); };
+  await p.w.liveCheck();
+  assert.ok(seen.length && seen.every(a => a === 'application/fhir+json'), 'Accept header on every lookup');
+  const m = T(p);
+  assert.match(m, /1 verified/); assert.match(m, /5 not found/);
+  p.w.codesUI();
+  const tab = p.w.document.getElementById('codeTab').textContent;
+  assert.match(tab, /Code not found on the server \(HTTP 404\)/);
+  const down = page({ tx: { down: true } });
+  down.ev("applySet('vitals')");
+  await down.w.liveCheck();
+  assert.match(T(down), /network is down|CORS/);
+  down.w.codesUI();
+  assert.match(down.w.document.getElementById('codeTab').textContent, /Last check: No answer/);
+  down.ev("setCodeMode('local')");
+  await down.w.liveCheck();
+  assert.match(T(down), /Local codes have no verifier/);
+  assert.deepEqual(p.errors.concat(down.errors), []);
+});
+
 test('migration of stored data: single coding becomes a one-item list; nothing is lost; idempotent; original backed up', () => {
   const old = {
     cases: [], customs: [{

@@ -65,26 +65,27 @@ test('5. every step of the EMR settings is a real tab of the page, in the page\'
   }
 });
 
-test('6. the shell is drawn: steps in order, the Case step current, a Help button, and the banner words are unchanged', async () => {
+test('6. the shell draws a Help button only: the second menu row is gone, and the banner words are unchanged', async () => {
   const w = await page(), d = w.document;
-  const links = [...d.querySelectorAll('#vrSteps a')];
-  assert.deepEqual(links.map((a) => a.getAttribute('href')), ['#patients', '#case', '#cases', '#lib']);
-  assert.deepEqual(current(d), ['#case']);
+  assert.equal(d.getElementById('vrSteps'), null, 'no second menu row');
+  assert.equal(d.querySelectorAll('#vrShell a').length, 0);
   assert.equal(d.querySelector('#vrHelp details.vr-help > summary').textContent, 'Help');
   assert.match(d.querySelector('.ban').textContent, /Synthetic data, prototype\. Not for clinical use\./);
   assert.ok(d.querySelector('.ban').compareDocumentPosition(d.getElementById('vrShell')) & 4, 'banner stays above the shell');
 });
 
-test('7. a click on a step presses the real tab, and a click on a tab moves the mark; the address is not changed', async () => {
+test('7. "Start here" is the first item of the top menu and opens its own pane with the cards', async () => {
   const w = await page(), d = w.document;
-  d.querySelector('#vrSteps a[href="#patients"]').click();
-  assert.ok(d.querySelector('nav button[data-t="patients"]').classList.contains('on'), 'the Patients tab is now the open one');
-  assert.deepEqual(current(d), ['#patients']);
-  assert.equal(w.location.hash, '');
+  const tabs = [...d.querySelectorAll('nav button[data-t]')];
+  assert.equal(tabs[0].dataset.t, 'start');
+  assert.equal(tabs[0].textContent, 'Start here');
+  assert.ok(!d.getElementById('start').classList.contains('on'), 'the Case tab is still the one open at load');
+  tabs[0].click();
+  assert.ok(tabs[0].classList.contains('on') && d.getElementById('start').classList.contains('on'));
+  assert.ok(d.querySelector('#start #vrStart details.start-here'), 'the cards are inside the Start here pane');
+  assert.equal(d.querySelectorAll('#start [data-card]').length, 3);
   d.querySelector('nav button[data-t="lib"]').click();
-  assert.deepEqual(current(d), ['#lib']);
-  d.querySelector('nav button[data-t="codes"]').click(); // a tab that is not a step
-  assert.deepEqual(current(d), ['#lib'], 'a tab that is not a step leaves the last step marked');
+  assert.ok(!d.getElementById('start').classList.contains('on'));
 });
 
 test('8. every existing tab id and data-t value is still there, and the Help text does not break the page', async () => {

@@ -16,7 +16,7 @@ const EMR_SHELL={
     lines:[
       'Pick a patient, open the case, then read what the checks say. The tabs below stay as they are.',
       'This is a prototype with synthetic data only. Nothing here is for clinical use.',
-      'Start here, under the steps, has a short guided tour for each kind of user.',
+      'Start here, the first item in the top menu, has a short guided tour for each kind of user.',
     ],
     target:null,
   },
@@ -24,7 +24,7 @@ const EMR_SHELL={
 function mountShell(stepsRoot,helpRoot,config){
   config=config||EMR_SHELL;
   const first=EMR_SHELL_MODEL.shellModel(config);
-  if(!first.ok){stepsRoot.textContent=first.sentence;return{ok:false,sentence:first.sentence}}
+  if(!first.ok){(stepsRoot||helpRoot).textContent=first.sentence;return{ok:false,sentence:first.sentence}}
   const tabButton=id=>document.querySelector('nav button[data-t="'+id+'"]');
   const draw=currentId=>{
     const m=EMR_SHELL_MODEL.shellModel(config,currentId);
@@ -37,7 +37,7 @@ function mountShell(stepsRoot,helpRoot,config){
       if(s.current)a.setAttribute('aria-current','step');
       const li=document.createElement('li');li.append(a);list.append(li);
     }
-    stepsRoot.replaceChildren(list);
+    if(stepsRoot)stepsRoot.replaceChildren(list);   // the steps row was removed from the page (the top menu is the only menu); the row is drawn only when a root is given
     return m;
   };
   let model=draw(),lastTab=null;
@@ -48,7 +48,7 @@ function mountShell(stepsRoot,helpRoot,config){
   details.append(summary,body);helpRoot.replaceChildren(details);
   const follow=id=>{const known=EMR_SHELL_MODEL.stepIdFromHash(config,id);if(known!==null&&known!==model.current)model=draw(known)};
   // a click on a step presses the matching tab button (when the tab is there and shown); the tab's own handler does the rest
-  stepsRoot.addEventListener('click',e=>{
+  if(stepsRoot)stepsRoot.addEventListener('click',e=>{
     const a=e.target&&e.target.closest?e.target.closest('a'):null;if(!a)return;
     e.preventDefault();
     const id=a.getAttribute('href').replace(/^#/,''),b=tabButton(id);
@@ -64,5 +64,5 @@ function mountShell(stepsRoot,helpRoot,config){
 }
 (()=>{
   const s=document.getElementById('vrSteps'),h=document.getElementById('vrHelp');
-  if(s&&h)mountShell(s,h);
+  if(h)mountShell(s,h);
 })();
