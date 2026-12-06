@@ -1,0 +1,103 @@
+# EMR Enhancer: change tracker
+
+Repo: https://github.com/avi33tbtt/Vibe-Rounds---EMR-Enhancer-App
+Reference: https://github.com/avi33tbtt/VibeRounds-Clinical-Analytics-App
+
+Put this file in the repo root as `EMR_CHANGE_TASKS.md`, commit and push it with each zip. That way every new session can read it and know what is done.
+
+---
+
+## "do next" protocol (read this first)
+
+When you say **do next** (with the repo link, or this file attached):
+
+1. Clone the repo from GitHub and read this file.
+2. Do **only the first unticked chunk** below, and nothing else. Chunks are small so one chunk fits in one session.
+3. Do not run the full test suite. Run only the one or two test files that touch the chunk, and only if they are quick. Say which I ran.
+4. Deliver **one zip** containing only the changed, added and updated files (full final files, same folder paths as the repo, no patch files). Deleted files are listed in a `DELETED.txt` inside the zip, because a zip cannot delete anything.
+5. The zip also contains this file with the finished chunk ticked, so it works as your tracker.
+6. Reply with a short summary: what changed, what to delete by hand, how to check it in the browser.
+7. If a chunk turns out bigger than expected, I stop at a safe point, tick only the part that is finished, and split the rest into new chunks here.
+
+**You must do between sessions:** unzip over the repo, delete the files in `DELETED.txt`, commit and push. If you skip the push, the next chunk would be built on old code.
+
+---
+
+## Facts found while investigating (no code has been changed yet)
+
+- **The reference repo's LLM is also server-side.** `VibeRounds-Clinical-Analytics-App` calls OpenRouter from `evidence.js` on the server and keeps the key in its database. Only its settings panel (model and key boxes) is copied here; the call itself will run from the browser, as you asked. If you wanted the reference's server design, say so before chunk L1.
+- **Why elements and pathways show no code and no display:** no built-in element set has any `bindings`, so `codesUI()` prints blank rows with status "missing". Pathways are only lists of those sets.
+- **Why "Verify live" seems broken:** with no bindings there is nothing to check, and the only feedback is one toast. Failures all say "unreachable". I could not test `tx.fhir.org` from the sandbox (no DNS), so that part is unconfirmed until you try it in a browser.
+- `deid.js` is also used by `lint.js` (server record checks), so it stays.
+- Test baseline on untouched code: 22 of 193 test files already fail (audit-row ordering, a jsdom `querySelectorAll` error from `modules/90-wire.js`). Do not treat those as new.
+
+### Accepted trade-offs of a browser-side LLM
+
+- The API key is stored in the browser (`localStorage`). Use a key with a spend limit.
+- Server audit rows for AI calls and server-enforced hourly/daily limits go away.
+- Only the whitelisted payload (diagnosis, library item titles/ids, optional instructions) is sent, after de-identification and a preview you must confirm.
+
+---
+
+## Chunks (do in this order)
+
+Order matters: the browser LLM is added and wired **before** the server one is removed, so the app never loses AI in between.
+
+### Quick fix
+
+- [x] **Q1: "Start here" collapsed by default**
+  - File: `modules/96-start-here.js`. Remove `details.setAttribute('open','')`.
+  - Check: reload; the block is closed and opens on click.
+
+### Codes tab: show codes (fix 3a)
+
+- [ ] **C1: bindings for vitals and monitoring sets**
+  - File: `emr-enhancer.html` (`BUILTIN`: vitals, urine_io, glucose_ss, hba1c_mon).
+  - Add candidate LOINC bindings (heart rate, systolic and diastolic BP, respiratory rate, temperature, SpO2, capillary glucose, HbA1c, 24 h urine volume). They stay "unverified" until the live check passes.
+- [ ] **C2: bindings for disease sets**
+  - Same file: dm_ctx, ckd_ctx, foot_ulcer, dka_ctx, snake_ctx (LOINC for labs such as creatinine, eGFR, pH, bicarbonate, potassium; SNOMED CT only where I am sure of the concept).
+- [ ] **C3: text-only fields and a clearer Codes table**
+  - Mark free-text fields (history, plan, notes) as "text only, no code expected" so they stop counting as missing.
+  - `codesUI()`: show "no code yet" instead of empty cells; summary says how many fields have no code.
+  - Also check the OPD, IPD, complaint, exam and assessment sets (`modules/52-complaints.js`, `56-exam.js`, `58-assessment.js`).
+
+### Verify live (fix 3b)
+
+- [ ] **V1: honest feedback**
+  - `liveCheck`, `verifyBinding`, `lookupCode`: message when no set is applied or nothing has a code; send `Accept: application/fhir+json`; record the real reason per code (HTTP status, network/CORS, not found, display mismatch) and show it in the Codes table.
+- [ ] **V2: "Test terminology server" button and one host setting**
+  - Button calls `{txHost}/metadata` and reports reachable or not.
+  - Make the page's `CFG.txHost` and the server CSP host come from the same setting (`TX_HOST`).
+  - You then try Verify live in a real browser against `https://tx.fhir.org/r4` and tell me what it says.
+
+### Browser LLM (task 2)
+
+- [ ] **L1: browser LLM module (additive, nothing removed)**
+  - New `modules/91-llm.js`: prompts, payload whitelist, request builder, provider call with timeout, JSON parsing (ported from `ai.js`).
+  - `deid.js` made loadable in the browser (same pattern as `sdc.js`); `app.js` gets a `/deid.js` route.
+  - `app.js` CSP: add `https://openrouter.ai` and `https://api.anthropic.com` to `connect-src`.
+  - New `test/llm.test.js` (pure functions, fake fetch).
+- [ ] **L2: Settings panel and page wiring**
+  - `emr-enhancer.html`: replace the admin block with a collapsible "AI settings (OpenRouter)" panel (provider, model, key, Save, Clear key), stored in `localStorage`. Keep Demo mode.
+  - Rework `AI`, `aiRefresh`, `renderAiPanel`, `applyAiState`, `confirmSend`, `callAI`, `aiRank`, `generate`; update the preview dialog text (sent from this browser; key never shown).
+  - `modules/20-session.js`, `modules/40-patients.js`: adjust the `aiRefresh()` / `applyAiState()` calls.
+  - AI no longer needs sign-in or a role.
+- [ ] **L3: remove the server-side LLM**
+  - Delete `ai.js`, `test/ai.test.js`, `test/ai-ui.test.js`.
+  - `app.js`: remove `require('./ai')` and `mountAi(...)`. `permissions.js`: remove `ai:use`, `ai:admin`.
+  - New migration `043_drop_ai_settings.sql` drops `ai_settings` (never edit 004 or 005).
+  - `env.txt`: remove the `AI_*` block. `docker-compose.yml`: fix the `AI_*` comment.
+  - `deid.js`: remove `loadKnown(db)`.
+- [ ] **L4: update the server tests**
+  - `test/safety-routes.test.js`, `safety-concurrency.test.js`, `safety-content.test.js`, `safety-migrations.test.js`, `safety-data.test.js`, `create.test.js`.
+  - Run only these files.
+- [ ] **L5: docs**
+  - `README.md` (AI section, roles table columns, file list), `docs/GO-LIVE-CHECKLIST.md`, and the new browser-key warning.
+
+---
+
+## Done log
+
+(Each session adds a line here: date, chunk, files changed.)
+
+- 2026-12-06: Q1 done. `modules/96-start-here.js` (removed the line that opened the block). Ran `test/start-here.test.js`: 7 pass, 1 skipped, 0 fail.
