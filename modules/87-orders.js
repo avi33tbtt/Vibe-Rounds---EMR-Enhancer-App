@@ -9,10 +9,10 @@ const ORD_PATH={stop:'stop',error:'entered-in-error'};
 const ORD_DONE={stop:'Order stopped.',error:'Order marked as entered in error.'};
 const ordReset=()=>{ORD.items=[];ORD.pid=null;ORD.msg='';ORD.loaded=false;ORD.err={};ORD.draft={};ORD.terms=[];ORD.chg=null;ORD.formErr=''};
 const ordTime=v=>escA(String(v||'').slice(0,16).replace('T',' '));
-function renderOrdersNav(){
-  const b=$('navOrders');if(!b)return;
-  const show=srvCan('orders:read');b.style.display=show?'':'none';
-  if(!show){ordReset();if(b.classList.contains('on'))document.querySelector('[data-t=case]').click()}
+function renderOrdersNav(){   // the tab is always shown; without sign-in or the right role the pane says what to do (chunk Q4)
+  if(!$('navOrders'))return;
+  if(!srvCan('orders:read'))ordReset();
+  renderOrders();
 }
 async function ordersLoad(){
   const pid=CASE&&CASE.patientId;
@@ -55,7 +55,7 @@ function ordBody(f){
 }
 function renderOrders(){
   const box=$('ordersBox');if(!box)return;
-  if(!srvCan('orders:read')){box.innerHTML='';return}
+  if(!srvCan('orders:read')){box.innerHTML=srvGate('orders, investigations and results');return}
   ordKeep();
   if(!CASE||!CASE.patientId){box.innerHTML='<div class="empty">Open a registered patient\'s case first (Patients tab). Orders belong to the patient, not to one case.</div>';return}
   const dis=ORD.busy?' disabled':'',w=srvCan('orders:write');

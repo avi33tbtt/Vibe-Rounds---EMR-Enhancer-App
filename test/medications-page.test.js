@@ -35,16 +35,17 @@ test('79-medications.js loads right after 78-allergies.js, before the inline scr
   }
   assert.ok(!/\son(click|change|input)=/i.test(mod), 'no inline handlers');
   assert.ok(!/localStorage|sessionStorage/.test(mod), 'no browser storage');
-  assert.match(raw, /id="navMedications"[^>]*display:none/);
+  assert.doesNotMatch(raw, /id="navMedications"[^>]*display:none/);
   assert.match(raw, /<div class="pane" id="medications">/);
 });
 
-test('the tab is hidden without medications:read; without a patient or permission no request is made; signing out clears the list', async () => {
+test('the tab is always shown; without medications:read the pane says to sign in; without a patient or permission no request is made; signing out clears the list', async () => {
   const calls = [];
   const w = await page(async (u) => { calls.push(u); return res(200, { medications: [P()] }); });
   calls.length = 0;   // the page's own start-up request (/api/me) is not ours
   as(w, 'v', ['cases:read']); w.eval('renderMedicationsNav()');
-  assert.equal(w.document.getElementById('navMedications').style.display, 'none');
+  assert.equal(w.document.getElementById('navMedications').style.display, '');
+  assert.match(w.document.getElementById('medicationsBox').innerHTML, /Your role cannot see medications/);
   await w.eval('medicationsLoad()'); assert.deepEqual(calls, []);
   as(w, 'v', ['medications:read']); w.eval('renderMedicationsNav()');
   assert.equal(w.document.getElementById('navMedications').style.display, '');
@@ -52,7 +53,7 @@ test('the tab is hidden without medications:read; without a patient or permissio
   assert.match(box(w), /Open a registered patient/);
   withCase(w, 7, null); await w.eval('medicationsLoad()'); assert.deepEqual(calls, ['/api/patients/7/medications']);
   assert.equal(w.eval('MEDH.items.length'), 1);
-  w.eval('Srv.user = null; renderMedicationsNav()'); assert.equal(w.eval('MEDH.items.length'), 0); assert.equal(w.eval('MEDH.loaded'), false);
+  w.eval('Srv.user = null; renderMedicationsNav()'); assert.match(w.document.getElementById('medicationsBox').innerHTML, /Sign in first/); assert.equal(w.eval('MEDH.items.length'), 0); assert.equal(w.eval('MEDH.loaded'), false);
 });
 
 test('the list shows status, start and who; escapes every text; failure and empty list do not crash', async () => {

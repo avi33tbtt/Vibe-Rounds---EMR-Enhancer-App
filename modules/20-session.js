@@ -17,4 +17,5 @@ async function api(method,path,body){
   }catch(e){return{status:0,body:{error:'offline',message:'Cannot reach the server.'}}}
 }
 const apiMsg=r=>r.body.message||(r.status===403?'Your role does not have permission for this action.':r.status===0?r.body.message:'Something went wrong ('+(r.body.error||r.status)+').');
+const srvGate=what=>`<div class="empty">${!Srv.user?'<b>Sign in first.</b> Go to the <b>Patients</b> tab and sign in (the demo users are admin1, doctor1, nurse1 and viewer1).':'<b>Your role cannot see '+what+'.</b> Ask an administrator for a role that can (admin, doctor, nurse or viewer).'} ${what[0].toUpperCase()+what.slice(1)} are kept on the server for a registered patient, so you also need to open a patient\'s case from the Patients tab.</div>`;
 const user=()=>Srv.user?String(Srv.user.username||''):'';   // signer, author and amender: the signed-in session only, never a typed field

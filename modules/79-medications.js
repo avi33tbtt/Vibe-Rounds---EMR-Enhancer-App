@@ -7,10 +7,10 @@ const MEDH_LBL={active:'active',stopped:'stopped',entered_in_error:'entered in e
 const MEDH_PATH={stop:'stop',error:'entered-in-error'};
 const MEDH_DONE={stop:'Medication stopped.',error:'Medication marked as entered in error.'};
 const medhReset=()=>{MEDH.items=[];MEDH.pid=null;MEDH.msg='';MEDH.loaded=false;MEDH.err={};MEDH.draft={};MEDH.formErr=''};
-function renderMedicationsNav(){
-  const b=$('navMedications');if(!b)return;
-  const show=srvCan('medications:read');b.style.display=show?'':'none';
-  if(!show){medhReset();if(b.classList.contains('on'))document.querySelector('[data-t=case]').click()}
+function renderMedicationsNav(){   // the tab is always shown; without sign-in or the right role the pane says what to do (chunk Q4)
+  if(!$('navMedications'))return;
+  if(!srvCan('medications:read'))medhReset();
+  renderMedications();
 }
 async function medicationsLoad(){
   const pid=CASE&&CASE.patientId;
@@ -24,7 +24,7 @@ async function medicationsLoad(){
 const medhKeep=()=>{[['mf_medication','medication'],['mf_dose','dose'],['mf_frequency','frequency'],['mf_start','start']].forEach(([i,k])=>{const e=$(i);if(e)MEDH.form[k]=e.value})};
 function renderMedications(){
   const box=$('medicationsBox');if(!box)return;
-  if(!srvCan('medications:read')){box.innerHTML='';return}
+  if(!srvCan('medications:read')){box.innerHTML=srvGate('medications');return}
   medhKeep();
   if(!CASE||!CASE.patientId){box.innerHTML='<div class="empty">Open a registered patient\'s case first (Patients tab). Medications belong to the patient, not to one case.</div>';return}
   const f=MEDH.form,dis=MEDH.busy?' disabled':'';

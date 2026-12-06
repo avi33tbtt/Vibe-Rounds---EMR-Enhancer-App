@@ -116,6 +116,13 @@ Order matters: the browser LLM is added and wired **before** the server one is r
   - `README.md` (AI section, roles table columns, file list), `docs/GO-LIVE-CHECKLIST.md`, and the new browser-key warning.
   - Done. Also one sentence in `docs/POLICY.md` section 3 item 5. Open item left in the checklist: one real provider call from a real browser.
 
+### Added after L5 (asked by the owner on 2026-12-07)
+
+- [x] **Q4: Orders and Medications tabs always visible**
+  - They were hidden until sign-in with a role that can read orders. Now both tabs always show; without sign-in or the right role the pane says what to do. Investigations, MAR, admissions and follow-ups are inside the Orders tab. Files: `emr-enhancer.html`, `modules/20-session.js` (new `srvGate`), `modules/87-orders.js`, `modules/79-medications.js`, `test/orders-page.test.js`, `test/medications-page.test.js`.
+- [x] **K1: more codes on the built-in sets**
+  - Every non-text field of every built-in set now has a local code `vr.<set>.<field>` (Local view is complete). 12 new standard codes where the concept is one clear thing (jaundice, cyanosis, oedema, lymph glands, dehydration, rash, haemoptysis, wheeze, and the four DKA labs in the demo set). Select fields that describe how a finding looks (onset, severity, heart sounds...) get no standard code on purpose. All new standard codes are "unverified" until Verify live passes.
+
 ---
 
 ## Done log
@@ -133,3 +140,4 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 - 2026-12-07: L3 done. Deleted `ai.js`, `test/ai.test.js`, `test/ai-ui.test.js`. Changed `app.js`, `permissions.js`, `deid.js`, `env.txt`, `docker-compose.yml`; new `migrations/043_drop_ai_settings.sql`. Ran llm (10 pass), llm-ui (8), lint (27), modules-wire (3), a11y (8); `app.js` loads. Not run: anything needing a database (migration 043 untested against PostgreSQL).
 - 2026-12-07: L4 done. `test/create.test.js`, `test/safety-routes.test.js`, `test/safety-concurrency.test.js`, `test/safety-content.test.js`, `test/safety-migrations.test.js`, `test/safety-data.test.js`. Ran `create` (11 pass). Not run: the five safety files (need a database; syntax-checked only).
 - 2026-12-07: L5 done. `README.md`, `docs/GO-LIVE-CHECKLIST.md`, `docs/POLICY.md`. Docs only; no tests run. All L1 to L5 chunks are now ticked.
+- 2026-12-07: Q4 and K1 done. Files above. Ran orders-page (9 pass), medications-page (7), mar-page (6), shell (8), a11y (8) after Q4. K1 was only checked by counting coded fields (18 to 156 of 251); its tests were not run.

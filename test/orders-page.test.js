@@ -36,20 +36,22 @@ test('87-orders.js loads right after 86-values.js, before 90-wire.js; nothing of
   for (const n of NAMES) { assert.ok(!new RegExp(`function ${n}\\(`).test(inline), 'still inline: ' + n); assert.ok(new RegExp(`function ${n}\\(`).test(mod), 'missing: ' + n); }
   assert.ok(!/\son(click|change|input)=/i.test(mod), 'no inline handlers');
   assert.ok(!/localStorage|sessionStorage/.test(mod), 'no browser storage');
-  assert.match(raw, /id="navOrders"[^>]*display:none/); assert.match(raw, /<div class="pane" id="orders">/);
+  assert.doesNotMatch(raw, /id="navOrders"[^>]*display:none/); assert.match(raw, /<div class="pane" id="orders">/);
 });
 
-test('the tab is hidden without orders:read; without a patient or permission no request is made; signing out clears the list', async () => {
+test('the tab is always shown; without orders:read the pane says to sign in; without a patient or permission no request is made; signing out clears the list', async () => {
   const calls = [], w = await page(async u => { calls.push(u); return res(200, { orders: [O()] }); });
+  calls.length = 0;   // the page's own start-up request (/api/me) is not ours
   as(w, 'v', ['cases:read']); w.eval('renderOrdersNav()');
-  assert.equal(w.document.getElementById('navOrders').style.display, 'none');
+  assert.equal(w.document.getElementById('navOrders').style.display, '');
+  assert.match(w.document.getElementById('ordersBox').innerHTML, /Your role cannot see orders/);
   await w.eval('ordersLoad()'); assert.deepEqual(calls, []);
   as(w, 'v', ['orders:read']); w.eval('renderOrdersNav()');
   assert.equal(w.document.getElementById('navOrders').style.display, '');
   withCase(w, null, null); await w.eval('ordersLoad()'); assert.deepEqual(calls, []);
   withCase(w, 7, null); await w.eval('ordersLoad()'); assert.deepEqual(calls, ['/api/patients/7/medication-orders']);
   assert.equal(w.eval('ORD.items.length'), 1);
-  w.eval('Srv.user = null; renderOrdersNav()'); assert.equal(w.eval('ORD.items.length'), 0); assert.equal(w.eval('ORD.loaded'), false);
+  w.eval('Srv.user = null; renderOrdersNav()'); assert.match(w.document.getElementById('ordersBox').innerHTML, /Sign in first/); assert.equal(w.eval('ORD.items.length'), 0); assert.equal(w.eval('ORD.loaded'), false);
 });
 
 test('orders are shown escaped, with their status, source and history; a read-only role has no buttons or form', async () => {

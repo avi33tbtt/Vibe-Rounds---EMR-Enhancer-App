@@ -198,8 +198,8 @@ header nav button{flex:none;white-space:nowrap}
     <button data-t="notes">Notes</button>
     <button data-t="problems" id="navProblems" style="display:none">Problems</button>
     <button data-t="allergies" id="navAllergies" style="display:none">Allergies</button>
-    <button data-t="medications" id="navMedications" style="display:none">Medications</button>
-    <button data-t="orders" id="navOrders" style="display:none">Orders</button>
+    <button data-t="medications" id="navMedications">Medications</button>
+    <button data-t="orders" id="navOrders">Orders</button>
     <button data-t="timeline" id="navTimeline" style="display:none">Timeline</button>
     <button data-t="longitudinal" id="navLongitudinal" style="display:none">Longitudinal</button>
     <button class="sep" data-t="cases">Cases</button>
@@ -998,6 +998,32 @@ BUILTIN.push(...COMPLAINT_SETS);   // R1a: OPD complaint sets (modules/52-compla
 BUILTIN.push(...EXAM_SETS);   // R1d: examination sets (modules/56-exam.js)
 BUILTIN.push(...AP_SETS);   // R1e: assessment and plan set (modules/58-assessment.js)
 [...BUILTIN,DEMO_SNAKE,DEMO_DKA].forEach(migrateSet);
+/* Chunk K1: more codes on the built-in sets.
+   1. Standard codes only where the field is one clear clinical concept AND the concept is well known. They stay "unverified" until Verify live passes.
+      Select fields that record how a finding looks (onset, severity, heart sounds...) are not one concept, so they get no standard code.
+   2. Every field that is not free text gets a local code, vr.<set>.<field>, so the "Local codes" view is complete. Local codes are never exported as FHIR Coding. */
+const STD_CODES={
+  'ex_general.exg_icterus':['snomed','18165001','Jaundice'],
+  'ex_general.exg_cyan':['snomed','3415004','Cyanosis'],
+  'ex_general.exg_oedema':['snomed','267038008','Edema'],
+  'ex_general.exg_nodes':['snomed','30746006','Lymphadenopathy'],
+  'ex_general.exg_hydr':['snomed','34095006','Dehydration'],
+  'cc_fever.fev_rash':['snomed','271807003','Eruption of skin'],
+  'cc_cough.cgh_blood':['snomed','66857006','Hemoptysis'],
+  'cc_cough.cgh_wheeze':['snomed','56018004','Wheezing'],
+  'gen_dka.glu':['loinc','2339-0','Glucose [Mass/volume] in Blood'],
+  'gen_dka.ph':['loinc','2746-6','pH of Venous blood'],
+  'gen_dka.hco3':['loinc','1963-8','Bicarbonate [Moles/volume] in Serum or Plasma'],
+  'gen_dka.k':['loinc','2823-3','Potassium [Moles/volume] in Serum or Plasma']
+};
+[...BUILTIN,DEMO_SNAKE,DEMO_DKA].forEach(set=>set.fields.forEach(f=>{
+  const c=STD_CODES[set.id+'.'+f.id];
+  if(c&&!(f.bindings||[]).some(b=>b.system===c[0]))f.bindings=[...(f.bindings||[]),{system:c[0],code:c[1],display:c[2]}];
+}));
+BUILTIN.forEach(set=>set.fields.forEach(f=>{
+  const has=(f.bindings||[]).some(b=>b.system==='local'),textOnly=f.type==='text'||(f.codingPolicy&&f.codingPolicy.mode==='skip');
+  if(!has&&!textOnly)f.bindings=[...(f.bindings||[]),{system:'local',code:'vr.'+set.id.replace(/_/g,'-')+'.'+f.id.replace(/_/g,'-'),display:f.label}];
+}));
 
 /* The AI system prompts and the call live in modules/91-llm.js; the page only sends a whitelisted payload, after the person confirms it. */
 
