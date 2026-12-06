@@ -37,8 +37,6 @@ const PERMS = {
   'ccis:import':       ['admin', 'doctor'],   // import a CCIS run record made from an envelope exported for the same case (DM2a)
   'ccis:read':         ['admin', 'doctor', 'nurse', 'viewer'],   // see imported run records and who acknowledged them
   'ccis:ack':          ['admin', 'doctor'],   // acknowledge that a run was seen; not an approval of its result
-  'ai:use':            ['admin', 'doctor'],   // draft / rank element sets with the server-side AI
-  'ai:admin':          ['admin'],             // the AI on/off switch, model and request limits
 };
 const can = (role, perm) => (PERMS[perm] || []).includes(role);
 const permsFor = role => Object.keys(PERMS).filter(p => can(role, p));

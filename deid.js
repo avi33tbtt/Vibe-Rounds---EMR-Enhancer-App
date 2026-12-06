@@ -51,10 +51,6 @@ function buildKnown(rows) {
     count: rows.length,
   };
 }
-async function loadKnown(db) {
-  const { rows } = await db.query('SELECT name, mrn FROM patients ORDER BY id LIMIT 50000');
-  return buildKnown(rows);
-}
 
 // Returns { text, counts } where counts is { kind: n }.
 function scrub(input, known, counts = {}) {
@@ -68,5 +64,5 @@ function scrub(input, known, counts = {}) {
   return { text: t.replace(/\s+/g, ' ').trim(), counts };
 }
 
-return { scrub, buildKnown, loadKnown };
+return { scrub, buildKnown };
 });

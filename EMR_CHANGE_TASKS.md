@@ -101,12 +101,13 @@ Order matters: the browser LLM is added and wired **before** the server one is r
   - `modules/20-session.js`, `modules/40-patients.js`: adjust the `aiRefresh()` / `applyAiState()` calls.
   - AI no longer needs sign-in or a role.
   - Done. The panel is a collapsible "AI settings (OpenRouter)" (provider, model, key, Clear key) inside Settings; provider, model and key live in `localStorage` under `vr_llm`; the demo choice stays in `vr_set`. AI is "on" when a valid key and model are saved. The preview dialog now says the request is sent from this browser. Names and MRNs of loaded patients and local cases are fed to the de-identifier. `aiRefresh` is removed (nothing to ask a server); `modules/40-patients.js` no longer calls it. `modules/20-session.js` needed no change. Generate with Demo mode on works with no key. The old `test/ai-ui.test.js` (server AI) will fail until L3 deletes it.
-- [ ] **L3: remove the server-side LLM**
+- [x] **L3: remove the server-side LLM**
   - Delete `ai.js`, `test/ai.test.js`, `test/ai-ui.test.js`.
   - `app.js`: remove `require('./ai')` and `mountAi(...)`. `permissions.js`: remove `ai:use`, `ai:admin`.
   - New migration `043_drop_ai_settings.sql` drops `ai_settings` (never edit 004 or 005).
   - `env.txt`: remove the `AI_*` block. `docker-compose.yml`: fix the `AI_*` comment.
   - `deid.js`: remove `loadKnown(db)`.
+  - Done. Also removed the now-unused `opts` AI hooks with `mountAi`. `test/create.test.js` still requires `../ai` for `genPrompt` and the safety tests still expect the AI routes and table: both are fixed in L4, so those files fail until then.
 - [ ] **L4: update the server tests**
   - `test/safety-routes.test.js`, `safety-concurrency.test.js`, `safety-content.test.js`, `safety-migrations.test.js`, `safety-data.test.js`, `create.test.js`.
   - Run only these files.
@@ -127,3 +128,4 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 - 2026-12-07: V2 done. `app.js`, `env.txt`, `emr-enhancer.html`, `modules/90-wire.js`, `test/codes.test.js`, new `test/tx-host.test.js`. Ran codes (16 pass), tx-host (2), a11y, create, modules-wire, shell. Not run: `test/safety-csp.test.js` (needs a database).
 - 2026-12-07: L1 and Q3 done (this zip also contains V2, in case the V2 zip was not pushed). New `modules/91-llm.js`, `test/llm.test.js`; changed `deid.js`, `app.js`, `emr-enhancer.html`, `test/html.js`, `test/modules-wire.test.js`, `test/safety-csp.test.js`, `test/shell.test.js`, `test/tx-host.test.js`, plus the V2 files. Ran llm (10 pass), tx-host (2), modules-wire (3), shell (8), start-here (7), tour (5), a11y (8), banner (3), lint (27), codes (16). Not run: `safety-csp.test.js` (needs a database; its two connect-src expectations were updated by hand).
 - 2026-12-07: L2 done. `emr-enhancer.html`, `modules/90-wire.js` (new `clearAiKey` action), `modules/40-patients.js`, new `test/llm-ui.test.js`. Ran llm-ui (8 pass), llm (10), modules-wire (3), a11y (8), shell (8), start-here (7), codes (16), create (11), tx-host (2), banner (3), tour (5). Not run: `ai-ui.test.js` and `ai.test.js` (need a database and the server AI; both are deleted in L3).
+- 2026-12-07: L3 done. Deleted `ai.js`, `test/ai.test.js`, `test/ai-ui.test.js`. Changed `app.js`, `permissions.js`, `deid.js`, `env.txt`, `docker-compose.yml`; new `migrations/043_drop_ai_settings.sql`. Ran llm (10 pass), llm-ui (8), lint (27), modules-wire (3), a11y (8); `app.js` loads. Not run: anything needing a database (migration 043 untested against PostgreSQL).

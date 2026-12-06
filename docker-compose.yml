@@ -54,7 +54,7 @@ services:
     build: .
     image: emr-enhancer
     restart: unless-stopped
-    env_file: .env      # AI_* keys, SEED_PASSWORD, TX_HOST (the lines below override the database and network settings)
+    env_file: .env      # SEED_PASSWORD, TX_HOST (the lines below override the database and network settings)
     environment:
       DATABASE_URL: postgres://emr_app:${EMR_APP_PASSWORD:-}@db:5432/${POSTGRES_DB}?sslmode=disable
       MIGRATE_DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
