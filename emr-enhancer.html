@@ -732,7 +732,7 @@ function bst(b){
   const d=codes()[ck(b)];
   return d&&(!b.display||displayMatch(b.display,d))?'verified':'unverified';
 }
-const st=f=>{const bs=shownB(f);if(!bs.length)return'missing';return bs.every(b=>bst(b)==='verified')?'verified':'unverified'};
+const st=f=>{const bs=shownB(f);if(!bs.length)return isTextOnly(f)?'text only':'missing';return bs.every(b=>bst(b)==='verified')?'verified':'unverified'};
 function roleWarn(f,b){
   const sys=csBy(b.system);if(!sys)return'Unknown code system';if(sys.enabled===false)return sys.label+' is turned off';
   const k=FKIND[f.type]||'text';return sys.roles.includes(k)?'':`${sys.label} is not usually used for ${k} fields (warning only)`;
@@ -740,7 +740,9 @@ function roleWarn(f,b){
 const fhirCoding=b=>({system:SYSU[b.system],code:b.code,display:b.display||codes()[ck(b)]});
 /* Only verified bindings become FHIR Coding; unverified, local and no-verifier bindings never do. */
 const exportCodings=f=>{const seen=new Set();return shownB(f).filter(b=>bst(b)==='verified').filter(b=>!seen.has(ck(b))&&seen.add(ck(b))).map(fhirCoding)};
-const COL={verified:'--g',unverified:'--a',missing:'--r'};
+const COL={verified:'--g',unverified:'--a',missing:'--r','text only':'--mu'};
+/* Free-text fields (and fields deliberately skipped) are not expected to carry a code, so they do not count as missing. */
+const isTextOnly=f=>!!f&&!bnds(f).length&&((f.codingPolicy&&f.codingPolicy.mode==='skip')||f.type==='text');
 
 /* Terminology layer — independent of FHIR */
 const MM=(()=>{try{return JSON.parse(localStorage.getItem('vr_mm')||'{}')}catch(e){return{}}})();
@@ -1473,21 +1475,21 @@ function renderLib(){
 function codesUI(){
   const cm=$('codeMode');if(cm)cm.value=CFG.codeMode==='local'?'local':'standard';
   if(!CASE.applied.length){$('codeSum').textContent='Apply sets first.';$('codeTab').innerHTML='';return}
-  const n={verified:0,unverified:0,missing:0};let rows='';
+  const n={verified:0,unverified:0,missing:0,'text only':0};let rows='';
   CASE.applied.forEach(a=>{
     const s=resolve(a);if(!s||!s.fields)return;
     s.fields.forEach(f=>{
       const bs=shownB(f);
       (bs.length?bs:[null]).forEach((c,i)=>{
-        const t=c?bst(c):'missing';n[t]++;
+        const t=c?bst(c):(isTextOnly(f)?'text only':'missing');n[t]++;
         const sys=c&&csBy(c.system),rw=c?roleWarn(f,c):'';
-        rows+=`<tr><td>${i?'':escA(s.title)}</td><td>${i?'':escA(f.label)}</td><td>${c?escA((sys?sys.label:c.system)+' '+c.code):''}</td><td>${escA(c?.display||'')}${c&&MM[ck(c)]?` <span style="color:var(--a)">⚠ server: ${escA(MM[ck(c)])}</span>`:''}${rw?` <span class="gen-warn">${escA(rw)}</span>`:''}${c&&sys&&!sys.verifier&&sys.enabled!==false?' <span class="mu">(no verifier)</span>':''}</td>
+        rows+=`<tr><td>${i?'':escA(s.title)}</td><td>${i?'':escA(f.label)}</td><td>${c?escA((sys?sys.label:c.system)+' '+c.code):(t==='text only'?'<span class="mu">text only, no code expected</span>':'<span class="mu">no code yet</span>')}</td><td>${escA(c?.display||'')}${c&&MM[ck(c)]?` <span style="color:var(--a)">⚠ server: ${escA(MM[ck(c)])}</span>`:''}${rw?` <span class="gen-warn">${escA(rw)}</span>`:''}${c&&sys&&!sys.verifier&&sys.enabled!==false?' <span class="mu">(no verifier)</span>':''}</td>
         <td><span class="bd" style="background:var(${COL[t]})">${t}</span></td></tr>`;
       });
     });
   });
   const tot=n.verified+n.unverified+n.missing;
-  $('codeSum').innerHTML=`Ontology binding: <b>${tot?Math.round(100*n.verified/tot):0}%</b> verified (${n.verified}/${tot}) · ${n.unverified} unverified · ${n.missing} missing`;
+  $('codeSum').innerHTML=`Ontology binding: <b>${tot?Math.round(100*n.verified/tot):0}%</b> verified (${n.verified}/${tot}) · ${n.unverified} unverified · ${n.missing} field(s) with no code yet · ${n['text only']} text-only field(s), no code expected`;
   $('codeTab').innerHTML=`<table class="ctab"><tr><th>Set</th><th>Field</th><th>Code</th><th>Display</th><th>Status</th></tr>${rows}</table>`;
 }
 function addCode(){

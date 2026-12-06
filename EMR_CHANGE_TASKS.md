@@ -59,10 +59,11 @@ Order matters: the browser LLM is added and wired **before** the server one is r
   - Same pattern as C1: every field gets a standard binding and a `vr.*` local binding.
   - Done for 9 fields (dm_type, dm_hypo, ckd_stage, egfr, creat, dka_glu, dka_ph, dka_hco3, dka_k). Left uncoded on purpose, because I was not sure of the concept: duration, regimen, complications, aetiology, diet, all foot-ulcer fields, DKA times, all snake fields. Add codes later only if you give or confirm them.
   - Same file: dm_ctx, ckd_ctx, foot_ulcer, dka_ctx, snake_ctx (LOINC for labs such as creatinine, eGFR, pH, bicarbonate, potassium; SNOMED CT only where I am sure of the concept).
-- [ ] **C3: text-only fields and a clearer Codes table**
+- [x] **C3: text-only fields and a clearer Codes table**
   - Mark free-text fields (history, plan, notes) as "text only, no code expected" so they stop counting as missing.
   - `codesUI()`: show "no code yet" instead of empty cells; summary says how many fields have no code.
   - Also check the OPD, IPD, complaint, exam and assessment sets (`modules/52-complaints.js`, `56-exam.js`, `58-assessment.js`).
+  - Done as a rule, not a data edit: a field is "text only" when its type is text (or it is marked skip) and it has no code. That covers all the sets above. Their select, number, boolean and datetime fields have no codes and now show "no code yet"; coding them is not in the plan.
 
 ### Verify live (fix 3b)
 
@@ -106,3 +107,4 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 - 2026-12-06: Q1 done. `modules/96-start-here.js` (removed the line that opened the block). Ran `test/start-here.test.js`: 7 pass, 1 skipped, 0 fail.
 - 2026-12-07: C1 done (with code-mode switch). `emr-enhancer.html`, `modules/90-wire.js`, `test/codes.test.js`, `DECISIONS.md`. Ran `test/codes.test.js` (11 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass). Not run: `test/bind-demo-codes.test.js` (needs a database).
 - 2026-12-07: C2 done. `emr-enhancer.html`, `test/codes.test.js`. Ran `test/codes.test.js` (12 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass).
+- 2026-12-07: C3 done. `emr-enhancer.html`, `test/codes.test.js`. Ran `test/codes.test.js` (13 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass).

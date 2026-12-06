@@ -81,6 +81,21 @@ test('disease sets carry a standard and a local binding on the fields with a sur
   assert.deepEqual(p.errors, []);
 });
 
+test('free-text fields are "text only", not missing; empty cells say "no code yet" (chunk C3)', () => {
+  const p = page();
+  p.ev("applySet('basic_emr');applySet('urine_io');codesUI()");
+  const sum = p.w.document.getElementById('codeSum').textContent;
+  const tab = p.w.document.getElementById('codeTab').textContent;
+  assert.match(tab, /text only, no code expected/);
+  assert.match(tab, /no code yet/);
+  assert.match(sum, /6 text-only field\(s\)|[1-9]\d* text-only field\(s\)/);
+  assert.equal(p.ev("st(BUILTIN.find(s=>s.id==='basic_emr').fields[0])"), 'text only');
+  assert.equal(p.ev("st(BUILTIN.find(s=>s.id==='urine_io').fields[0])"), 'missing');
+  assert.equal(p.ev("isTextOnly({id:'x',type:'text',bindings:[{system:'local',code:'a'}]})"), false);
+  assert.equal(p.ev("isTextOnly({id:'x',type:'number',codingPolicy:{mode:'skip'}})"), true);
+  assert.deepEqual(p.errors, []);
+});
+
 test('migration of stored data: single coding becomes a one-item list; nothing is lost; idempotent; original backed up', () => {
   const old = {
     cases: [], customs: [{
