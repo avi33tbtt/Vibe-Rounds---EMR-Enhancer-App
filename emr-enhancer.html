@@ -105,6 +105,7 @@ button.b:hover{filter:brightness(1.08)}
 button.b.sec{background:transparent;color:var(--ac);border:1px solid var(--ac)}
 button.b.sm{padding:4px 10px;font-size:12px}
 button.b:disabled{opacity:.55;cursor:not-allowed}
+.cd-body[hidden]{display:none}
 .cd{background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:12px 14px;margin:10px 0}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);color:var(--fg);padding:4px 10px;border-radius:99px;font-size:12px;margin:3px}
 .chip button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
@@ -363,6 +364,10 @@ header nav button{flex:none;white-space:nowrap}
       </div>
       <div id="formArea">
         <div class="empty" id="formEmpty"><b>Start the consult:</b> <button class="b sm" data-act="applySet" data-arg="pw_opd">OPD consultation</button> <button class="b sm" data-act="applySet" data-arg="pw_ipd">IPD admission</button><div class="mu" style="margin-top:8px">Or apply another pathway, generate a context, or add question sets.</div></div>
+        <div class="flex" id="formTools" style="display:none;justify-content:flex-end;gap:6px;margin:6px 0">
+          <button class="b sec sm" data-act="cardAllHide">Hide all</button>
+          <button class="b sec sm" data-act="cardAllShow">Show all</button>
+        </div>
         <div id="forms"></div>
       </div>
     </div>
@@ -662,6 +667,7 @@ header nav button{flex:none;white-space:nowrap}
 <script src="modules/91-llm.js"></script>
 <script src="modules/91-packages.js"></script>
 <script src="modules/92-pathway-form.js"></script>
+<script src="modules/92-fold-cards.js"></script>
 <script src="modules/93-glossary.js"></script>
 <script src="modules/94-plain-errors.js"></script>
 <script src="modules/95-shell-model.js"></script>
@@ -1510,21 +1516,21 @@ function formCard(a){   // one applied set as a card (D11: also used by pathway-
     const s=resolve(a);if(!s||!s.fields)return'';let html='';
     html+=`<div class="cd"><div class="flex" style="justify-content:space-between">
       <h3 style="margin:0">${escA(s.title)} <span class="kind ${escA(s.kind)}">${escA(s.kind)}</span>${s.generated?' <span class="mu">generated</span>':''}${sdcBadge(s)}${uncodedBadge(s)}</h3>
-      <button class="b sec sm" data-act="removeSet" data-arg="${escA(s.id)}">Remove</button></div>
-      <div class="mu" style="margin-bottom:8px">${escA(s.desc||'')}${a.fromPathway?' · via pathway'+(a.fromPathwayTitle?' '+escA(a.fromPathwayTitle):'')+(a.fromPathwayVersion?' v'+Number(a.fromPathwayVersion):''):''}${verNote(a)}</div>`;
+      <div class="flex" style="gap:6px">${cardToggleBtn(s.id)}<button class="b sec sm" data-act="removeSet" data-arg="${escA(s.id)}">Remove</button></div></div>
+      ${cardBodyOpen(s.id)}<div class="mu" style="margin-bottom:8px">${escA(s.desc||'')}${a.fromPathway?' · via pathway'+(a.fromPathwayTitle?' '+escA(a.fromPathwayTitle):'')+(a.fromPathwayVersion?' v'+Number(a.fromPathwayVersion):''):''}${verNote(a)}</div>`;
     let hid=0,qh=0;
     s.fields.forEach(f=>{if(adaptHidden(s,f,a)){hid++;return}if(modeHidden(s,f,a)){qh++;return}html+=fieldHTML(f,a)});   // R1f: Quick mode leaves recorded and unlisted-set questions alone (modules/59-mode.js)
-    html+=adaptNote(hid)+modeNote(qh)+`</div>`;   // R1c: follow-up questions held back until an earlier answer asks for them
+    html+=adaptNote(hid)+modeNote(qh)+`</div></div>`;   // R1c: follow-up questions held back until an earlier answer asks for them
     return html;
 }
 function renderForms(){
   const area=$('forms'),empty=$('formEmpty');
-  if(!CASE.applied.length){area.innerHTML='';empty.style.display='block';return}
+  if(!CASE.applied.length){area.innerHTML='';empty.style.display='block';cardTools();return}
   empty.style.display='none';
   let html=srvCase()&&CASE.obsCut?'<div class="note">Only the oldest 500 entries of this case were loaded here. Newer values may be missing from this screen.</div>':'';
-  const pf=pfRender();if(pf!==null){area.innerHTML=html+pf;return}   // D11: one package pathway with a layout
+  const pf=pfRender();if(pf!==null){area.innerHTML=html+pf;cardTools();return}   // D11: one package pathway with a layout
   CASE.applied.forEach(a=>{html+=formCard(a)});
-  area.innerHTML=html;
+  area.innerHTML=html;cardTools();
 }
 function renderLib(){
   renderLibSrv();

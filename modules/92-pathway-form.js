@@ -28,7 +28,7 @@ function pfSource(){   // the one pathway (slug and version) that placed this ca
   return pw?{pw,from}:null;
 }
 function pfElement(it,pinOf,placed,by){
-  const a=pinOf[it.set],s=resolve(a);let hid=0,qh=0,h=`<div class="mu" style="margin:6px 0"><b>${escA(it.title)}</b> · via pathway</div>`;
+  const a=pinOf[it.set],s=resolve(a);let hid=0,qh=0,h=`<div class="flex" style="justify-content:space-between;align-items:center;margin:6px 0"><div class="mu"><b>${escA(it.title)}</b> · via pathway</div>${cardToggleBtn(it.set)}</div>${cardBodyOpen(it.set)}`;
   it.fields.forEach(pf=>{
     const f=s.fields.find(x=>x.id===pf.id);if(!f)return;   // the full field (required, repeat, rationale) comes from the pinned definition
     if(adaptHidden(s,f,a)){hid++;return}if(modeHidden(s,f,a)){qh++;return}
@@ -36,7 +36,7 @@ function pfElement(it,pinOf,placed,by){
     const u=by[it.set+'\u0000'+f.id];if(u)h+=`<div class="mu">Also used by: ${u.map(escA).join(', ')}</div>`;   // D13: the other sets that share this concept
   });
   placed.add(it.set);
-  return[it.title,h+adaptNote(hid)+modeNote(qh)];
+  return[it.title,h+adaptNote(hid)+modeNote(qh)+'</div>'];
 }
 function pfSection(it){
   if(it.tab===null)return['Care episode','<div class="mu">Care episode: the layout marks a place here; the EMR has no separate area for it.</div>'];
