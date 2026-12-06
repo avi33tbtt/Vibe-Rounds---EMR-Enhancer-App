@@ -1,13 +1,12 @@
 // R0c-1: sign-in display, patients tab and encounters (case screen), moved unchanged from the inline script.
 // Only function declarations: nothing runs at load. They call page functions (renderAll, toast, ptOpenCaseSrv...) when used.
 function renderWho(){
-  if(!Srv.user)Object.assign(AI,{on:false,configured:false,canUse:false,admin:null,left:null});
   $('who').innerHTML=Srv.user?`${escA(Srv.user.username)} (${escA(EMR_ROLES.label(Srv.user.role))}) <a href="#" data-act="srvLogout">Sign out</a>`:'Not signed in';
   renderBanner();renderEncounter();renderCases();renderSrvCase();applyAiState();renderAiPanel();renderNotes();renderReviewNav();renderTermsNav();renderProblemsNav();renderAllergiesNav();renderMedicationsNav();renderOrdersNav();renderReconcile();renderInvest();renderAbnormal();renderReferrals();renderProcedures();renderAdmissions();renderMar();renderTimelineNav();renderLongitudinalNav();renderBundlesNav();renderVers();
 }
 async function srvInit(){
   const r=await api('GET','/api/me');
-  if(r.status===200){Srv.user=r.body.user;storeEnter();await libLoad();await loadLinkedAll();await aiRefresh()}
+  if(r.status===200){Srv.user=r.body.user;storeEnter();await libLoad();await loadLinkedAll()}
   renderWho();
 }
 async function loadLinkedAll(){
@@ -25,7 +24,7 @@ async function srvLogin(){
   const r=await api('POST','/api/login',{username:$('lg_u').value.trim(),password:$('lg_p').value});
   $('lg_p').value='';
   if(r.status!==200){$('lg_err').textContent=r.status===401?'Wrong username or password.':apiMsg(r);return}
-  Srv.user=r.body.user;storeEnter();await libLoad();await loadLinkedAll();await aiRefresh();renderWho();ptShow();document.querySelector('[data-t=patients]').click();
+  Srv.user=r.body.user;storeEnter();await libLoad();await loadLinkedAll();renderWho();ptShow();document.querySelector('[data-t=patients]').click();
 }
 async function srvLogout(){await storeFlush();await api('POST','/api/logout');Srv.user=null;Srv.pts={};storeLeave();renderWho();ptShow()}
 

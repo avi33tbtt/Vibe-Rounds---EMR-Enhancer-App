@@ -25,6 +25,7 @@ const ACT={
   saveGenerated:()=>saveGenerated(),
   savePatient:()=>savePatient(),
   saveSet:()=>saveSet(),
+  clearAiKey:()=>clearAiKey(),
   srvLogin:()=>srvLogin(),
   suggest:()=>suggest(),
   tg:(el,e,a)=>tg(a),

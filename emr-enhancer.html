@@ -217,7 +217,7 @@ header nav button{flex:none;white-space:nowrap}
 
 <dialog id="aiDlg">
   <b>Review before sending to the AI provider</b>
-  <div class="mu" style="margin:4px 0">The server will send exactly this request to the AI provider, and nothing else. The server adds its own API key; it is never shown here and never reaches this browser. Synthetic data only.</div>
+  <div class="mu" style="margin:4px 0">This browser will send exactly this request to the AI provider, and nothing else. Your API key is added when it is sent; it is never shown here. Synthetic data only.</div>
   <pre class="raw" id="aiDlgBody"></pre>
   <form method="dialog" class="flex" style="justify-content:flex-end;margin-top:8px">
     <button class="b sec sm" value="cancel">Cancel</button>
@@ -228,19 +228,19 @@ header nav button{flex:none;white-space:nowrap}
 <div id="setPanel" class="cd">
   <b>AI</b>
   <div class="note" id="aiStatus"></div>
-  <div id="aiAdmin" style="display:none">
-    <label style="display:flex;align-items:center;gap:8px;font-weight:600">
-      <input type="checkbox" id="aiOn" style="width:auto"> Enable AI on this server (off by default)
-    </label>
-    <label for="aiModel">Model (optional; leave empty to use the server's AI_MODEL)</label>
-    <input id="aiModel" maxlength="100">
-    <label for="aiHourly">Requests per user per hour</label>
-    <input id="aiHourly" type="number" min="1" max="500">
-    <label for="aiDaily">Requests per day, all users</label>
-    <input id="aiDaily" type="number" min="1" max="5000">
-    <div class="note">Only an administrator sees these. The provider and its key are set on the server (AI_PROVIDER, AI_API_KEY), not here.</div>
-  </div>
-  <div class="note">When AI is off, nothing is ever sent to an AI provider and the AI buttons are disabled. When it is on, every call first shows you the exact request, with identifying details removed, and is sent by the server only after you click Send. The request holds only: primary diagnosis, titles/ids of library items, and your optional instructions. Never patient name, MRN, age, sex, dates, entered values, narrative or notes. The provider key is held by the server only.</div>
+  <details id="aiSettings">
+    <summary style="cursor:pointer;font-weight:600">AI settings (OpenRouter)</summary>
+    <label for="aiProvider">Provider</label>
+    <select id="aiProvider"><option value="openrouter">OpenRouter</option><option value="anthropic">Anthropic (direct)</option></select>
+    <label for="aiModel">Model</label>
+    <input id="aiModel" maxlength="100" autocomplete="off" placeholder="e.g. anthropic/claude-sonnet-4.5">
+    <label for="aiKey">API key</label>
+    <input id="aiKey" type="password" maxlength="300" autocomplete="off" spellcheck="false" placeholder="paste a key; leave empty to keep the saved one">
+    <div class="note" id="aiKeyNote"></div>
+    <div class="flex"><button class="b sec sm" data-act="clearAiKey">Clear key</button></div>
+    <div class="note"><b>The key is stored in this browser (localStorage) and sent only to the provider.</b> Anyone using this browser profile can read it. Use a key with a spend limit, and clear it on a shared computer.</div>
+  </details>
+  <div class="note">When no key is saved, nothing is ever sent to an AI provider and the AI buttons are disabled. When a key is saved, every call first shows you the exact request, with identifying details removed, and is sent from this browser only after you click Send. The request holds only: primary diagnosis, titles/ids of library items, and your optional instructions. Never patient name, MRN, age, sex, dates, entered values, narrative or notes. AI does not need sign-in.</div>
   <label style="display:flex;align-items:center;gap:8px;font-weight:500">
     <input type="checkbox" id="demo" style="width:auto"> Demo mode (no AI call — snake / DKA only)
   </label>
@@ -675,21 +675,26 @@ header nav button{flex:none;white-space:nowrap}
 <script>
 
 /* Settings */
-/* Only the demo-mode choice is kept in this browser. The AI provider, model and key are server-side (chunk 04b). */
+/* Settings: the demo-mode choice (vr_set) and the AI provider, model and key (vr_llm) are kept in this browser (chunk L2). */
 function demoPref(){try{const d=JSON.parse(localStorage.getItem('vr_set')||'{}').d;return typeof d==='boolean'?d:null}catch(e){return null}}
-function purgeLegacyAiSettings(){   // older versions stored provider, model and API key here: remove them
+function purgeLegacyAiSettings(){   // older versions stored provider, model and API key inside vr_set: move nothing, keep only the demo choice
   try{const raw=localStorage.getItem('vr_set');if(raw===null)return;const d=demoPref();localStorage.setItem('vr_set',JSON.stringify(d===null?{}:{d}))}
   catch(e){try{localStorage.removeItem('vr_set')}catch(_){}}
 }
-const demoOn=()=>{const d=demoPref();return d===null?!AI.configured:d};
-function loadSet(){purgeLegacyAiSettings();$('demo').checked=demoOn()}
-async function saveSet(){
+const demoOn=()=>{const d=demoPref();return d===null?!aiEnabled():d};
+function loadSet(){purgeLegacyAiSettings();aiLoad();$('demo').checked=demoOn()}
+function saveSet(){
   try{localStorage.setItem('vr_set',JSON.stringify({d:$('demo').checked}))}catch(e){}
-  if(AI.admin){
-    const r=await api('PUT','/api/ai/settings',{enabled:$('aiOn').checked,model:$('aiModel').value.trim(),hourlyLimitPerUser:Number($('aiHourly').value),dailyLimitTotal:Number($('aiDaily').value)});
-    if(r.status!==200){toast(apiMsg(r));return}
-  }
-  await aiRefresh();tg('setPanel');toast('Settings saved');
+  const key=$('aiKey').value.trim();
+  const next={provider:$('aiProvider').value,model:$('aiModel').value.trim(),key:key||AI.key};
+  const ok=aiSave(next);
+  $('aiKey').value='';
+  renderAiPanel();applyAiState();tg('setPanel');
+  toast(ok?'Settings saved':'Settings saved for this tab only — this browser would not store them');
+}
+function clearAiKey(){
+  AI.key='';aiSave({provider:AI.provider,model:AI.model,key:''});$('aiKey').value='';
+  renderAiPanel();applyAiState();toast('API key cleared from this browser');
 }
 
 /* Systems */
@@ -994,7 +999,7 @@ BUILTIN.push(...EXAM_SETS);   // R1d: examination sets (modules/56-exam.js)
 BUILTIN.push(...AP_SETS);   // R1e: assessment and plan set (modules/58-assessment.js)
 [...BUILTIN,DEMO_SNAKE,DEMO_DKA].forEach(migrateSet);
 
-/* The AI system prompts live on the server (ai.js); the browser only sends a whitelisted payload. */
+/* The AI system prompts and the call live in modules/91-llm.js; the page only sends a whitelisted payload, after the person confirms it. */
 
 /* State */
 let REGISTRY=[],CASES=[],CASE=null,LAST_GENERATED=null;
@@ -1169,33 +1174,31 @@ async function importSend(id){
 
 /* LLM generate */
 function fillDx(a){$('gen_dx').value=a.textContent;return false}
-/* AI: off by default; whitelist payload; exact preview before every call */
-/* AI state comes from the server: the admin switch, whether a provider key exists there, and this user's role and limits. */
-const AI={on:false,configured:false,canUse:false,model:'',provider:'',limit:null,left:null,admin:null};
-const aiEnabled=()=>AI.on&&AI.canUse;
-async function aiRefresh(){
-  if(Srv.user){
-    const r=await api('GET','/api/ai/status');
-    if(r.status===200){const a=r.body.ai;Object.assign(AI,{on:a.enabled,configured:a.configured,canUse:a.canUse,model:a.model,provider:a.provider,limit:a.hourlyLimit,left:Math.max(0,a.hourlyLimit-a.usedThisHour),admin:a.admin||null})}
-  }
-  applyAiState();renderAiPanel();
+/* AI: off until a key is saved; whitelist payload; exact preview before every call. The call is made from this browser by EMR_LLM (modules/91-llm.js). */
+const AI={provider:'openrouter',model:'',key:'',persisted:true};
+const aiCfg=()=>EMR_LLM.readConfig({provider:AI.provider,model:AI.model,key:AI.key});
+const aiEnabled=()=>aiCfg().configured;
+function aiLoad(){
+  try{const d=JSON.parse(localStorage.getItem('vr_llm')||'{}');
+    AI.provider=d.provider==='anthropic'?'anthropic':'openrouter';AI.model=String(d.model||'');AI.key=String(d.key||'')}catch(e){}
+}
+function aiSave(o){
+  AI.provider=o.provider==='anthropic'?'anthropic':'openrouter';AI.model=String(o.model||'');AI.key=String(o.key||'');
+  try{localStorage.setItem('vr_llm',JSON.stringify({provider:AI.provider,model:AI.model,key:AI.key}));AI.persisted=true;return true}
+  catch(e){AI.persisted=false;return false}
 }
 function renderAiPanel(){
   const el=$('aiStatus');if(!el)return;
-  let t;
-  if(!Srv.user)t='Sign in on the Patients tab to use AI. The provider key is held by the server, never by this browser.';
-  else if(!AI.on)t='AI is OFF (set by an administrator). Nothing is sent to any AI provider.';
-  else if(!AI.canUse)t='AI is on, but your role cannot use it.';
-  else if(!AI.configured)t='AI is on, but the server has no provider key yet. Only Demo mode works.'+(AI.admin&&AI.admin.problem?' Server setup: '+AI.admin.problem+'.':'');
-  else t=`AI is on · ${AI.provider} · model ${AI.model||'(not set)'} · you have ${AI.left} of ${AI.limit} requests left this hour.`;
-  el.textContent=t;
-  $('aiAdmin').style.display=AI.admin?'block':'none';
-  if(AI.admin){$('aiOn').checked=AI.on;$('aiModel').value=AI.admin.modelOverride;$('aiModel').placeholder=AI.admin.serverModel?'server default: '+AI.admin.serverModel:'e.g. anthropic/claude-sonnet-4.5';$('aiHourly').value=AI.limit;$('aiDaily').value=AI.admin.dailyLimit}
+  const c=aiCfg();
+  el.textContent=c.configured?`AI is on · ${c.provider} · model ${c.model}. Each call is sent from this browser, after you read and confirm it.`
+    :`AI is off: ${c.problem} Nothing is sent to any AI provider.`;
+  $('aiProvider').value=AI.provider;$('aiModel').value=AI.model;
+  $('aiKeyNote').textContent=AI.key?'A key is saved in this browser (it is not shown). Type a new one to replace it.':'No key is saved in this browser.';
   $('demo').checked=demoOn();
 }
 function applyAiState(){
-  const on=aiEnabled(),why=!Srv.user?'Sign in to use AI':!AI.canUse?'Your role cannot use AI':'AI is off — an administrator can enable it in Settings';
-  document.querySelectorAll('[data-ai]').forEach(b=>{b.disabled=!on;b.title=on?'':why});
+  const on=aiEnabled(),why='AI is off — add a key in Settings';
+  document.querySelectorAll('[data-ai]').forEach(b=>{const ok=on||(b.id==='genBtn'&&demoOn());b.disabled=!ok;b.title=ok?'':why});
 }
 /* Whitelist: every key is picked explicitly. Never spreads or reads patient, narrative, values or notes. */
 function appliedForPayload(){
@@ -1220,11 +1223,11 @@ function aiPayload(kind,diagnosis,instructions){
   return p;
 }
 const prettyBody=b=>{try{return JSON.stringify(JSON.parse(b),null,2)}catch(e){return String(b)}};
-/* The server built this request (after removing identifying details) and will send exactly it. Nothing goes out without the click. */
+/* This browser built this request (after removing identifying details) and will send exactly it. Nothing goes out without the click. */
 function confirmSend(pv){
   return new Promise(res=>{
     const d=$('aiDlg'),red=(pv.redactions||[]).map(r=>`${r.count} ${r.kind}`).join(', ');
-    $('aiDlgBody').textContent=`Sent by the server to ${pv.provider} (model ${pv.model}). Nothing is sent from this browser to the provider.\n`+
+    $('aiDlgBody').textContent=`Sent from this browser to ${pv.provider} (model ${pv.model}).\n`+
       (red?`Identifying details removed before sending: ${red}\n`:'No identifying details were found to remove (this check is not a guarantee).\n')+
       `\n${pv.method} ${pv.url}\n`+Object.entries(pv.headers).map(([k,v])=>`${k}: ${v}`).join('\n')+`\n${pv.auth}\n\n`+prettyBody(pv.body);
     d.returnValue='';
@@ -1232,30 +1235,36 @@ function confirmSend(pv){
     d.showModal();
   });
 }
-async function callAI(kind,payload){
-  if(!aiEnabled())throw Error('AI is off. An administrator can enable it in Settings.');
-  if(!AI.configured)throw Error('The server has no AI provider key yet. Ask the administrator, or use Demo mode.');
-  const pv=await api('POST','/api/ai/preview',{kind,payload});
-  if(pv.status!==200)throw Error(apiMsg(pv));
-  if(!await confirmSend(pv.body)){const e=Error('Cancelled — nothing was sent.');e.name='AiCancel';throw e}
-  const r=await api('POST','/api/ai/run',{previewId:pv.body.previewId});
-  if(r.status!==200){aiRefresh();throw Error(apiMsg(r))}
-  AI.left=r.body.remainingThisHour;renderAiPanel();
-  return r.body.text;
+/* Names and MRNs the de-identifier must remove: registered patients loaded in this session and the patient fields of local cases. */
+function aiKnown(){
+  const rows=Object.values(Srv.pts||{}).map(p=>({name:p&&p.name,mrn:p&&p.mrn}));
+  (CASES||[]).forEach(c=>{if(c&&c.patient)rows.push({name:c.patient.name,mrn:c.patient.mrn})});
+  if(CASE&&CASE.patient)rows.push({name:CASE.patient.name,mrn:CASE.patient.mrn});
+  return EmrDeid.buildKnown(rows);
 }
+async function callAI(kind,payload){
+  if(!aiEnabled())throw Error('AI is off. '+aiCfg().problem+' Add it in Settings.');
+  const pv=EMR_LLM.prepare(kind,payload,aiCfg(),aiKnown());
+  if(!pv.ok)throw Error(pv.message);
+  if(!await confirmSend(pv.shown)){const e=Error('Cancelled — nothing was sent.');e.name='AiCancel';throw e}
+  const r=await EMR_LLM.run(pv);
+  return r.text;
+}
+const aiErr=e=>e.name==='AiCancel'?e.message:'Error: '+e.message;
 async function aiRank(){
-  if(!aiEnabled())return toast('AI is off — enable it in Settings.');
+  if(!aiEnabled())return toast('AI is off — add a key in Settings.');
   const dx=(prompt('Primary diagnosis for ranking (no patient details):')||'').trim();if(!dx)return;
   try{
     const payload=aiPayload('rank',dx,'');
     const t=await callAI('rank',payload);
-    let ids;try{ids=parseJSON(t).ranked}catch(e){throw Error('Model reply was not valid JSON — try again.')}
+    const pj=EMR_LLM.parseModelJson(t);if(!pj.ok)throw Error('Model reply was not valid JSON — try again.');
+    const ids=pj.value.ranked;
     const byId=new Map(payload.candidates.map(c=>[c.id,c]));
     const ranked=(Array.isArray(ids)?ids:[]).map(String).filter(id=>byId.has(id)).slice(0,8).map(id=>byId.get(id));
     if(!ranked.length)return toast('No usable ranking returned.');
     const n=parseInt(prompt('AI-ranked suggestions:\n\n'+ranked.map((c,i)=>`${i+1}. [${c.type}] ${c.title}`).join('\n')),10);
     if(n>=1&&n<=ranked.length)applySet(ranked[n-1].id);
-  }catch(e){toast(e.name==='AiCancel'?e.message:'Error: '+(e.name==='TimeoutError'?'LLM timed out (60s)':e.message))}
+  }catch(e){toast(aiErr(e))}
 }
 function parseJSON(t){return JSON.parse(String(t).replace(/```json|```/g,'').trim())}
 const DOSE_RE=/\d+(\.\d+)?\s*(mg|mcg|µg|ml|units?|iu)\b|[≥≤<>]=?\s*\d/i;
@@ -1297,7 +1306,6 @@ function normaliseGenerated(raw,dx,systems,src){
   return{id,kind:raw.kind==='care'?'care':'disease',title:String(raw.title||dx||'Generated'),desc:String(raw.desc||raw.description||'LLM-generated — review before use'),fields,generated:true,custom:true,provenance:{by:'llm',at:new Date().toISOString(),reviewed:false}};
 }
 async function generate(){
-  if(!aiEnabled())return toast('AI is off — enable it in Settings.');
   const dx=$('gen_dx').value.trim();if(!dx)return toast('Enter a diagnosis');
   const btn=$('genBtn');btn.disabled=true;btn.textContent='Generating…';$('genStatus').textContent='';$('genPreview').style.display='none';LAST_GENERATED=null;
   try{
@@ -1308,11 +1316,12 @@ async function generate(){
     if(useDemo){
       if(/snake|envenom/i.test(dx))set={...DEMO_SNAKE,id:'gen_snake_'+Date.now().toString(36)};
       else if(/dka|ketoacid/i.test(dx))set={...DEMO_DKA,id:'gen_dka_'+Date.now().toString(36)};
-      else throw Error('Demo mode only has Snake envenomation and DKA. Untick Demo mode in Settings to use the server AI for other diagnoses.');
+      else throw Error('Demo mode only has Snake envenomation and DKA. Untick Demo mode in Settings to use the AI for other diagnoses.');
     }
     if(!set){
+      if(!aiEnabled())throw Error('AI is off. '+aiCfg().problem+' Add it in Settings, or tick Demo mode.');
       const t=await callAI('gen',aiPayload('gen',dx,$('gen_ins').value));
-      try{set=normaliseGenerated(parseJSON(t),dx,systems,'llm')}catch(e){throw Error('Model reply was not usable JSON. Click Generate to retry (you will see the preview again).')}
+      const pj=EMR_LLM.parseModelJson(t);try{if(!pj.ok)throw 0;set=normaliseGenerated(pj.value,dx,systems,'llm')}catch(e){throw Error('Model reply was not usable JSON. Click Generate to retry (you will see the preview again).')}
     }else{set=normaliseGenerated(set,dx,systems,'demo');set.provenance.by='demo'}
     LAST_GENERATED=set;Object.keys(GEN_STASH).forEach(k=>delete GEN_STASH[k]);
     $('genSummary').innerHTML=`${escA(set.title)} · ${escA(set.kind)} · ${set.fields.length} fields${uncodedBadge(set)}`;
@@ -1320,8 +1329,8 @@ async function generate(){
     renderGenPreview();
     $('genPreview').style.display='block';
     $('genStatus').textContent='Draft ready — review then apply or save.'+(GEN_DROPPED?` ${GEN_DROPPED} proposed code(s) outside the ticked systems were discarded.`:'')+($('o_sdc').checked?' A Questionnaire will be authored with it.':'');
-  }catch(e){toast(e.name==='AiCancel'?e.message:'Error: '+(e.name==='TimeoutError'?'LLM timed out (60s)':e.message))}
-  btn.disabled=!aiEnabled();btn.textContent='Generate question set';
+  }catch(e){toast(aiErr(e))}
+  applyAiState();btn.textContent='Generate question set';
 }
 function renderGenPreview(){
   const set=LAST_GENERATED;if(!set)return;
