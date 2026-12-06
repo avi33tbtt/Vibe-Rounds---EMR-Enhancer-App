@@ -6,6 +6,7 @@
 const { tx } = require('./db');
 const { audit } = require('./audit');
 const A = require('./auth');
+const CE = require('./clinical-elements');
 
 const MAX_LABEL = 200, MAX_REACTION = 500, MAX_REASON = 1000;
 const BAD_CHARS = /\u0000|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;   // NUL and lone surrogates
@@ -29,7 +30,7 @@ function okDate(v) {
 }
 
 function mountAllergies(app, pool) {
-  const ALG = `p.id, p.patient_id, p.origin_case_id, p.substance, p.reaction, p.severity, to_char(p.onset_date, 'YYYY-MM-DD') AS onset_date, p.status, p.row_version,
+  const ALG = `p.id, p.patient_id, p.origin_case_id, p.element_key, p.local_code, p.substance, p.reaction, p.severity, to_char(p.onset_date, 'YYYY-MM-DD') AS onset_date, p.status, p.row_version,
                 ru.username AS recorded_by, p.recorded_at, xu.username AS resolved_by, p.resolved_at, p.resolution_reason,
                 eu.username AS error_by, p.error_at, p.error_reason`;
   const ALG_FROM = `FROM patient_allergies p JOIN users ru ON ru.id = p.recorded_by LEFT JOIN users xu ON xu.id = p.resolved_by LEFT JOIN users eu ON eu.id = p.error_by`;
@@ -60,10 +61,22 @@ function mountAllergies(app, pool) {
 
   /* ---------- add an allergy ---------- */
   app.post('/api/patients/:id/allergies', A.requirePerm(pool, 'allergies:write'), async (req, res) => {
-    const s = strict(req.body, ['substance', 'reaction', 'severity', 'onsetDate', 'originCaseId']);
+    const s = strict(req.body, ['elementKey', 'localCode', 'substance', 'reaction', 'severity', 'onsetDate', 'originCaseId']);
     if (s.error) return res.status(400).json(s.error);
     const b = s.body, pid = idParam(req.params.id);
-    if (!okLabel(b.substance)) return bad(res, `The allergy needs a substance of 1 to ${MAX_LABEL} characters.`);
+    const hasEl = b.elementKey !== undefined && b.elementKey !== null, hasSub = b.substance !== undefined && b.substance !== null;
+    if (!hasEl && !hasSub) return bad(res, `The allergy needs a substance of 1 to ${MAX_LABEL} characters, or a fixed catalogue allergen (elementKey).`);
+    if (hasEl && hasSub) return bad(res, 'Give the allergen as exactly one of: a fixed catalogue allergen (elementKey) or text (substance).');
+    if (hasEl && !CE.get(b.elementKey, 'allergen')) return bad(res, 'elementKey is not an allergen in the fixed catalogue.');
+    if (hasSub && !okLabel(b.substance)) return bad(res, `The allergy needs a substance of 1 to ${MAX_LABEL} characters.`);
+    let localCode = null;
+    if (b.localCode !== undefined && b.localCode !== null) {
+      if (!hasSub) return bad(res, 'A local code can only be given with a free-text substance.');
+      const lc = CE.normalizeUserCode(b.localCode);
+      if (lc.error) return bad(res, lc.error);
+      localCode = lc.value;
+    }
+    const substance = hasEl ? CE.get(b.elementKey, 'allergen').local.display : b.substance;
     if (b.reaction !== undefined && b.reaction !== null && !okReaction(b.reaction)) return bad(res, `reaction must be 1 to ${MAX_REACTION} characters (leave it out if not recorded).`);
     if (b.severity !== undefined && b.severity !== null && !SEVERITIES.includes(b.severity)) return bad(res, 'severity must be mild, moderate or severe (leave it out if not recorded).');
     if (b.onsetDate !== undefined && b.onsetDate !== null && !okDate(b.onsetDate)) return bad(res, 'onsetDate must be a real date as YYYY-MM-DD (leave it out if unknown).');
@@ -78,10 +91,10 @@ function mountAllergies(app, pool) {
         const k = (await c.query('SELECT 1 FROM clinical_cases WHERE id = $1 AND patient_id = $2', [origin, pid])).rowCount;
         if (!k) return { status: 400, body: { error: 'case_not_of_patient', message: 'That case is not a case of this patient.' } };
       }
-      const id = (await c.query('INSERT INTO patient_allergies(patient_id, origin_case_id, substance, reaction, severity, onset_date, recorded_by) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id',
-        [pid, origin, b.substance, b.reaction == null ? null : b.reaction, b.severity == null ? null : b.severity, b.onsetDate == null ? null : b.onsetDate, req.user.id])).rows[0].id;
+      const id = (await c.query('INSERT INTO patient_allergies(patient_id, origin_case_id, substance, reaction, severity, onset_date, recorded_by, element_key, local_code) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id',
+        [pid, origin, substance, b.reaction == null ? null : b.reaction, b.severity == null ? null : b.severity, b.onsetDate == null ? null : b.onsetDate, req.user.id, hasEl ? b.elementKey : null, localCode])).rows[0].id;
       await c.query(`INSERT INTO patient_allergy_events(allergy_id, seq, from_status, to_status, by_user) VALUES ($1, 1, NULL, 'active', $2)`, [id, req.user.id]);
-      await audit(c, req, 'allergy.add', 'patient', pid, { allergyId: id, originCaseId: origin, substanceLength: b.substance.length });
+      await audit(c, req, 'allergy.add', 'patient', pid, { allergyId: id, originCaseId: origin, catalogue: hasEl, userCode: !!localCode, substanceLength: substance.length });
       const allergy = (await c.query(`SELECT ${ALG} ${ALG_FROM} WHERE p.id = $1`, [id])).rows[0];
       return { status: 201, body: { allergy } };
     });

@@ -646,6 +646,7 @@ header nav button{flex:none;white-space:nowrap}
 <script src="modules/82-insights.js"></script>
 <script src="modules/83-rule-prompts.js"></script>
 <script src="modules/84-notes.js"></script>
+<script src="modules/86-codes.js"></script>
 <script src="modules/86-values.js"></script>
 <script src="modules/87-orders.js"></script>
 <script src="modules/88-reconcile.js"></script>
@@ -705,7 +706,7 @@ function clearAiKey(){
 const CFG={txHost:'https://tx.fhir.org/r4',codeMode:'standard'};   // terminology host. One setting, TX_HOST on the server: it is put in the page as <meta name="tx-host"> and in the CSP connect-src.
 try{const m=document.querySelector('meta[name="tx-host"]');if(m&&m.content)CFG.txHost=m.content}catch(e){}
 // localStorage 'vr_cfg' = {"txHost":"https://…/r4"} still overrides, for tests; the server's CSP blocks any host other than TX_HOST
-try{Object.assign(CFG,JSON.parse(localStorage.getItem('vr_cfg')||'{}'))}catch(e){}
+try{Object.assign(CFG,JSON.parse(localStorage.getItem('vr_cfg')||'{}'))}catch(e){}   // codeMode here is only the signed-out fallback; once signed in the server's setting (modules/86-codes.js) wins
 const FKIND={number:'numeric',integer:'numeric',select:'choice',boolean:'boolean',text:'text',datetime:'datetime'};
 const ALLK=['numeric','choice','boolean','text','datetime'];
 const CODESYS=[
@@ -725,7 +726,19 @@ const SYSU=Object.fromEntries(CODESYS.map(x=>[x.key,x.uri]));
 const bnds=f=>Array.isArray(f&&f.bindings)?f.bindings.filter(b=>b&&b.code):[];
 /* Code mode: 'standard' shows SNOMED CT, LOINC and other published systems; 'local' shows only local codes. A field can carry both. */
 const shownB=f=>bnds(f).filter(b=>CFG.codeMode==='local'?b.system==='local':b.system!=='local');
-function setCodeMode(v){CFG.codeMode=v==='local'?'local':'standard';try{const c=JSON.parse(localStorage.getItem('vr_cfg')||'{}');c.codeMode=CFG.codeMode;localStorage.setItem('vr_cfg',JSON.stringify(c))}catch(e){}codesUI();renderForms()}
+function setCodeMode(v){
+  const m=v==='local'?'local':'standard';
+  if(Srv.user&&CAT.loaded)return setServerCodeMode(m);   // signed in: ONE setting on the server, the same for everyone (admin only)
+  CFG.codeMode=m;try{const c=JSON.parse(localStorage.getItem('vr_cfg')||'{}');c.codeMode=CFG.codeMode;localStorage.setItem('vr_cfg',JSON.stringify(c))}catch(e){}codesUI();renderForms();   // signed out: this browser only, as before
+}
+async function setServerCodeMode(m){
+  if(!srvCan('codes:write')){toast('Only an admin can change the code mode, and it changes for everyone.');return codesUI()}
+  const r=await api('PUT','/api/code-settings',{mode:m});
+  if(r.status!==200){toast(apiMsg(r));return codesUI()}
+  await catLoad();codesUI();renderForms();
+  if(typeof renderOrders==='function')renderOrders();if(typeof renderAllergies==='function')renderAllergies();if(typeof renderInvest==='function')renderInvest();
+  toast('Code mode for everyone: '+(CAT.mode==='local'?'Local codes':'SNOMED CT + LOINC + RxNorm'));
+}
 /* Migration coding -> bindings[]. Idempotent, lossless; returns how many fields changed. */
 function migrateFields(fields){let n=0;
   (fields||[]).forEach(f=>{
@@ -1524,7 +1537,7 @@ function renderLib(){
 
 /* Codes UI */
 function codesUI(){
-  const cm=$('codeMode');if(cm)cm.value=CFG.codeMode==='local'?'local':'standard';
+  const cm=$('codeMode');if(cm){cm.value=CFG.codeMode==='local'?'local':'standard';cm.disabled=!!(Srv.user&&CAT.loaded&&!srvCan('codes:write'));cm.title=Srv.user&&CAT.loaded?(srvCan('codes:write')?'One setting on the server: it changes for everyone':'Set by an admin on the server'):'Not signed in: this browser only'}
   if(!CASE.applied.length){$('codeSum').textContent='Apply sets first.';$('codeTab').innerHTML='';return}
   const n={verified:0,unverified:0,missing:0,'text only':0};let rows='';
   CASE.applied.forEach(a=>{

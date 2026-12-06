@@ -172,6 +172,11 @@ const MATRIX = {
   'POST /api/pathways/:id/versions': { guard: 'sets:write' },
   'POST /api/pathways/:id/versions/:version/publish': { guard: 'sets:publish' },
   'GET /api/audit':                 { guard: 'audit:read' },
+  'GET /api/code-settings':         { guard: 'codes:read' },
+  'PUT /api/code-settings':         { guard: 'codes:write' },
+  'GET /api/patients/:id/fhir/medication-requests': { guard: 'orders:read' },
+  'GET /api/patients/:id/fhir/service-requests':    { guard: 'orders:read' },
+  'GET /api/patients/:id/fhir/allergies':           { guard: 'allergies:read' },
 };
 
 // Who may hold each permission. Independent copy: widening permissions.js must break this test on purpose.
@@ -212,6 +217,8 @@ const EXPECTED_ROLES = {
   'ccis:import':       ['admin', 'doctor'],
   'ccis:read':         ['admin', 'doctor', 'nurse', 'viewer'],
   'ccis:ack':          ['admin', 'doctor'],
+  'codes:read':        ['admin', 'doctor', 'nurse', 'viewer', 'informatician'],
+  'codes:write':       ['admin'],
 };
 
 let env, routes;

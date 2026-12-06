@@ -44,6 +44,8 @@ const { mountRuleFires } = require('./rule-fires');
 const { mountRuleDismiss } = require('./rule-dismiss');
 const { mountCcisRuns, isRunImportPath } = require('./ccis-runs');
 const { mountCcisCompat } = require('./ccis-compat-route');   // U1.5c
+const { mountCodeSettings } = require('./code-settings');
+const { mountFhirExport } = require('./fhir-export-route');
 const { mountSample } = require('./sample-route');   // U4.2c2
 const { createLimiter } = require('./ratelimit');
 
@@ -413,6 +415,8 @@ function createApp(pool, opts = {}) {
 
   /* ---------- CCIS run records: import and acknowledge (task DM2a) ---------- */
   mountCcisRuns(app, pool, opts);
+  mountCodeSettings(app, pool);   // fixed code catalogue + the server-wide code mode
+  mountFhirExport(app, pool);   // read-only FHIR export of orders and allergies, coded from the catalogue
   mountSample(app, pool);   // U4.2c2: admin-only read of the built-in sample package
   mountCcisCompat(app, pool, opts);   // U1.5c: plain-words check before a run (off unless CCIS_PATH and CCIS_BUNDLE_FILE are set)
 

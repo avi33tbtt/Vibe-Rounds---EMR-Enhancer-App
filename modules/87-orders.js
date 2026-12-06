@@ -3,7 +3,7 @@
 /* The server decides everything (who may order, status steps, stale versions, final rows, which terms are usable); this page only shows the buttons the
    role may use and the server's own message when it refuses. Dose, route and frequency are typed by the clinician: nothing is suggested or checked.
    The orderer and the times are the server's values. A drug term is a name only (no dose or safety content). All text is escaped. */
-const ORD={items:[],pid:null,all:false,msg:'',loaded:false,busy:false,err:{},draft:{},terms:[],chg:null,form:{name:'',term:'',dose:'',route:'',freq:'',ind:''},cform:{name:'',term:'',dose:'',route:'',freq:'',ind:''},formErr:''};
+const ORD={items:[],pid:null,all:false,msg:'',loaded:false,busy:false,err:{},draft:{},terms:[],chg:null,form:{name:'',term:'',el:'',lc:'',dose:'',route:'',freq:'',ind:''},cform:{name:'',term:'',el:'',lc:'',dose:'',route:'',freq:'',ind:''},formErr:''};
 const ORD_LBL={active:'active',stopped:'stopped',changed:'changed',entered_in_error:'entered in error'};
 const ORD_PATH={stop:'stop',error:'entered-in-error'};
 const ORD_DONE={stop:'Order stopped.',error:'Order marked as entered in error.'};
@@ -29,7 +29,7 @@ async function ordersLoad(){
   }else ORD.terms=[];
   renderOrders();
 }
-const ORD_IDS={of:['name','term','dose','route','freq','ind'],oc:['name','term','dose','route','freq','ind']};
+const ORD_IDS={of:['name','term','el','lc','dose','route','freq','ind'],oc:['name','term','el','lc','dose','route','freq','ind']};
 function ordKeep(){
   [['of','form'],['oc','cform']].forEach(([p,k])=>ORD_IDS[p].forEach(f=>{const e=$(p+'_'+f);if(e)ORD[k][f]=e.value}));
 }
@@ -38,6 +38,7 @@ function ordFields(p,f){
   const opts=ORD.terms.map(t=>`<option value="${escA(t.id)}"${String(t.id)===String(f.term)?' selected':''}>${escA(t.display)} (${escA(t.code)})</option>`).join('');
   return `<div class="field-row"><input id="${p}_name" placeholder="medication, in your own words" maxlength="200" value="${escA(f.name)}" aria-label="Medication (free text)" style="flex:1.4">
     ${ORD.terms.length?`<select id="${p}_term" aria-label="Or a local drug term" style="flex:1"><option value="">or pick a local drug term</option>${opts}</select>`:''}</div>
+    <div class="field-row">${catPicker(p+'_el','drug',f.el,'Or a drug from the fixed list')}${catCodeBox(p+'_lc',f.lc)}</div>
     <div class="field-row"><input id="${p}_dose" placeholder="dose (required, as you type it)" maxlength="200" value="${escA(f.dose)}" aria-label="Dose" style="flex:1">
     <input id="${p}_route" placeholder="route (required)" maxlength="200" value="${escA(f.route)}" aria-label="Route" style="flex:1">
     <input id="${p}_freq" placeholder="frequency (required)" maxlength="200" value="${escA(f.freq)}" aria-label="Frequency" style="flex:1"></div>
@@ -46,8 +47,10 @@ function ordFields(p,f){
 // Build the request fields from a form, or return an error text. A picked term replaces the typed name (the server copies the term's name).
 function ordBody(f){
   const b={},name=f.name.trim(),dose=f.dose.trim(),route=f.route.trim(),freq=f.freq.trim(),ind=f.ind.trim();
-  if(f.term){const n=Number(f.term);if(!Number.isInteger(n)||n<1)return{error:'Pick a valid term.'};b.termId=n}
-  else if(name)b.medication=name;
+  const lc=(f.lc||'').trim();
+  if(f.el)b.elementKey=f.el;   // a fixed catalogue drug: the server copies its name and keeps its code
+  else if(f.term){const n=Number(f.term);if(!Number.isInteger(n)||n<1)return{error:'Pick a valid term.'};b.termId=n}
+  else if(name){b.medication=name;if(lc)b.localCode=lc}   // free text may carry a local code the user assigns
   else return{error:'An order needs a medication: type it or pick a local drug term.'};
   if(!dose||!route||!freq)return{error:'An order needs a dose, a route and a frequency, as the clinician types them.'};
   b.doseText=dose;b.routeText=route;b.frequencyText=freq;if(ind)b.indicationText=ind;
@@ -67,7 +70,7 @@ function renderOrders(){
   ORD.items.forEach(o=>{
     const id=escA(o.id),st=o.status,gone=st==='entered_in_error';
     h+=`<div class="cd"><b${gone?' style="text-decoration:line-through"':''}>${escA(o.medication)}</b> <span class="bd" style="background:var(${gone?'--r':st==='active'?'--a':'--g'})">${escA(ORD_LBL[st]||st)}</span>
-      <span class="mu">${o.term_id?'local drug term':'free text, not verified'}</span>
+      <span class="mu">${o.element_key?'fixed list':o.term_id?'local drug term':'free text, not verified'} · ${escA(catRowCode(o,'drug'))}</span>
       <div class="mu">Dose ${escA(o.dose_text)} · route ${escA(o.route_text)} · frequency ${escA(o.frequency_text)}${o.indication_text?' · for '+escA(o.indication_text):''}</div>
       <div class="mu">Ordered by ${escA(o.ordered_by)} · ${ordTime(o.ordered_at)}${o.replaces_order_id?' · replaces order #'+escA(o.replaces_order_id):''}</div>`;
     if(o.ended_by)h+=`<div class="mu">${st==='changed'?'Changed (a new order replaces it)':'Stopped'} by ${escA(o.ended_by)} · ${ordTime(o.ended_at)}: ${escA(o.end_reason)}</div>`;
@@ -93,14 +96,14 @@ async function orderAdd(){
   ORD.busy=true;renderOrders();
   const r=await api('POST','/api/patients/'+encodeURIComponent(pid)+'/medication-orders',body);
   ORD.busy=false;if(!srvCan('orders:read')||!CASE||CASE.patientId!==pid)return;
-  if(r.status===201){ORD.form={name:'',term:'',dose:'',route:'',freq:'',ind:''};ORD_IDS.of.forEach(f=>{const e=$('of_'+f);if(e)e.value=''});   // clear the boxes too: renderOrders reads them back
+  if(r.status===201){ORD.form={name:'',term:'',el:'',lc:'',dose:'',route:'',freq:'',ind:''};ORD_IDS.of.forEach(f=>{const e=$('of_'+f);if(e)e.value=''});   // clear the boxes too: renderOrders reads them back
     toast('Order placed.');await ordersLoad();return}
   ORD.formErr=apiMsg(r);renderOrders();
 }
 function orderChangeOpen(arg){
   if(!/^\d{1,9}$/.test(arg||'')||!srvCan('orders:write'))return;
   const o=ORD.items.find(x=>x.id===Number(arg));if(!o||o.status!=='active')return;
-  ORD.chg=o.id;ORD.cform={name:'',term:'',dose:'',route:'',freq:'',ind:''};renderOrders();   // blank on purpose: the clinician types the new order
+  ORD.chg=o.id;ORD.cform={name:'',term:'',el:'',lc:'',dose:'',route:'',freq:'',ind:''};renderOrders();   // blank on purpose: the clinician types the new order
 }
 const orderChangeCancel=()=>{ORD.chg=null;renderOrders()};
 async function orderChangeSave(arg){

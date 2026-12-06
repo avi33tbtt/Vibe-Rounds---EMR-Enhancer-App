@@ -1,2 +1,6 @@
 U4.13c (EMR)
 new: test/tour-targets.test.js
+
+Fixed clinical code catalogue (drugs RxNorm, tests LOINC, allergens SNOMED CT): see docs/CLINICAL-ELEMENTS.md.
+New: shared/clinical-elements.json, clinical-elements.js, code-settings.js, fhir-export-route.js, fhir-service-request.js, migrations/044_clinical_elements.sql, modules/86-codes.js, scripts/check-clinical-elements.js.
+Changed: medication-orders.js, investigation-orders.js, allergies.js, envelope.js, case-context.js, permissions.js, app.js, emr-enhancer.html, modules (orders, investigations, allergies, patients), env.txt, package.json.

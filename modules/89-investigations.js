@@ -79,13 +79,14 @@ function renderInvest(){
     const opts=INV.terms.map(t=>[t.id,t.display+' ('+t.code+')']);
     h+=`<div class="cd"><b>New investigation order</b> <span class="mu">(free text is never treated as verified; a local test term is a name only)</span>
       <div class="field-row">${invIn('iv_n_name','test, in your own words',200)}${INV.terms.length?invSel('iv_n_term','or pick a local test term',opts):''}</div>
+      ${CAT.loaded&&catOf('test').length?`<div class="field-row">${invSel('iv_n_el','or pick a test from the fixed list',catOf('test').map(e=>[e.key,e.display+' ('+catCode(e)+')']))}${invIn('iv_n_lc','local code for free text (optional)',56)}</div>`:''}
       <div class="field-row">${invSel('iv_n_pri','priority (routine if left blank)',INV_PRI.map(p=>[p,p]))}${invIn('iv_n_info','clinical information (optional)',500)}</div>
       <div class="flex" style="margin-top:4px"><button class="b sm" data-act="invAdd"${dis}>Place order</button></div>${INV.formErr?`<div class="gen-warn">${escA(INV.formErr)}</div>`:''}</div>`;
   }
   if(INV.loaded&&!INV.items.length&&!INV.msg)h+='<div class="empty">No investigation orders for this patient.</div>';
   INV.items.forEach(o=>{
     const id=escA(o.id),st=o.status,gone=st==='entered_in_error',isOpen=!!INV.open[o.id];
-    h+=`<div class="cd"><b${gone?' style="text-decoration:line-through"':''}>${escA(o.test_name)}</b> <span class="bd" style="background:var(${gone?'--r':st==='active'?'--a':'--g'})">${escA(INV_ST[st]||st)}</span> <span class="mu">${escA(o.priority)} · ${o.term_id?'local test term':'free text, not verified'}</span>
+    h+=`<div class="cd"><b${gone?' style="text-decoration:line-through"':''}>${escA(o.test_name)}</b> <span class="bd" style="background:var(${gone?'--r':st==='active'?'--a':'--g'})">${escA(INV_ST[st]||st)}</span> <span class="mu">${escA(o.priority)} · ${o.element_key?'fixed list':o.term_id?'local test term':'free text, not verified'} · ${escA(catRowCode(o,'test'))}</span>
       ${o.clinical_info?`<div class="mu">Clinical information: ${escA(o.clinical_info)}</div>`:''}<div class="mu">Ordered by ${escA(o.ordered_by)} · ${invT(o.ordered_at)}</div>`;
     if(o.cancelled_by)h+=`<div class="mu">Cancelled by ${escA(o.cancelled_by)} · ${invT(o.cancelled_at)}: ${escA(o.cancel_reason)}</div>`;
     if(gone)h+=`<div class="mu">Marked in error by ${escA(o.error_by)} · ${invT(o.error_at)}: ${escA(o.error_reason)}</div><div class="mu">Final: an entry made in error is never changed.</div>`;
@@ -120,8 +121,9 @@ async function invAdd(){
   if(INV.busy||!pid||!srvCan('orders:write'))return;
   invKeep();INV.formErr='';
   const g=k=>(INV.f['iv_n_'+k]||'').trim(),b={};
-  if(g('term')){const n=Number(g('term'));if(!Number.isInteger(n)||n<1){INV.formErr='Pick a valid term.';return renderInvest()}b.termId=n}   // a picked term replaces the typed name
-  else if(g('name'))b.testName=g('name');
+  if(g('el'))b.elementKey=g('el');   // a fixed catalogue test: the server copies its name and keeps its code
+  else if(g('term')){const n=Number(g('term'));if(!Number.isInteger(n)||n<1){INV.formErr='Pick a valid term.';return renderInvest()}b.termId=n}   // a picked term replaces the typed name
+  else if(g('name')){b.testName=g('name');if(g('lc'))b.localCode=g('lc')}   // free text may carry a local code the user assigns
   else{INV.formErr='An order needs a test: type it or pick a local test term.';return renderInvest()}
   if(g('pri')){if(!INV_PRI.includes(g('pri'))){INV.formErr='Pick a valid priority.';return renderInvest()}b.priority=g('pri')}
   if(g('info'))b.clinicalInfo=g('info');

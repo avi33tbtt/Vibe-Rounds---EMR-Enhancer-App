@@ -1,0 +1,1126 @@
+{
+ "_note": "FIXED code catalogue. Read-only: nothing in the app adds, edits or removes an entry; change this file in a reviewed commit. Standard codes were drafted from memory and are NOT confirmed. Run `npm run codes:check` (needs tx.fhir.org); only entries with confirmed=true are exported as FHIR Coding or sent to CCIS, unless CODE_ALLOW_UNCONFIRMED=1 (testing only). A clinician must still review each code. Licences: SNOMED CT needs a national/affiliate licence; LOINC needs its free licence; RxNorm is free (UMLS terms).",
+ "version": 1,
+ "elements": [
+  {
+   "key": "paracetamol",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.paracetamol",
+    "display": "Paracetamol"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "161",
+    "display": "acetaminophen"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "ibuprofen",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.ibuprofen",
+    "display": "Ibuprofen"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "5640",
+    "display": "ibuprofen"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "aspirin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.aspirin",
+    "display": "Aspirin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "1191",
+    "display": "aspirin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "diclofenac",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.diclofenac",
+    "display": "Diclofenac"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "3355",
+    "display": "diclofenac"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "tramadol",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.tramadol",
+    "display": "Tramadol"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "10689",
+    "display": "tramadol"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "morphine",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.morphine",
+    "display": "Morphine"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "7052",
+    "display": "morphine"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "amoxicillin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.amoxicillin",
+    "display": "Amoxicillin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "723",
+    "display": "amoxicillin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "ampicillin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.ampicillin",
+    "display": "Ampicillin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "733",
+    "display": "ampicillin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "ceftriaxone",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.ceftriaxone",
+    "display": "Ceftriaxone"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "2193",
+    "display": "ceftriaxone"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "azithromycin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.azithromycin",
+    "display": "Azithromycin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "18631",
+    "display": "azithromycin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "ciprofloxacin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.ciprofloxacin",
+    "display": "Ciprofloxacin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "2551",
+    "display": "ciprofloxacin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "metronidazole",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.metronidazole",
+    "display": "Metronidazole"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "6922",
+    "display": "metronidazole"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "gentamicin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.gentamicin",
+    "display": "Gentamicin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "4413",
+    "display": "gentamicin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "vancomycin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.vancomycin",
+    "display": "Vancomycin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "11124",
+    "display": "vancomycin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "meropenem",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.meropenem",
+    "display": "Meropenem"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "29561",
+    "display": "meropenem"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "doxycycline",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.doxycycline",
+    "display": "Doxycycline"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "3640",
+    "display": "doxycycline"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "clindamycin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.clindamycin",
+    "display": "Clindamycin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "2582",
+    "display": "clindamycin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "fluconazole",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.fluconazole",
+    "display": "Fluconazole"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "4450",
+    "display": "fluconazole"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "aciclovir",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.aciclovir",
+    "display": "Aciclovir"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "281",
+    "display": "acyclovir"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "metformin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.metformin",
+    "display": "Metformin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "6809",
+    "display": "metformin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "insulin_human",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.insulin_human",
+    "display": "Insulin (human)"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "5856",
+    "display": "insulin human"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "insulin_glargine",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.insulin_glargine",
+    "display": "Insulin glargine"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "274783",
+    "display": "insulin glargine"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "glimepiride",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.glimepiride",
+    "display": "Glimepiride"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "25789",
+    "display": "glimepiride"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "amlodipine",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.amlodipine",
+    "display": "Amlodipine"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "17767",
+    "display": "amlodipine"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "atenolol",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.atenolol",
+    "display": "Atenolol"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "1202",
+    "display": "atenolol"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "metoprolol",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.metoprolol",
+    "display": "Metoprolol"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "6918",
+    "display": "metoprolol"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "losartan",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.losartan",
+    "display": "Losartan"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "52175",
+    "display": "losartan"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "lisinopril",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.lisinopril",
+    "display": "Lisinopril"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "29046",
+    "display": "lisinopril"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "enalapril",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.enalapril",
+    "display": "Enalapril"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "3827",
+    "display": "enalapril"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "furosemide",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.furosemide",
+    "display": "Furosemide"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "4603",
+    "display": "furosemide"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "hydrochlorothiazide",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.hydrochlorothiazide",
+    "display": "Hydrochlorothiazide"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "5487",
+    "display": "hydrochlorothiazide"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "spironolactone",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.spironolactone",
+    "display": "Spironolactone"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "9997",
+    "display": "spironolactone"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "atorvastatin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.atorvastatin",
+    "display": "Atorvastatin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "83367",
+    "display": "atorvastatin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "simvastatin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.simvastatin",
+    "display": "Simvastatin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "36567",
+    "display": "simvastatin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "clopidogrel",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.clopidogrel",
+    "display": "Clopidogrel"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "32968",
+    "display": "clopidogrel"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "warfarin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.warfarin",
+    "display": "Warfarin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "11289",
+    "display": "warfarin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "heparin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.heparin",
+    "display": "Heparin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "5224",
+    "display": "heparin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "enoxaparin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.enoxaparin",
+    "display": "Enoxaparin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "67108",
+    "display": "enoxaparin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "digoxin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.digoxin",
+    "display": "Digoxin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "3407",
+    "display": "digoxin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "glyceryl_trinitrate",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.glyceryl_trinitrate",
+    "display": "Glyceryl trinitrate"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "4917",
+    "display": "nitroglycerin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "salbutamol",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.salbutamol",
+    "display": "Salbutamol"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "435",
+    "display": "albuterol"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "prednisolone",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.prednisolone",
+    "display": "Prednisolone"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "8638",
+    "display": "prednisolone"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "dexamethasone",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.dexamethasone",
+    "display": "Dexamethasone"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "3264",
+    "display": "dexamethasone"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "omeprazole",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.omeprazole",
+    "display": "Omeprazole"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "7646",
+    "display": "omeprazole"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "ondansetron",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.ondansetron",
+    "display": "Ondansetron"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "26225",
+    "display": "ondansetron"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "metoclopramide",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.metoclopramide",
+    "display": "Metoclopramide"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "6915",
+    "display": "metoclopramide"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "potassium_chloride",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.potassium_chloride",
+    "display": "Potassium chloride"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "8591",
+    "display": "potassium chloride"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "diazepam",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.diazepam",
+    "display": "Diazepam"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "3322",
+    "display": "diazepam"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "phenytoin",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.phenytoin",
+    "display": "Phenytoin"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "8183",
+    "display": "phenytoin"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "levetiracetam",
+   "kind": "drug",
+   "local": {
+    "code": "vr.drug.levetiracetam",
+    "display": "Levetiracetam"
+   },
+   "standard": {
+    "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+    "code": "114477",
+    "display": "levetiracetam"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "hemoglobin",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.hemoglobin",
+    "display": "Haemoglobin"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "718-7",
+    "display": "Hemoglobin [Mass/volume] in Blood"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "wbc",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.wbc",
+    "display": "White cell count"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "6690-2",
+    "display": "Leukocytes [#/volume] in Blood by Automated count"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "platelets",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.platelets",
+    "display": "Platelet count"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "777-3",
+    "display": "Platelets [#/volume] in Blood by Automated count"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "hematocrit",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.hematocrit",
+    "display": "Haematocrit"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "4544-3",
+    "display": "Hematocrit [Volume Fraction] of Blood by Automated count"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "sodium",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.sodium",
+    "display": "Sodium"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "2951-2",
+    "display": "Sodium [Moles/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "potassium",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.potassium",
+    "display": "Potassium"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "2823-3",
+    "display": "Potassium [Moles/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "chloride",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.chloride",
+    "display": "Chloride"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "2075-0",
+    "display": "Chloride [Moles/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "bicarbonate",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.bicarbonate",
+    "display": "Bicarbonate"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "1963-8",
+    "display": "Bicarbonate [Moles/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "urea_nitrogen",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.urea_nitrogen",
+    "display": "Urea (blood urea nitrogen)"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "3094-0",
+    "display": "Urea nitrogen [Mass/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "creatinine",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.creatinine",
+    "display": "Creatinine"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "2160-0",
+    "display": "Creatinine [Mass/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "glucose",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.glucose",
+    "display": "Glucose (serum or plasma)"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "2345-7",
+    "display": "Glucose [Mass/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "hba1c",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.hba1c",
+    "display": "HbA1c"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "4548-4",
+    "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "alt",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.alt",
+    "display": "ALT"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "1742-6",
+    "display": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "ast",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.ast",
+    "display": "AST"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "1920-8",
+    "display": "Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "bilirubin_total",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.bilirubin_total",
+    "display": "Bilirubin (total)"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "1975-2",
+    "display": "Bilirubin.total [Mass/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "albumin",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.albumin",
+    "display": "Albumin"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "1751-7",
+    "display": "Albumin [Mass/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "crp",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.crp",
+    "display": "C-reactive protein"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "1988-5",
+    "display": "C reactive protein [Mass/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "troponin_i",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.troponin_i",
+    "display": "Troponin I"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "10839-9",
+    "display": "Troponin I.cardiac [Mass/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "lactate",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.lactate",
+    "display": "Lactate"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "2524-7",
+    "display": "Lactate [Moles/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "inr",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.inr",
+    "display": "INR"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "6301-6",
+    "display": "INR in Platelet poor plasma by Coagulation assay"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "calcium",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.calcium",
+    "display": "Calcium"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "17861-6",
+    "display": "Calcium [Mass/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "magnesium",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.magnesium",
+    "display": "Magnesium"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "19123-9",
+    "display": "Magnesium [Mass/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "tsh",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.tsh",
+    "display": "TSH"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "3016-3",
+    "display": "Thyrotropin [Units/volume] in Serum or Plasma"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "urinalysis",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.urinalysis",
+    "display": "Urinalysis (dipstick)"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "24357-6",
+    "display": "Urinalysis macro (dipstick) panel - Urine"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "blood_culture",
+   "kind": "test",
+   "local": {
+    "code": "vr.test.blood_culture",
+    "display": "Blood culture"
+   },
+   "standard": {
+    "system": "http://loinc.org",
+    "code": "600-7",
+    "display": "Bacteria identified in Blood by Culture"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "penicillin",
+   "kind": "allergen",
+   "local": {
+    "code": "vr.allergen.penicillin",
+    "display": "Penicillin"
+   },
+   "standard": {
+    "system": "http://snomed.info/sct",
+    "code": "373270004",
+    "display": "Penicillin -class of antibiotic- (substance)"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "sulfonamide",
+   "kind": "allergen",
+   "local": {
+    "code": "vr.allergen.sulfonamide",
+    "display": "Sulfonamide"
+   },
+   "standard": {
+    "system": "http://snomed.info/sct",
+    "code": "387406002",
+    "display": "Sulfonamide (substance)"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "aspirin",
+   "kind": "allergen",
+   "local": {
+    "code": "vr.allergen.aspirin",
+    "display": "Aspirin"
+   },
+   "standard": {
+    "system": "http://snomed.info/sct",
+    "code": "387458008",
+    "display": "Aspirin (substance)"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "peanut",
+   "kind": "allergen",
+   "local": {
+    "code": "vr.allergen.peanut",
+    "display": "Peanut"
+   },
+   "standard": {
+    "system": "http://snomed.info/sct",
+    "code": "762952008",
+    "display": "Peanut (substance)"
+   },
+   "confirmed": false
+  },
+  {
+   "key": "latex",
+   "kind": "allergen",
+   "local": {
+    "code": "vr.allergen.latex",
+    "display": "Latex"
+   },
+   "standard": {
+    "system": "http://snomed.info/sct",
+    "code": "111088007",
+    "display": "Latex (substance)"
+   },
+   "confirmed": false
+  }
+ ]
+}

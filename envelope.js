@@ -44,13 +44,16 @@ const LIFECYCLE = { active: 'active', resolved: 'resolved' };                   
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 // rows: {id, status, onset_date ('YYYY-MM-DD' or null), recorded_at, recorded_role}. Returns the items; counts go into `counts`.
-function contextItems(rows, prefix, origin, counts, lifecycles = LIFECYCLE) {
+// codeFor(row) (optional) returns { system, code, verified } for a row that carries a fixed-catalogue code, else null. The concept id stays `unclassified`; the code goes in concept.codes.
+function contextItems(rows, prefix, origin, counts, lifecycles = LIFECYCLE, codeFor = null) {
   const rank = rankOf(rows), out = [];
   for (const r of rows.slice().sort((a, b) => Number(a.id) - Number(b.id))) {
     if (r.status === 'entered_in_error') { counts.enteredInError++; continue; }
     const lifecycle = lifecycles[r.status];
     if (!lifecycle) throw new EnvelopeError('unknown status on ' + origin + ' row ' + r.id);
     const item = { id: prefix + rank.get(Number(r.id)), concept: { id: 'unclassified', codes: [] }, lifecycle };
+    const cd = codeFor ? codeFor(r) : null;
+    if (cd) item.concept.codes.push({ system: cd.system, code: cd.code, verification: cd.verified ? 'verified' : 'unverified' });
     if (r.onset_date != null) {
       if (!DATE_ONLY.test(r.onset_date)) throw new EnvelopeError('onset of ' + origin + ' row ' + r.id + ' is not a plain date');
       item.effective = { value: r.onset_date + 'T00:00', zone: 'unknown' };                      // a date has no zone: said so, never invented
@@ -58,7 +61,7 @@ function contextItems(rows, prefix, origin, counts, lifecycles = LIFECYCLE) {
     item.recorded = time(r.recorded_at);
     item.status = 'final'; item.sourceClass = 'clinician-entered';
     item.provenance = { roleClass: r.recorded_role || 'unknown', origin, verified: false, corrected: false };
-    out.push(item); counts.unclassified++;
+    out.push(item); if (cd) counts.coded = (counts.coded || 0) + 1; else counts.unclassified++;
   }
   return out;
 }
@@ -107,7 +110,7 @@ function resultItems(rows, counts) {
 // medicationOrders, investigationOrders (R4j, same row shape with recorded_at = ordered_at) and results (see resultItems);
 // observations (id, applied_set_id, field_key, value_type, value_json, unit_display, effective_at, recorded_at, source_type, status, corrects_id, recorded_role);
 // events (only counted). exportedAt is an input.
-function buildEnvelope({ caseRow, pins, observations, events = [], problems = [], allergies = [], medicationOrders = [], investigationOrders = [], results = [], administrations = [], exportedAt, producerVersion, refSecret }) {
+function buildEnvelope({ caseRow, pins, observations, events = [], problems = [], allergies = [], medicationOrders = [], investigationOrders = [], results = [], administrations = [], codeFor = {}, exportedAt, producerVersion, refSecret }) {
   const sets = pins.sets, pathways = pins.pathways;
   checkUnique(sets.map(s => [s.slug, seg(s.slug)]), 'set');
   checkUnique(pathways.map(p => [p.slug, seg(p.slug)]), 'pathway');
@@ -173,15 +176,15 @@ function buildEnvelope({ caseRow, pins, observations, events = [], problems = []
   };
   const pc = { enteredInError: 0, unclassified: 0 }, ac = { enteredInError: 0, unclassified: 0 };
   const problemItems = contextItems(problems, 'pr-', 'emr-enhancer/problem-list', pc);
-  const allergyItems = contextItems(allergies, 'al-', 'emr-enhancer/allergy-list', ac);
+  const allergyItems = contextItems(allergies, 'al-', 'emr-enhancer/allergy-list', ac, LIFECYCLE, codeFor.allergy || null);
   if (problems.length) { withheld.enteredInErrorProblems = pc.enteredInError; withheld.unclassifiedProblems = pc.unclassified; }
-  if (allergies.length) { withheld.enteredInErrorAllergies = ac.enteredInError; withheld.unclassifiedAllergies = ac.unclassified; }
+  if (allergies.length) { withheld.enteredInErrorAllergies = ac.enteredInError; withheld.unclassifiedAllergies = ac.unclassified; if (ac.coded) withheld.codedAllergies = ac.coded; }
   const oc = { enteredInError: 0, unclassified: 0 }, rc = { notNumeric: 0, withoutUnit: 0, withoutSpecimen: 0, correctionTargetsWithheld: 0 };
-  const orderItems = [...contextItems(medicationOrders, 'om-', 'emr-enhancer/medication-orders', oc, MED_LIFE), ...contextItems(investigationOrders, 'oi-', 'emr-enhancer/investigation-orders', oc, INV_LIFE)];
+  const orderItems = [...contextItems(medicationOrders, 'om-', 'emr-enhancer/medication-orders', oc, MED_LIFE, codeFor.medication || null), ...contextItems(investigationOrders, 'oi-', 'emr-enhancer/investigation-orders', oc, INV_LIFE, codeFor.investigation || null)];
   const resultOut = resultItems(results, rc);
   const ac2 = { enteredInError: 0, orderNotSent: 0 }, adminOut = administrationItems(administrations, medicationOrders, ac2);
   if (administrations.length) { withheld.administrationsEnteredInError = ac2.enteredInError; withheld.administrationsOrderNotSent = ac2.orderNotSent; }
-  if (medicationOrders.length || investigationOrders.length) { withheld.enteredInErrorOrders = oc.enteredInError; withheld.unclassifiedOrders = oc.unclassified; }
+  if (medicationOrders.length || investigationOrders.length) { withheld.enteredInErrorOrders = oc.enteredInError; withheld.unclassifiedOrders = oc.unclassified; if (oc.coded) withheld.codedOrders = oc.coded; }
   if (results.length) Object.assign(withheld, { resultsNotNumeric: rc.notNumeric, resultsWithoutUnit: rc.withoutUnit, resultsWithoutSpecimen: rc.withoutSpecimen, resultCorrectionTargetsWithheld: rc.correctionTargetsWithheld, unclassifiedResults: resultOut.length });
   const sections = {};
   if (problemItems.length) sections.problems = problemItems;

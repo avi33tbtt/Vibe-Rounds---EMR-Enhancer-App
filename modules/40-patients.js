@@ -6,7 +6,7 @@ function renderWho(){
 }
 async function srvInit(){
   const r=await api('GET','/api/me');
-  if(r.status===200){Srv.user=r.body.user;storeEnter();await libLoad();await loadLinkedAll()}
+  if(r.status===200){Srv.user=r.body.user;storeEnter();await libLoad();await catLoad();await loadLinkedAll()}
   renderWho();
 }
 async function loadLinkedAll(){
@@ -24,9 +24,9 @@ async function srvLogin(){
   const r=await api('POST','/api/login',{username:$('lg_u').value.trim(),password:$('lg_p').value});
   $('lg_p').value='';
   if(r.status!==200){$('lg_err').textContent=r.status===401?'Wrong username or password.':apiMsg(r);return}
-  Srv.user=r.body.user;storeEnter();await libLoad();await loadLinkedAll();renderWho();ptShow();document.querySelector('[data-t=patients]').click();
+  Srv.user=r.body.user;storeEnter();await libLoad();await catLoad();await loadLinkedAll();renderWho();ptShow();document.querySelector('[data-t=patients]').click();
 }
-async function srvLogout(){await storeFlush();await api('POST','/api/logout');Srv.user=null;Srv.pts={};storeLeave();renderWho();ptShow()}
+async function srvLogout(){await storeFlush();await api('POST','/api/logout');Srv.user=null;Srv.pts={};catReset();storeLeave();renderWho();ptShow()}
 
 /* Patients tab */
 function ptShow(){

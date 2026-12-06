@@ -22,6 +22,7 @@
     "terms:bind": "node --env-file=.env scripts/bind-demo-codes.js",
     "demo:run": "node --env-file=.env scripts/demo-bridge.js",
     "fhir:validate": "node scripts/validate-fhir.js",
+    "codes:check": "node scripts/check-clinical-elements.js",
     "start": "node --env-file=.env server.js",
     "test": "node --env-file=.env --test --test-concurrency=1 test/*.test.js",
 	"seed:render": "node seed.js"

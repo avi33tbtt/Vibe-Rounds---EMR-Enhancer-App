@@ -33,6 +33,8 @@ const PERMS = {
   'sample:load':       ['admin'],                                // U4.2c2: read the built-in synthetic sample package (read only; staging it uses import:write)
   'import:write':      ['admin', 'doctor'],                       // stage a FHIR Bundle as proposals, read them, reject one (R6f-2a); accept one Observation (R6f-2b, also needs cases:write); accept a Condition or AllergyIntolerance (R6f-2c, also needs problems:write or allergies:write)
   'audit:read':        ['admin'],
+  'codes:read':        ['admin', 'doctor', 'nurse', 'viewer', 'informatician'],   // the fixed code catalogue and the code mode (read only)
+  'codes:write':       ['admin'],                                // switch the server-wide code mode (standard or local); the catalogue itself is a file and cannot be edited here
   'context:read':      ['admin', 'doctor'],   // the de-identified context envelope for CCIS (B5); no nurse, viewer or informatician
   'ccis:import':       ['admin', 'doctor'],   // import a CCIS run record made from an envelope exported for the same case (DM2a)
   'ccis:read':         ['admin', 'doctor', 'nurse', 'viewer'],   // see imported run records and who acknowledged them
