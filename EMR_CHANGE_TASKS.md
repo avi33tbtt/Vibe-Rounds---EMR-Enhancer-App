@@ -123,6 +123,31 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 - [x] **K1: more codes on the built-in sets**
   - Every non-text field of every built-in set now has a local code `vr.<set>.<field>` (Local view is complete). 12 new standard codes where the concept is one clear thing (jaundice, cyanosis, oedema, lymph glands, dehydration, rash, haemoptysis, wheeze, and the four DKA labs in the demo set). Select fields that describe how a finding looks (onset, severity, heart sounds...) get no standard code on purpose. All new standard codes are "unverified" until Verify live passes.
 
+### Synthetic data (S1 to S8) and list order (N1) (asked by the owner on 2026-12-07)
+
+Plan: `SYNTHETIC_DATA_PLAN.md`. Admin only, off by default (`SYNTHETIC_ENABLED=1`), 50 patients, history spread over time.
+
+- [x] **N1: newest on top, collapsed by default**
+  - `emr-enhancer.html`: `renderLists()` (Case tab pathway and element lists) and `renderLib()` (Library). A newly added element set or pathway shows first; built-ins stay last. Server items sort by `created_at` descending; local ones by add order, newest first.
+  - Each entry is a collapsed `<details>`: summary shows kind, title and the Use button; description, field count and members show on expand.
+  - Check: add a set; it is the first row, closed; click to open.
+  - Done. The title row and its buttons stay as before (clicking the row still applies the set); description, field count and members sit in a folded "Details" block. Open blocks stay open when a list redraws.
+- [ ] **S1: `synthetic-core.js` (pure, seeded)**
+  - PRNG, demographics, archetype mix of 50, case windows over up to 4 years. New `test/synthetic-core.test.js` (same seed gives same plan).
+- [ ] **S2: profiles, generic fallback, coverage report**
+  - `synthetic-profiles/*.json` for the published demo sets; tier 2 for any other set; number fields with no range become `unknown`.
+- [ ] **S3: `synthetic-writer.js` and CLI**
+  - Writes patients, cases, pinned sets, observations and notes through the routes. `synth:plan`, `synth:seed`, `synth:reset` (archive only) in `package.json`.
+- [ ] **S4: problems, allergies, medications, orders and results, admissions, discharge, follow-ups**
+  - Read each route's rules first; catalogue drugs only.
+- [ ] **S5: server side**
+  - `migrations/045_synthetic_batches.sql`, permission `synthetic:run` (admin), routes, `SYNTHETIC_ENABLED` flag in `env.txt` (default off, 404 when off).
+- [ ] **S6: admin panel**
+  - Count, seed, mix, Preview plan with coverage table, Generate. Hidden unless enabled and admin.
+- [ ] **S7: batch list, archive, docs**
+  - Archive a whole batch; `docs/GO-LIVE-CHECKLIST.md` item "synthetic generator off in production"; README and POLICY lines.
+- [ ] **S8 (optional): LLM-drafted profile for a new set, cohort export**
+
 ---
 
 ## Done log
@@ -141,3 +166,5 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 - 2026-12-07: L4 done. `test/create.test.js`, `test/safety-routes.test.js`, `test/safety-concurrency.test.js`, `test/safety-content.test.js`, `test/safety-migrations.test.js`, `test/safety-data.test.js`. Ran `create` (11 pass). Not run: the five safety files (need a database; syntax-checked only).
 - 2026-12-07: L5 done. `README.md`, `docs/GO-LIVE-CHECKLIST.md`, `docs/POLICY.md`. Docs only; no tests run. All L1 to L5 chunks are now ticked.
 - 2026-12-07: Q4 and K1 done. Files above. Ran orders-page (9 pass), medications-page (7), mar-page (6), shell (8), a11y (8) after Q4. K1 was only checked by counting coded fields (18 to 156 of 251); its tests were not run.
+- 2026-12-07: Plan written, no code changed. New `SYNTHETIC_DATA_PLAN.md`; `EMR_CHANGE_TASKS.md` gained chunks N1 and S1 to S8 (all unticked).
+- 2026-12-07: N1 done. `emr-enhancer.html` (`renderLists`, `renderLib`, one CSS line), `modules/60-library.js` (`newestFirst`, fold helpers, server `created_at` kept on each item). Tests not run, as asked; only a syntax check of the page script and the module.

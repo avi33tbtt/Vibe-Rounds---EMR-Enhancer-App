@@ -5,6 +5,22 @@
    The demo built-ins are not shown; an admin or doctor can send the demo library for review once (8c-2): it is created as v1 and submitted, and shows here only after an informatician approves it and an admin publishes it.
    Pinning an exact version on a case, the visible diff and the explicit update are done in B3a/B3b, not here. */
 const LIB={busy:false,msg:'',loaded:false,slugs:new Set(),pwSlugs:new Set()};
+/* N1: newest on top, collapsed by default.
+   Order: sets or pathways added in this browser (newest first), then server items by created time (newest first), then the built-in and demo ones in their own order.
+   Each entry shows its title row; the description, fields and members sit in a folded block the user opens. Open blocks stay open when a list is redrawn. */
+const FOLD_OPEN=new Set();
+function newestFirst(list){
+  const builtIn=s=>BUILTIN.some(b=>b.id===s.id)||DEMO_PATHWAYS.some(b=>b.id===s.id);
+  const local=list.filter(s=>!s.at&&!builtIn(s)).reverse();
+  const server=list.filter(s=>s.at).sort((a,b)=>(Date.parse(b.at)||0)-(Date.parse(a.at)||0));
+  const rest=list.filter(s=>!s.at&&builtIn(s));
+  return[...local,...server,...rest];
+}
+function foldBind(box){
+  if(!box||box._foldBound)return;box._foldBound=true;
+  box.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset||d.dataset.fold===undefined)return;if(d.open)FOLD_OPEN.add(d.dataset.fold);else FOLD_OPEN.delete(d.dataset.fold)},true);
+}
+const foldOpen=k=>FOLD_OPEN.has(k)?' open':'';
 const SRV_RO='Sets from the server library are read-only. Make a new version through the library API, or use a different id.';
 const srvLocked=id=>{const s=REGISTRY.find(x=>x.id===id);return!!(s&&s.srv)};
 const DEMO_IMPORT=['basic_emr','glucose_ss','dka_ctx','snake_ctx','vitals','opd_visit','ipd_admission','ipd_progress','ipd_discharge','cc_fever','cc_cough','cc_abdo','cc_headache','cc_chest','cc_joint','ex_general','ex_cvs','ex_resp','ex_abdomen','ex_neuro','ap_block'];
@@ -40,7 +56,7 @@ async function libLoad(){
   res.forEach((r,i)=>{
     const x=pubs[i],v=r.status===200&&r.body.version,d=v&&v.definition;
     if(!d||!Array.isArray(d.fields)){skipped++;return}
-    sets.push({id:x.slug,kind:x.kind,title:d.title,desc:d.desc||'',fields:d.fields,version:v.version,sdc:d.sdc,
+    sets.push({id:x.slug,kind:x.kind,title:d.title,desc:d.desc||'',fields:d.fields,version:v.version,sdc:d.sdc,at:x.created_at||'',
       srv:{setId:x.id,version:v.version,checksum:v.checksum,publishedBy:v.published_by}});
   });
   if(skipped)LIB.msg=skipped+' published set(s) could not be read and are left out.';
@@ -59,7 +75,7 @@ async function pwLoad(){   // published pathways (B4b): the latest published ver
   res.forEach((r,i)=>{
     const x=pubs[i],v=r.status===200&&r.body.version;
     if(!v||!Array.isArray(v.steps)){bad++;return}
-    out.push({id:x.slug,kind:'pathway',title:v.title,desc:v.description||'',members:v.steps.map(t=>t.set_slug),
+    out.push({id:x.slug,kind:'pathway',at:x.created_at||'',title:v.title,desc:v.description||'',members:v.steps.map(t=>t.set_slug),
       layout:v.entry_form?{entryForm:v.entry_form,contexts:v.contexts||[]}:null,srvPw:{pathwayId:x.id,version:v.version,checksum:v.checksum,steps:v.steps.map(t=>({slug:t.set_slug,version:t.set_version}))}});
   });
   if(bad)LIB.msg=(LIB.msg?LIB.msg+' ':'')+bad+' published pathway(s) could not be read and are left out.';

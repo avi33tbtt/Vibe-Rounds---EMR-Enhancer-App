@@ -110,6 +110,7 @@ button.b:disabled{opacity:.55;cursor:not-allowed}
 .chip button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
 .chip.pathway{background:#dbeafe}@media(prefers-color-scheme:dark){.chip.pathway{background:#1e3a5f}}
 .item{padding:8px 10px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fold{margin:0 10px 4px}.fold>summary{font-size:11px;color:var(--mu);cursor:pointer}.fold[open]>summary{margin-bottom:2px}
 .item:hover{background:var(--hover)}.item .meta{font-size:11px;color:var(--mu)}
 .kind{font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;background:var(--bd);color:var(--mu)}
 .kind.disease{background:#fee2e2;color:#991b1b}.kind.care{background:#dbeafe;color:#1e40af}
@@ -1442,16 +1443,19 @@ function renderApplied(){
 }
 function renderLists(){
   const q=($('searchEl').value||'').toLowerCase();
-  $('pathwayList').innerHTML=PATHWAYS.map(p=>{
+  foldBind($('pathwayList'));foldBind($('elementList'));
+  $('pathwayList').innerHTML=newestFirst(PATHWAYS).map(p=>{
     const on=(p.members||[]).every(m=>isApplied(m));
-    return`<div class="item" data-act="applySet" data-arg="${escA(p.id)}"><div><span class="kind pathway">pathway</span> ${escA(p.title)}<div class="meta">${escA(p.desc||'')}</div></div>
-      <button class="b sm ${on?'sec':''}" data-act="applySet" data-arg="${escA(p.id)}">${on?'✓':'+'}</button></div>`;
+    return`<div class="item" data-act="applySet" data-arg="${escA(p.id)}"><div><span class="kind pathway">pathway</span> ${escA(p.title)}</div>
+      <button class="b sm ${on?'sec':''}" data-act="applySet" data-arg="${escA(p.id)}">${on?'✓':'+'}</button></div>
+      <details class="fold" data-fold="p:${escA(p.id)}"${foldOpen('p:'+p.id)}><summary>Details</summary><div class="meta">${escA(p.desc||'')}</div></details>`;
   }).join('');
-  $('elementList').innerHTML=REGISTRY.filter(s=>!q||s.title.toLowerCase().includes(q)||(s.desc||'').toLowerCase().includes(q)||s.id.includes(q))
+  $('elementList').innerHTML=newestFirst(REGISTRY.filter(s=>!q||s.title.toLowerCase().includes(q)||(s.desc||'').toLowerCase().includes(q)||s.id.includes(q)))
     .map(s=>{
       const on=isApplied(s.id);
-      return`<div class="item" data-act="applySet" data-arg="${escA(s.id)}"><div><span class="kind ${escA(s.kind)}">${escA(s.kind)}</span> ${escA(s.title)}${s.generated?' <span class="mu">·gen</span>':''}<div class="meta">${escA(s.desc||'')}</div></div>
-        <button class="b sm ${on?'sec':''}" data-act="applySet" data-arg="${escA(s.id)}">${on?'✓':'+'}</button></div>`;
+      return`<div class="item" data-act="applySet" data-arg="${escA(s.id)}"><div><span class="kind ${escA(s.kind)}">${escA(s.kind)}</span> ${escA(s.title)}${s.generated?' <span class="mu">·gen</span>':''}</div>
+        <button class="b sm ${on?'sec':''}" data-act="applySet" data-arg="${escA(s.id)}">${on?'✓':'+'}</button></div>
+        <details class="fold" data-fold="e:${escA(s.id)}"${foldOpen('e:'+s.id)}><summary>Details</summary><div class="meta">${escA(s.desc||'')}${(s.fields||[]).length?` · ${(s.fields||[]).length} fields`:''}</div></details>`;
     }).join('')||'<div class="mu">No matches</div>';
 }
 
@@ -1524,13 +1528,14 @@ function renderForms(){
 }
 function renderLib(){
   renderLibSrv();
-  const all=[...PATHWAYS,...REGISTRY];
+  const all=newestFirst([...PATHWAYS,...REGISTRY]);
+  foldBind($('libList'));
   $('libList').innerHTML=all.map(s=>{
     const isPw=s.kind==='pathway';
     return`<div class="cd"><div class="flex" style="justify-content:space-between">
       <div><span class="kind ${escA(s.kind)}">${escA(s.kind)}</span> <b>${escA(s.title)}</b>${s.generated?' <span class="mu">·gen</span>':''}${s.srv?` <span class="kind">server v${Number(s.srv.version)}</span>`:''}${s.srvPw?` <span class="kind">server v${Number(s.srvPw.version)}</span>`:''}${sdcBadge(s)}${uncodedBadge(s)}
-        <div class="mu">${escA(s.desc||'')}</div>
-        ${isPw?`<div class="mu">Members: ${escA(s.srvPw?s.srvPw.steps.map(t=>t.slug+' v'+t.version).join(', '):(s.members||[]).join(', '))}</div>`:`<div class="mu">${(s.fields||[]).length} fields</div>`}
+        <details class="fold" data-fold="l:${escA(s.id)}"${foldOpen('l:'+s.id)}><summary>Details</summary>        <div class="mu">${escA(s.desc||'')}</div>
+        ${isPw?`<div class="mu">Members: ${escA(s.srvPw?s.srvPw.steps.map(t=>t.slug+' v'+t.version).join(', '):(s.members||[]).join(', '))}</div>`:`<div class="mu">${(s.fields||[]).length} fields</div>`}</details>
       </div><div><button class="b sm" data-act="applySet" data-arg="${escA(s.id)}">Use in case</button>${isPw?'':` <button class="b sec sm" data-act="dlQ" data-arg="${escA(s.id)}">Questionnaire</button>`}</div></div></div>`;
   }).join('');
 }
