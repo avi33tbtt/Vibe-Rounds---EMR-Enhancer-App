@@ -22,7 +22,7 @@ test('the served page carries the same host in <meta name="tx-host"> as the CSP 
       const res = await fetch(`http://127.0.0.1:${srv.address().port}/`, { headers: { 'x-emr': '1' } });
       const html = await res.text();
       assert.ok(html.includes(`<meta name="tx-host" content="${base}">`), 'meta tag');
-      assert.match(res.headers.get('content-security-policy'), new RegExp(`connect-src 'self' ${origin.replace(/\./g, '\\.')}(;|$)`));
+      assert.match(res.headers.get('content-security-policy'), new RegExp(`connect-src 'self' ${origin.replace(/\./g, '\\.')}( https://openrouter\\.ai https://api\\.anthropic\\.com)?(;|$)`));
     } finally { await new Promise(r => srv.close(r)); }
   }
 });

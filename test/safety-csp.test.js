@@ -26,7 +26,7 @@ test('CSP is on page, script and API responses with the required directives', as
       assert.ok(d['script-src'].includes("'self'") && d['script-src'].some(x => /^'nonce-[A-Za-z0-9+/=]{16,}'$/.test(x)), 'script-src has self + nonce ' + p);
       assert.ok(!d['script-src'].includes("'unsafe-inline'") && !d['script-src'].includes("'unsafe-eval'"), 'script-src allows no inline or eval ' + p);
       assert.deepEqual(d['object-src'], ["'none'"]); assert.deepEqual(d['base-uri'], ["'self'"]); assert.deepEqual(d['frame-ancestors'], ["'none'"]);
-      assert.deepEqual(d['connect-src'], ["'self'", 'https://tx.fhir.org'], 'default terminology host');
+      assert.deepEqual(d['connect-src'], ["'self'", 'https://tx.fhir.org', 'https://openrouter.ai', 'https://api.anthropic.com'], 'default terminology host and the two AI providers');
     }
   } finally { await close(); }
 });
@@ -51,7 +51,7 @@ test('the nonce differs per response and matches every <script> tag of the serve
 test('the terminology host comes from TX_HOST / opts and is reduced to an origin; junk falls back to the default', async () => {
   for (const [txHost, want] of [['https://tx.example.org/r4', 'https://tx.example.org'], ['javascript:alert(1)', 'https://tx.fhir.org'], ['not a url', 'https://tx.fhir.org']]) {
     const { base, close } = await setup({ txHost });
-    try { assert.deepEqual(directives((await get(base, '/api/me')).headers.get('content-security-policy'))['connect-src'], ["'self'", want], txHost); }
+    try { assert.deepEqual(directives((await get(base, '/api/me')).headers.get('content-security-policy'))['connect-src'], ["'self'", want, 'https://openrouter.ai', 'https://api.anthropic.com'], txHost); }
     finally { await close(); }
   }
 });

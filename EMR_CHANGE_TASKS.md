@@ -72,6 +72,11 @@ Order matters: the browser LLM is added and wired **before** the server one is r
   - `modules/96-shell.js` draws Help only (the steps row is optional in the code). `modules/96-start-here.js`: the block is open inside its own tab (this undoes Q1, which only made sense while it sat on every page).
   - `test/shell.test.js` tests 6 and 7 rewritten for the new layout.
 
+### Help block removed (asked by the owner on 2026-12-07, done together with L1)
+
+- [x] **Q3: the Help button and the strip it sat in are gone**
+  - `emr-enhancer.html`: `#vrShell` and its style rule removed, so the header is followed directly by the page content. `modules/96-shell.js` is kept but draws nothing without those elements. `test/shell.test.js` test 6 rewritten.
+
 ### Verify live (fix 3b)
 
 - [x] **V1: honest feedback**
@@ -84,11 +89,12 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 
 ### Browser LLM (task 2)
 
-- [ ] **L1: browser LLM module (additive, nothing removed)**
+- [x] **L1: browser LLM module (additive, nothing removed)**
   - New `modules/91-llm.js`: prompts, payload whitelist, request builder, provider call with timeout, JSON parsing (ported from `ai.js`).
   - `deid.js` made loadable in the browser (same pattern as `sdc.js`); `app.js` gets a `/deid.js` route.
   - `app.js` CSP: add `https://openrouter.ai` and `https://api.anthropic.com` to `connect-src`.
   - New `test/llm.test.js` (pure functions, fake fetch).
+  - Done. The module has two steps for the page to use in L2: `EMR_LLM.prepare(kind, payload, config, known)` builds the exact de-identified request and a preview that never holds the key; `EMR_LLM.run(prepared)` sends it once. `EMR_LLM.parseModelJson(text)` reads the reply. The page passes the key, model and provider in; the module stores nothing. Anthropic calls from a browser send the header `anthropic-dangerous-direct-browser-access`. `deid.js` is now served at `/deid.js` and is the global `EmrDeid` in the page (`buildKnown` can be fed the patient list in L2).
 - [ ] **L2: Settings panel and page wiring**
   - `emr-enhancer.html`: replace the admin block with a collapsible "AI settings (OpenRouter)" panel (provider, model, key, Save, Clear key), stored in `localStorage`. Keep Demo mode.
   - Rework `AI`, `aiRefresh`, `renderAiPanel`, `applyAiState`, `confirmSend`, `callAI`, `aiRank`, `generate`; update the preview dialog text (sent from this browser; key never shown).
@@ -118,3 +124,4 @@ Order matters: the browser LLM is added and wired **before** the server one is r
 - 2026-12-07: C3 done. `emr-enhancer.html`, `test/codes.test.js`. Ran `test/codes.test.js` (13 pass), `test/create.test.js` (11 pass), `test/a11y.test.js` (8 pass).
 - 2026-12-07: V1 and Q2 done. `emr-enhancer.html`, `modules/96-shell.js`, `modules/96-start-here.js`, `test/codes.test.js`, `test/shell.test.js`. Ran codes (14 pass), create (11), a11y (8), shell (8), start-here (7), tour (5), modules-wire (3), banner (3).
 - 2026-12-07: V2 done. `app.js`, `env.txt`, `emr-enhancer.html`, `modules/90-wire.js`, `test/codes.test.js`, new `test/tx-host.test.js`. Ran codes (16 pass), tx-host (2), a11y, create, modules-wire, shell. Not run: `test/safety-csp.test.js` (needs a database).
+- 2026-12-07: L1 and Q3 done (this zip also contains V2, in case the V2 zip was not pushed). New `modules/91-llm.js`, `test/llm.test.js`; changed `deid.js`, `app.js`, `emr-enhancer.html`, `test/html.js`, `test/modules-wire.test.js`, `test/safety-csp.test.js`, `test/shell.test.js`, `test/tx-host.test.js`, plus the V2 files. Ran llm (10 pass), tx-host (2), modules-wire (3), shell (8), start-here (7), tour (5), a11y (8), banner (3), lint (27), codes (16). Not run: `safety-csp.test.js` (needs a database; its two connect-src expectations were updated by hand).

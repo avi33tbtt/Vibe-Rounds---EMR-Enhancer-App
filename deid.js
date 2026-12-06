@@ -2,6 +2,11 @@
 // De-identification of the few free-text strings that may go to the AI provider (diagnosis, instructions, titles).
 // Heuristic, NOT a guarantee: it removes the identifiers it can recognise and the user sees the result in the preview
 // before anything is sent. Registered patients' names and MRNs are matched exactly, so a typed name is always caught.
+// One copy, used by the server (require('./deid')) and by the browser (<script src="deid.js">, global EmrDeid), the same pattern as sdc.js.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.EmrDeid = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
 const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const NAME = "[\\p{Lu}][\\p{L}'’-]+";
 const digits = s => (s.match(/\d/g) || []).length;
@@ -63,4 +68,5 @@ function scrub(input, known, counts = {}) {
   return { text: t.replace(/\s+/g, ' ').trim(), counts };
 }
 
-module.exports = { scrub, buildKnown, loadKnown };
+return { scrub, buildKnown, loadKnown };
+});

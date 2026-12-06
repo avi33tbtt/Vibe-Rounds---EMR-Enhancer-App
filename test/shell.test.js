@@ -65,13 +65,13 @@ test('5. every step of the EMR settings is a real tab of the page, in the page\'
   }
 });
 
-test('6. the shell draws a Help button only: the second menu row is gone, and the banner words are unchanged', async () => {
+test('6. no second menu row and no Help block: nothing of the shell is drawn and no space is taken; the banner words are unchanged', async () => {
   const w = await page(), d = w.document;
-  assert.equal(d.getElementById('vrSteps'), null, 'no second menu row');
-  assert.equal(d.querySelectorAll('#vrShell a').length, 0);
-  assert.equal(d.querySelector('#vrHelp details.vr-help > summary').textContent, 'Help');
+  for (const id of ['vrSteps', 'vrShell', 'vrHelp']) assert.equal(d.getElementById(id), null, id);
+  assert.equal(d.querySelectorAll('details.vr-help').length, 0, 'no Help button');
   assert.match(d.querySelector('.ban').textContent, /Synthetic data, prototype\. Not for clinical use\./);
-  assert.ok(d.querySelector('.ban').compareDocumentPosition(d.getElementById('vrShell')) & 4, 'banner stays above the shell');
+  assert.equal(d.querySelector('.ban').nextElementSibling.tagName, 'HEADER', 'the header follows the banner directly');
+  assert.equal(d.querySelector('header').nextElementSibling.id, 'pbanner', 'and the page content follows the header directly');
 });
 
 test('7. "Start here" is the first item of the top menu and opens its own pane with the cards', async () => {

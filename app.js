@@ -108,7 +108,7 @@ function cspHeader(nonce, tx) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
-    `connect-src 'self' ${tx}`,
+    `connect-src 'self' ${tx} https://openrouter.ai https://api.anthropic.com`,   // the terminology host, and the two AI providers the browser may call (chunk L1)
   ].join('; ');
 }
 
@@ -164,6 +164,8 @@ function createApp(pool, opts = {}) {
   });
   const sdc = path.join(__dirname, 'sdc.js');   // the one shared copy of the SDC code
   app.get('/sdc.js', (_req, res) => res.sendFile(sdc));
+  const deidFile = path.join(__dirname, 'deid.js');   // the one shared copy of the de-identification code (server and browser)
+  app.get('/deid.js', (_req, res) => res.sendFile(deidFile));
   const pathwayForm = path.join(__dirname, 'pathway-form.js');   // D11: the one shared copy of the pathway form model
   app.get('/pathway-form.js', (_req, res) => res.sendFile(pathwayForm));
   // R0a: page modules (classic scripts, same origin). Only plain file names in modules/ are served.

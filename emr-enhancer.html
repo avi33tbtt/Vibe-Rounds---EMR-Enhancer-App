@@ -77,7 +77,6 @@
 .start-here{margin:var(--vr-space-3) 0}
 .start-here>summary{font-weight:700;font-size:var(--vr-text-lg)}
 .start-here-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:var(--vr-space-3);margin:var(--vr-space-2) 0}
-#vrShell{max-width:none;margin:0;padding:6px 16px;background:var(--cd)}
 :root{--bg:var(--vr-bg);--fg:var(--vr-fg);--mu:var(--vr-muted);--cd:var(--vr-surface);--bd:var(--vr-border);
   --ac:var(--vr-accent);--r:var(--vr-danger);--a:var(--vr-warn);--g:var(--vr-ok);--side:var(--vr-side);--chip:var(--vr-chip);--hover:var(--vr-hover)}
 *{box-sizing:border-box}
@@ -212,7 +211,6 @@ header nav button{flex:none;white-space:nowrap}
     <button data-t="codes" id="navCodes" style="display:none">Codes &amp; FHIR<span class="planned" title="Server-side terminology verification is planned. Verification here calls a public test server.">verify: planned</span></button>
   </nav>
 </header>
-<div class="vr-shell" id="vrShell"><div class="vr-help" id="vrHelp"></div></div>
 <div id="pbanner" class="pb"></div>
 <div id="pbAlerts" class="pbA" style="display:none" role="status"></div>
 <div id="conflictBox" class="cd" style="display:none" role="alert"></div>
@@ -620,6 +618,7 @@ header nav button{flex:none;white-space:nowrap}
 </div>
 
 <script src="sdc.js"></script>
+<script src="deid.js"></script>
 <script src="pathway-form.js"></script>
 <script src="modules/00-boot.js"></script>
 <script src="modules/10-escape.js"></script>
@@ -656,6 +655,7 @@ header nav button{flex:none;white-space:nowrap}
 <script src="modules/89-mar.js"></script>
 <script src="modules/89-followups.js"></script>
 <script src="modules/89-bundles.js"></script>
+<script src="modules/91-llm.js"></script>
 <script src="modules/91-packages.js"></script>
 <script src="modules/92-pathway-form.js"></script>
 <script src="modules/93-glossary.js"></script>
