@@ -42,6 +42,7 @@
 | R9E-1 | `GET /api/patients/:id/longitudinal` reuses the R3g reader (`readPatientEvents`, now exported from `patient-timeline.js`), then R9b projection and R9c membership. Observations on the old route gain `setSlug` (slug only). No second timeline, no new table, no migration. |
 | R9E-2 | `counts` cover the whole window BEFORE the context filter (so every chip shows its number); `total`, `limit`, `offset` apply AFTER it. `hiddenInError` is window-wide. A stored row the projection refuses gives 422, never a guess. |
 | R9E-3 | `context` is a comma list of listed keys, each once; unknown, repeated or empty-item values are 400. Pins come from `case_applied_sets` (withdrawn pins no longer place problems by case; observations keep their own set). Encounter, amendment and context-change kinds are still not sent (deferred). |
+| R7C-1 | The G7 note says no UPDATE grant, but `package_proposals` and `rule_pack_proposals` need column UPDATE on their decision columns (accept/reject). The rule allows exactly those; content stays unchangeable. No migration. |
 
 ## 2026-12-07: page built-ins carry LOINC and local codes again (reverses R2f-4c for the page)
 
